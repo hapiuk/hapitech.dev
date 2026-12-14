@@ -5,50 +5,105 @@
   "use strict";
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ------------------------------------------------ digital rain -- */
-  function rain(canvas) {
-    if (reduce || !canvas.getContext) return;
+  /* ----------------------------------------------- circuit traces -- */
+  /* Traces drawn like the HapiTech logo: straight runs that bend at 45°,
+     ending in small rings, with pulses of light running along them. */
+  function circuit(canvas) {
+    if (!canvas.getContext) return;
     var ctx = canvas.getContext("2d");
-    var glyphs = "アカサタナハマヤラワ0123456789ABCDEF<>/{}[]$#*+=-_HAPITECH".split("");
-    var size = 16, cols = [], w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), last = 0, on = true;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = 0, h = 0, traces = [], base = null, on = true, last = 0;
+    var SKY = [124, 200, 255], VIO = [167, 139, 250], G = 22;
+    function mix(t) { return [0, 1, 2].map(function (k) { return Math.round(SKY[k] + (VIO[k] - SKY[k]) * t); }); }
+    function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+    function build() {
+      traces = [];
+      var n = Math.round(w * h / 26000);
+      var dirs = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+      for (var i = 0; i < n; i++) {
+        var x = Math.round(Math.random() * w / G) * G, y = Math.round(Math.random() * h / G) * G;
+        var d = dirs[(Math.random() * 4) | 0], pts = [[x, y]], len = 0;
+        var legs = 2 + ((Math.random() * 3) | 0);
+        for (var l = 0; l < legs; l++) {
+          var steps = 2 + ((Math.random() * 6) | 0);
+          x += d[0] * G * steps; y += d[1] * G * steps; len += Math.hypot(d[0], d[1]) * G * steps;
+          pts.push([x, y]);
+          /* turn 45° left or right, like the logo's bends */
+          var k = dirs.indexOf(d), turn = [[4, 6], [4, 5], [5, 7], [6, 7], [0, 1], [1, 2], [0, 3], [2, 3]][k];
+          d = dirs[turn[(Math.random() * 2) | 0]];
+        }
+        traces.push({ pts: pts, len: len, c: mix(Math.min(1, Math.max(0, pts[0][0] / w))), t: Math.random() * -2, speed: 0.12 + Math.random() * 0.18 });
+      }
+      /* the still layer, drawn once */
+      base = document.createElement("canvas");
+      base.width = w * dpr; base.height = h * dpr;
+      var b = base.getContext("2d");
+      b.setTransform(dpr, 0, 0, dpr, 0, 0);
+      b.lineWidth = 1.4; b.lineJoin = "miter";
+      traces.forEach(function (tr) {
+        b.strokeStyle = rgba(tr.c, 0.16);
+        b.beginPath(); b.moveTo(tr.pts[0][0], tr.pts[0][1]);
+        for (var q = 1; q < tr.pts.length; q++) b.lineTo(tr.pts[q][0], tr.pts[q][1]);
+        b.stroke();
+        var e = tr.pts[tr.pts.length - 1];
+        b.strokeStyle = rgba(tr.c, 0.3);
+        b.beginPath(); b.arc(e[0], e[1], 4, 0, Math.PI * 2); b.stroke();
+      });
+    }
+    function at(tr, dist) {
+      for (var q = 1; q < tr.pts.length; q++) {
+        var a = tr.pts[q - 1], c = tr.pts[q], seg = Math.hypot(c[0] - a[0], c[1] - a[1]);
+        if (dist <= seg) return [a[0] + (c[0] - a[0]) * dist / seg, a[1] + (c[1] - a[1]) * dist / seg];
+        dist -= seg;
+      }
+      return tr.pts[tr.pts.length - 1];
+    }
     function resize() {
       var r = canvas.getBoundingClientRect();
       w = r.width; h = r.height;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.ceil(w / size);
-      cols = [];
-      for (var i = 0; i < n; i++) cols.push(Math.random() * h / size - h / size * 0.3);
+      build();
+      draw(0);
+    }
+    function draw(dt) {
+      ctx.clearRect(0, 0, w, h);
+      if (base) ctx.drawImage(base, 0, 0, w, h);
+      if (reduce) return;
+      traces.forEach(function (tr) {
+        tr.t += tr.speed * dt;
+        if (tr.t < 0) return;
+        var d = tr.t * tr.len;
+        if (d > tr.len + 60) { tr.t = -1 - Math.random() * 4; return; }
+        for (var k = 0; k < 8; k++) {          /* the pulse and its fading tail */
+          var p = at(tr, Math.max(0, Math.min(tr.len, d - k * 6)));
+          ctx.fillStyle = rgba(tr.c, (1 - k / 8) * 0.8);
+          ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3);
+        }
+        if (d >= tr.len) {                      /* the end ring lights up */
+          var e = tr.pts[tr.pts.length - 1], f = 1 - (d - tr.len) / 60;
+          ctx.strokeStyle = rgba(tr.c, f); ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(e[0], e[1], 4 + (1 - f) * 6, 0, Math.PI * 2); ctx.stroke();
+        }
+      });
     }
     function frame(t) {
       if (!on) return;
       requestAnimationFrame(frame);
-      if (t - last < 55) return;              /* ~18 fps: calm, cheap */
-      last = t;
-      ctx.fillStyle = "rgba(5,7,10,0.16)";
-      ctx.fillRect(0, 0, w, h);
-      ctx.font = size + "px 'Geist Mono', monospace";
-      for (var i = 0; i < cols.length; i++) {
-        var y = cols[i] * size;
-        var ch = glyphs[(Math.random() * glyphs.length) | 0];
-        var hot = Math.random() < 0.012;
-        ctx.fillStyle = hot ? "#ff2bd6" : (Math.random() < 0.08 ? "#d8fff0" : "#00ffa8");
-        ctx.fillText(ch, i * size, y);
-        if (y > h && Math.random() > 0.975) cols[i] = 0;
-        cols[i] += 1;
-      }
+      if (t - last < 33) return;
+      var dt = Math.min(0.1, (t - last) / 1000); last = t;
+      draw(dt);
     }
     resize();
-    window.addEventListener("resize", resize);
-    /* Pause when off screen or the tab is hidden. */
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
+    if (reduce) return;
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (e) {
         var vis = e[0].isIntersecting && !document.hidden;
-        if (vis && !on) { on = true; requestAnimationFrame(frame); } else if (!vis) on = false;
+        if (vis && !on) { on = true; last = performance.now(); requestAnimationFrame(frame); } else if (!vis) on = false;
       }).observe(canvas);
     }
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden && !on) { on = true; requestAnimationFrame(frame); } else if (document.hidden) on = false;
+      if (!document.hidden && !on) { on = true; last = performance.now(); requestAnimationFrame(frame); } else if (document.hidden) on = false;
     });
     requestAnimationFrame(frame);
   }
@@ -67,21 +122,6 @@
       if (ci > 0) { ci--; return setTimeout(tick, 14); }
       del = false; li = (li + 1) % lines.length; setTimeout(tick, 300);
     })();
-  }
-
-  /* ------------------------------------------- scramble on hover -- */
-  function scramble(el) {
-    var text = el.textContent, busy = false, chars = "!<>-_\\/[]{}=+*^?#01";
-    el.addEventListener("mouseenter", function () {
-      if (busy || reduce) return; busy = true;
-      var f = 0, n = text.length;
-      (function step() {
-        var out = "";
-        for (var i = 0; i < n; i++) out += i < f / 2 ? text[i] : (text[i] === " " ? " " : chars[(Math.random() * chars.length) | 0]);
-        el.textContent = out;
-        if (f++ < n * 2) requestAnimationFrame(step); else { el.textContent = text; busy = false; }
-      })();
-    });
   }
 
   /* -------------------------------------------------- the console -- */
@@ -142,10 +182,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    [].forEach.call(document.querySelectorAll("canvas.rain"), rain);
+    [].forEach.call(document.querySelectorAll("canvas.rain"), circuit);
     [].forEach.call(document.querySelectorAll("[data-lines]"), typer);
     [].forEach.call(document.querySelectorAll(".deck"), deck);
-    [].forEach.call(document.querySelectorAll(".nav__links a:not(.btn)"), scramble);
     /* Glitch copies of the hero title (its text is editable, so read it here). */
     [].forEach.call(document.querySelectorAll("[data-glitch]"), function (el) {
       el.classList.add("glitch"); el.setAttribute("data-text", el.textContent.replace(/\s+/g, " ").trim());
