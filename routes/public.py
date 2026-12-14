@@ -12,7 +12,7 @@ public_bp = Blueprint("public", __name__)
 @public_bp.before_request
 def _count_visit():
     """hapitech.dev page views, like the client sites (not the contact form or anything posted)."""
-    if request.method == "GET" and request.endpoint in ("public.index", "public.updates", "public.privacy", "public.terms", "public.post_link"):
+    if request.method == "GET" and request.endpoint in ("public.index", "public.updates", "public.privacy", "public.terms", "public.post_link", "public.farmsense"):
         from utils.own_visits import count
         count("hapitech", request.path)
 
@@ -29,6 +29,12 @@ def index():
         if len(news_items) == 3:
             break
     return render_template("home.html", news_items=news_items, updates=_updates(3), reviews=_reviews(6))
+
+
+@public_bp.route("/farmsense")
+def farmsense():
+    """The FarmSense WoW addon page."""
+    return render_template("farmsense.html")
 
 
 @public_bp.route("/privacy")

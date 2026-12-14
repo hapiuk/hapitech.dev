@@ -1,0 +1,138 @@
+{% extends "site/base.html" %}
+{# templates/farmsense.html — the FarmSense addon page (hapitech.dev/farmsense) #}
+{% block title %}FarmSense: gold, XP and auction house tracking for WoW Forever{% endblock %}
+{% block meta %}
+  <meta name="description" content="FarmSense is a free World of Warcraft Forever addon: gold and XP per hour, what to farm, when to sell, goals, events and hourly Blizzard auction house data, with a desktop app for Windows and Linux.">
+  <meta property="og:title" content="FarmSense for WoW Forever">
+  <meta property="og:description" content="Know what your time in game is worth. Free addon + desktop app.">
+{% endblock %}
+{% block body_class %}page-farmsense{% endblock %}
+{% block content %}
+{% set rel = "https://github.com/hapiuk/FarmSense/releases/latest" %}
+{% set repo = "https://github.com/hapiuk/FarmSense" %}
+
+<section class="fs-hero">
+  <canvas class="rain" aria-hidden="true"></canvas>
+  <div class="wrap fs-hero__row">
+    <svg class="fs-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#fs-mark"/></svg>
+    <div>
+      <p class="eyebrow">Free addon · World of Warcraft Forever</p>
+      <h1 data-glitch>FarmSense</h1>
+      <p class="lede">Know what your time in game is worth. FarmSense tracks your gold, XP and loot as you play, tells you what's worth farming and when to sell it, and keeps the whole auction house a glance away, even on a second screen.</p>
+      <p class="hero__term" aria-hidden="true" data-lines="$ gold/h 2g 41s ▲18%|$ next level in ~1h 10m|$ best farm: Dire Mottled Boar|$ sell Linen Cloth on Saturday (+12%)|$ goal: first mount 61%"></p>
+      <div class="fs-actions">
+        <a class="btn" href="{{ rel }}" target="_blank" rel="noopener">Download (free)</a>
+        <a class="btn btn--ghost" href="#install">How to install</a>
+        <a class="btn btn--ghost" href="{{ repo }}" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <div class="fs-badges">
+        <span class="fs-badge">Addon + Windows/Linux app</span>
+        <span class="fs-badge">Open source</span>
+        <span class="fs-badge">Your data stays on your computer</span>
+        <span class="fs-badge fs-badge--hot">Tested on Horde so far</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="deck fs-deck" id="deck">
+<nav class="deck__tabs" role="tablist" aria-label="FarmSense"></nav>
+
+<section id="features" data-tab="Features" class="section">
+  <div class="wrap">
+    <header class="section__head"><p class="kicker">What it does</p><h2>Everything you farm, turned into decisions.</h2></header>
+    <div class="fs-grid">
+      <div class="fs-card"><h3>Gold &amp; XP per hour</h3><p>Every kill, loot, pickpocket and node counted automatically, valued at today's prices. A small HUD shows your rate live.</p></div>
+      <div class="fs-card"><h3>What to farm</h3><p>Ranks the mobs, nodes and pickpocket targets you've actually farmed by what they pay now, and suggests routes from where you've been.</p></div>
+      <div class="fs-card"><h3>When to sell</h3><p>Price history, the best day of the week for each item, and alerts when something crosses your buy or sell target.</p></div>
+      <div class="fs-card"><h3>Auction house, anywhere <span class="tag">new</span></h3><p>Browse the latest auction house snapshot by category or search, as if you were standing at it.</p></div>
+      <div class="fs-card"><h3>Vendor or auction? <span class="tag">new</span></h3><p>Counts the auction cut and the deposits you lose on expired listings, and lists what's simply worth more at a vendor.</p></div>
+      <div class="fs-card"><h3>Craft or sell raw <span class="tag">new</span></h3><p>For recipes your characters know: is crafting worth more than selling the materials? Uses your realm's prices.</p></div>
+      <div class="fs-card"><h3>Goals <span class="tag">new</span></h3><p>"20 Silk Cloth", "90 gold for my first mount", "level 40": progress and time left at your own pace, right on the HUD.</p></div>
+      <div class="fs-card"><h3>Events &amp; indicators <span class="tag">new</span></h3><p>World events and raids from the in-game calendar, what they did to prices last time, and your own "watch this when that happens" indicators.</p></div>
+      <div class="fs-card"><h3>Gathering by skill <span class="tag">new</span></h3><p>Which herbs and ores you can gather at your skill, what each node pays, and your gathering pace.</p></div>
+      <div class="fs-card"><h3>Weekly report <span class="tag">new</span></h3><p>Your week against the last: what you earned, your best earners, prices that rose or fell, and what to stock before the weekend.</p></div>
+      <div class="fs-card"><h3>Hourly Blizzard prices</h3><p>With the FarmSense app running, prices come from Blizzard's own auction data every hour. No scanning. Auctionator works too.</p></div>
+      <div class="fs-card"><h3>Nothing made up</h3><p>Every number is from your own play or Blizzard's published data, and says where it came from. Too little data? It tells you what it needs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install" data-tab="Install" class="section">
+  <div class="wrap fs-two">
+    <div>
+      <header class="section__head"><p class="kicker">Addon · 2 minutes</p><h2>Install the addon</h2></header>
+      <ol class="fs-steps">
+        <li><span>Close World of Warcraft.</span></li>
+        <li><span>Download <b>FarmSense-x.y.z.zip</b> from the <a href="{{ rel }}" target="_blank" rel="noopener">latest release</a>.</span></li>
+        <li><span>Open your game folder and go to <code>_forever_\Interface\AddOns</code> (create <code>AddOns</code> if it isn't there).</span></li>
+        <li><span>Extract the zip there, so you have <code>AddOns\FarmSense\FarmSense.toc</code>.</span></li>
+        <li><span>Start the game. FarmSense appears in the AddOns list on the character screen. Type <code>/fs</code> to open it.</span></li>
+      </ol>
+      <p class="fs-note">Updating: same steps, replace the old folder. Your data is kept (it lives in WTF, not AddOns).</p>
+    </div>
+    <div>
+      <header class="section__head"><p class="kicker">Optional app · Windows &amp; Linux</p><h2>Install the app</h2></header>
+      <ol class="fs-steps">
+        <li><span>Download the app for your system from the <a href="https://github.com/hapiuk/FarmSense/releases" target="_blank" rel="noopener">releases page</a> (<b>FarmSense-App</b>, .exe for Windows, .AppImage for Linux).</span></li>
+        <li><span>Run it. Windows may say it doesn't recognise the app: choose <b>More info → Run anyway</b>.</span></li>
+        <li><span>It finds your game folder by itself. If FarmSense isn't installed yet, the app installs the latest version for you.</span></li>
+        <li><span>Leave it in the tray. It fetches new auction data every hour, ready for your next <code>/reload</code>.</span></li>
+      </ol>
+      <p class="fs-note">The app only writes the addon's auction data file. It never changes your saved FarmSense data.</p>
+    </div>
+  </div>
+</section>
+
+<section id="tips" data-tab="Tips" class="section">
+  <div class="wrap">
+    <header class="section__head"><p class="kicker">Getting the most out of it</p><h2>Play the same, earn more.</h2></header>
+    <div class="fs-grid">
+      <div class="fs-card"><h3>Why track gold at all?</h3><p>Because "that felt good" isn't a number. Knowing your real gold per hour shows which spots are worth your evening and which only feel busy.</p></div>
+      <div class="fs-card"><h3>Why track XP?</h3><p>XP per hour tells you when a zone has stopped paying off. Farm where you level and the loot is a bonus on top of the levels.</p></div>
+      <div class="fs-card"><h3>Your first mount</h3><p>Make a gold goal for the mount and riding training. FarmSense shows how many hours of play it takes at your pace, and the HUD keeps it in sight.</p></div>
+      <div class="fs-card"><h3>Save for training</h3><p>Set a goal for your next class and profession ranks so you never vendor the gold you'll need at your trainer.</p></div>
+      <div class="fs-card"><h3>Pick a profession that pays</h3><p>Herbalism or mining? Check Gathering: value per node and per hour, at the skill you have now.</p></div>
+      <div class="fs-card"><h3>Sell on the right day</h3><p>Many items sell for more at the weekend. Hold them, check When to sell, and list when the price is up.</p></div>
+      <div class="fs-card"><h3>Watch the events</h3><p>World events and new raids move prices. Add an indicator for the materials you farm and FarmSense tells you when it's time.</p></div>
+      <div class="fs-card"><h3>Keep prices fresh</h3><p>Run the app in the tray (hourly Blizzard prices), or scan with Auctionator now and then. Fresh prices make every other number right.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="app" data-tab="The app" class="section">
+  <div class="wrap lab">
+    <div>
+      <header class="section__head"><p class="kicker">FarmSense app</p><h2>The panel from the game, on your second screen.</h2></header>
+      <p class="section__lede">The app shows the same pages as in game, laid out for a big screen, and brings in Blizzard's auction house data every hour, without scanning.</p>
+      <ul class="lab__list">
+        <li>All FarmSense pages, readable while you play</li>
+        <li>Hourly auction data for your auction house, found automatically</li>
+        <li>Installs and updates the addon for you</li>
+        <li>Sits in the tray; can start with your computer</li>
+      </ul>
+    </div>
+    <pre class="term"><span class="dim"># FarmSense app</span>
+<b>auction data</b>  Horde Auction House · <i>12 min ago</i>
+<b>your data</b>     read when you log out or /reload
+<b>addon</b>         up to date
+<span class="dim"># it only downloads public auction summaries;</span>
+<span class="dim"># nothing about you is uploaded.</span></pre>
+  </div>
+</section>
+
+<section id="faq" data-tab="FAQ" class="section">
+  <div class="wrap fs-faq">
+    <header class="section__head"><p class="kicker">Questions</p><h2>FAQ</h2></header>
+    <details><summary>Is it free?</summary><p>Yes, the addon and the app are free and open source. There's a coffee link on GitHub if you want to say thanks.</p></details>
+    <details><summary>Do I need Auctionator?</summary><p>No. With the FarmSense app you get Blizzard's own auction data every hour. You can use Auctionator scans instead if you prefer: choose one or the other in Settings › Prices.</p></details>
+    <details><summary>Is my data uploaded anywhere?</summary><p>No. Everything FarmSense records stays in your game folder. The app downloads public auction summaries from hapitech.dev and uploads nothing.</p></details>
+    <details><summary>Does it work for Alliance?</summary><p>It's built for every faction, but so far it has only been tested in game on Horde. If something looks wrong on Alliance or Blackwater, please open an issue on GitHub.</p></details>
+    <details><summary>Where does auction history start?</summary><p>Blizzard publishes the current auction house about once an hour but no history, so FarmSense's history starts from when its data service began collecting (December 2026) and grows from there.</p></details>
+    <details><summary>Something's broken</summary><p>Open an issue on <a href="{{ repo }}/issues" target="_blank" rel="noopener">GitHub</a> with what you did and what you expected.</p></details>
+  </div>
+</section>
+</div><!-- /deck -->
+<p class="deck__hint">← → to switch panels</p>
+{% include "site/_marks.html" %}
+{% endblock %}

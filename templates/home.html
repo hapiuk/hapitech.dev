@@ -17,15 +17,17 @@
 
   <!-- HERO -->
   <section class="hero">
+    <canvas class="rain" aria-hidden="true"></canvas>
     <div class="wrap hero__grid">
       <div class="hero__copy">
         <p class="eyebrow">{% if ed('hero.text1') %}{{ ed('hero.text1') | richtext }}{% else %}Websites · AI · IT support for small businesses{% endif %}</p>
-        <h1 class="hero__title">{% if ed('hero.heading1') %}{{ ed('hero.heading1') | richtext }}{% else %}Practical tech for <span class="acc">small&nbsp;businesses</span>.{% endif %}</h1>
+        <h1 class="hero__title" data-glitch>{% if ed('hero.heading1') %}{{ ed('hero.heading1') | richtext }}{% else %}Practical tech for <span class="acc">small&nbsp;businesses</span>.{% endif %}</h1>
         <p class="hero__lede">{% if ed('hero.text2') %}{{ ed('hero.text2') | richtext }}{% else %}
           Sixteen years in IT, now put to work for small and local businesses: websites that bring
           in enquiries, AI that runs privately on your own hardware, and the everyday IT that keeps it
           all going. One person, plain English, no hard sell.
         {% endif %}</p>
+        <p class="hero__term" aria-hidden="true" data-lines="$ whoami → one person, sixteen years in IT|$ build --site --for=local-business|$ run ai --offline --private|$ fix it --no-jargon --no-hard-sell|$ farmsense --wow-forever --free"></p>
         <div class="hero__actions">
           <a href="#contact" class="btn">Get in touch</a>
           <a href="#services" class="btn btn--ghost">What we do <span aria-hidden="true">↓</span></a>
@@ -61,8 +63,12 @@
     </div>
   </section>
 
+  <!-- THE CONSOLE: sections below become tabs (all shown without JS) -->
+  <div class="deck" id="deck">
+  <nav class="deck__tabs" role="tablist" aria-label="Sections"></nav>
+
   <!-- SERVICES OVERVIEW -->
-  <section id="services" class="section">
+  <section id="services" data-tab="Services" class="section">
     <div class="wrap">
       <header class="section__head section__head--split reveal">
         <div>
@@ -126,7 +132,7 @@
   </section>
 
   <!-- AI -->
-  <section id="ai" class="section section--tint">
+  <section id="ai" data-tab="AI" class="section section--tint">
     <div class="wrap">
       <header class="section__head reveal">
         <p class="kicker">AI for small businesses</p>
@@ -178,7 +184,7 @@
   </section>
 
   <!-- WORK -->
-  <section id="work" class="section">
+  <section id="work" data-tab="Our work" class="section">
     <div class="wrap">
       <header class="section__head reveal">
         <p class="kicker">Our work</p>
@@ -295,7 +301,7 @@
   </section>
 
   <!-- PROCESS -->
-  <section id="process" class="section section--tint">
+  <section id="process" data-tab="How it works" class="section section--tint">
     <div class="wrap">
       <header class="section__head reveal">
         <p class="kicker">How it works</p>
@@ -328,7 +334,7 @@
   </section>
 
   <!-- ABOUT -->
-  <section id="about" class="section section--ink">
+  <section id="about" data-tab="About" class="section section--ink">
     <div class="wrap about">
       <header class="reveal">
         <p class="kicker">About</p>
@@ -398,7 +404,7 @@
 
   {% if updates %}
   <!-- UPDATES (posted from the dashboard) -->
-  <section id="updates" class="section">
+  <section id="updates" data-tab="Updates" class="section">
     <div class="wrap">
       <header class="section__head section__head--split reveal">
         <div><p class="kicker">Updates</p><h2>{% if ed('updates.heading1') %}{{ ed('updates.heading1') | richtext }}{% else %}What we've been up to.{% endif %}</h2></div>
@@ -421,7 +427,7 @@
 
   {% if reviews %}
   <!-- REVIEWS (collected through the same review system the clients use) -->
-  <section id="reviews" class="section section--tint">
+  <section id="reviews" data-tab="Reviews" class="section section--tint">
     <div class="wrap">
       <header class="section__head section__head--split reveal">
         <div><p class="kicker">Reviews</p><h2>{% if ed('reviews.heading1') %}{{ ed('reviews.heading1') | richtext }}{% else %}What clients say.{% endif %}</h2></div>
@@ -444,7 +450,7 @@
 
   {% if news_items %}
   <!-- AI NEWS TEASER -->
-  <section id="news" class="section">
+  <section id="news" data-tab="AI news" class="section">
     <div class="wrap">
       <header class="section__head section__head--split reveal">
         <div>
@@ -474,8 +480,39 @@
   </section>
   {% endif %}
 
+  <!-- LAB: our own projects -->
+  <section id="lab" data-tab="Lab" class="section">
+    <div class="wrap lab">
+      <div>
+        <p class="kicker">Lab · things we build for fun</p>
+        <div class="lab__title">
+          <svg class="lab__icon" viewBox="0 0 64 64" aria-hidden="true"><use href="#fs-mark"/></svg>
+          <h2>FarmSense</h2>
+        </div>
+        <p class="section__lede">A free World of Warcraft Forever addon that turns your farming into numbers you can act on: gold and XP per hour, what to farm, when to sell, and the whole auction house on a second screen.</p>
+        <ul class="lab__list">
+          <li>Gold, XP and loot tracked automatically</li>
+          <li>Hourly Blizzard auction data, no scanning</li>
+          <li>Goals, events and a weekly market report</li>
+          <li>Desktop app for Windows and Linux</li>
+        </ul>
+        <div class="hero__actions">
+          <a href="/farmsense" class="btn">Open FarmSense</a>
+          <a href="https://github.com/hapiuk/FarmSense" class="btn btn--ghost" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+      <pre class="term" aria-label="Example FarmSense output"><span class="dim"># Durotar, 42 minutes</span>
+<b>gold/h</b>   2g 41s   <i>▲ 18%</i> vs last week
+<b>xp/h</b>     18.2k   next level in <b>~1h 10m</b>
+<b>best</b>     Dire Mottled Boar → Chunk of Boar Meat
+<b>sell</b>     Linen Cloth on <i>Saturday</i> (+12%)
+<b>goal</b>     First mount  ▓▓▓▓▓▓░░░░  61%
+<span class="dim"># prices: Blizzard AH, 12 min ago</span></pre>
+    </div>
+  </section>
+
   <!-- CONTACT -->
-  <section id="contact" class="section{% if news_items %} section--tint{% endif %}">
+  <section id="contact" data-tab="Contact" class="section{% if news_items %} section--tint{% endif %}">
     <div class="wrap">
       <div class="contact reveal">
         <div class="contact__copy">
@@ -531,4 +568,7 @@
     </div>
   </section>
 
+  </div><!-- /deck -->
+  <p class="deck__hint">← → to switch panels</p>
+{% include "site/_marks.html" %}
 {% endblock %}
