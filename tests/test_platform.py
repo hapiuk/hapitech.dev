@@ -1005,7 +1005,7 @@ def test_hapitech_own_updates_and_reviews(app, monkeypatch):
     one = pub.get(f"/updates/{pid}").get_data(as_text=True)
     assert 'property="og:title" content="New site for a local plumber"' in one
     assert pub.get(f"/posts/{pid}").headers["Location"].endswith(f"/updates/{pid}")
-    assert "What we've been up to" in pub.get("/").get_data(as_text=True)
+    assert "Recent work." in pub.get("/").get_data(as_text=True)
     # Roland reviews HapiTech with his login email: verified, straight onto the homepage
     html = pub.get("/reviews/hapitech/write").get_data(as_text=True)
     tok = re.search(r'name="csrf-token" content="([^"]+)"', html).group(1)

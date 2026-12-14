@@ -45,7 +45,6 @@
         <a href="/#work">Our work</a>
         <a href="/#about">About</a>
         <a href="/news">AI news</a>
-        <a href="/farmsense">FarmSense</a>
         {% if current_user.is_authenticated %}
         <a href="{{ current_user.home_url }}" class="nav__login">{{ 'Dashboard' if current_user.is_admin else 'My dashboard' }}</a>
         {% else %}
@@ -77,7 +76,7 @@
           <img src="{{ url_for('static', filename='media/logo.png') }}" alt="" width="22" height="25">
           <span>HapiTech</span>
         </a>
-        <p>Websites, practical AI and IT support for small and local businesses in the UK.</p>
+        <p>Websites, AI and IT support for small and local businesses in the UK.</p>
       </div>
       <nav class="foot__nav" aria-label="Footer">
         <a href="mailto:aaron@hapitech.dev">aaron@hapitech.dev</a>

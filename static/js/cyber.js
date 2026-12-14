@@ -124,6 +124,73 @@
     })();
   }
 
+  /* ------------------------------------------- floating panels -- */
+  /* The hero screenshots drift like bubbles: the pointer (mouse or finger)
+     pushes them away, harder the faster it moves, and a spring brings them home. */
+  function bubbles(stack) {
+    var els = [].slice.call(stack.querySelectorAll(".shot"));
+    if (!els.length || reduce) return;
+    var items = els.map(function (el, i) {
+      return { el: el, x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, phase: i * 2.1, home: null };
+    });
+    var px = -1e4, py = -1e4, pvx = 0, pvy = 0, lastMove = 0, running = false, t0 = performance.now(), last = t0, measured = 0, seen = true;
+    function measure() {
+      items.forEach(function (it) {
+        var r = it.el.getBoundingClientRect();
+        it.home = { cx: r.left + r.width / 2 - it.x + window.scrollX, cy: r.top + r.height / 2 - it.y + window.scrollY, w: r.width, h: r.height };
+      });
+    }
+    function point(x, y) {
+      var now = performance.now(), dt = Math.max(16, now - lastMove);
+      if (px > -1e4) { pvx = (x - px) / dt * 16; pvy = (y - py) / dt * 16; }
+      px = x; py = y; lastMove = now;
+      wake();
+    }
+    window.addEventListener("pointermove", function (e) { point(e.pageX, e.pageY); }, { passive: true });
+    window.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (t) point(t.pageX, t.pageY); }, { passive: true });
+    window.addEventListener("pointerleave", function () { px = py = -1e4; });
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(measure, 150); });
+    function step(now) {
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      var t = (now - t0) / 1000, moving = false;
+      if (now - measured > 1000) { measured = now; measure(); }   /* tabs and resizes move the panels */
+      var fresh = now - lastMove < 120;
+      items.forEach(function (it) {
+        if (!it.home || !it.home.w) return;
+        var cx = it.home.cx + it.x, cy = it.home.cy + it.y;
+        var dx = cx - px, dy = cy - py;
+        var reach = Math.max(it.home.w, it.home.h) * 0.62;
+        var d = Math.hypot(dx, dy);
+        if (fresh && d < reach) {
+          var f = (1 - d / reach);
+          var speed = Math.min(40, Math.hypot(pvx, pvy));
+          /* pushed away from the pointer and carried a little along its path */
+          it.vx += (dx / (d || 1)) * f * (120 + speed * 30) * dt + pvx * f * 0.9;
+          it.vy += (dy / (d || 1)) * f * (120 + speed * 30) * dt + pvy * f * 0.9;
+          it.vr += (pvx * dy - pvy * dx) / (reach * reach) * f * 4;
+        }
+        /* gentle idle bob, a spring home, and water-like drag */
+        var bobX = Math.sin(t * 0.6 + it.phase) * 4, bobY = Math.cos(t * 0.8 + it.phase) * 7;
+        it.vx += ((bobX - it.x) * 5) * dt; it.vy += ((bobY - it.y) * 5) * dt; it.vr += (-it.r * 6) * dt;
+        var drag = Math.pow(0.012, dt);
+        it.vx *= drag; it.vy *= drag; it.vr *= drag;
+        it.x += it.vx * dt * 6; it.y += it.vy * dt * 6; it.r += it.vr * dt * 6;
+        it.x = Math.max(-160, Math.min(160, it.x)); it.y = Math.max(-120, Math.min(120, it.y)); it.r = Math.max(-8, Math.min(8, it.r));
+        it.el.style.setProperty("--bx", it.x.toFixed(2) + "px");
+        it.el.style.setProperty("--by", it.y.toFixed(2) + "px");
+        it.el.style.setProperty("--br", it.r.toFixed(2) + "deg");
+        if (Math.abs(it.vx) + Math.abs(it.vy) > 0.5) moving = true;
+      });
+      running = !document.hidden && seen;
+      if (running) requestAnimationFrame(step);
+    }
+    function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); } }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; if (seen) wake(); }).observe(stack);
+    /* start once the intro fade has finished, so it can take over the transform */
+    setTimeout(function () { stack.classList.add("is-floating"); measure(); wake(); }, 1100);
+  }
+
   /* -------------------------------------------------- the console -- */
   function deck(root) {
     var panels = [].slice.call(root.querySelectorAll(":scope > .section[data-tab]"));
@@ -183,6 +250,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     [].forEach.call(document.querySelectorAll("canvas.rain"), circuit);
+    [].forEach.call(document.querySelectorAll(".hero__stack"), bubbles);
     [].forEach.call(document.querySelectorAll("[data-lines]"), typer);
     [].forEach.call(document.querySelectorAll(".deck"), deck);
     /* Glitch copies of the hero title (its text is editable, so read it here). */
