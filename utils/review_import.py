@@ -350,6 +350,9 @@ def import_file(account, data, photos=True, dry_run=False):
             rep.body = reply
             if reply_at:
                 rep.created_at = reply_at
+    if not dry_run:
+        from utils.review_collect import mark
+        mark(account, source)
     s = data.get("summary") or {}
     if source == "google":
         if s.get("rating"):

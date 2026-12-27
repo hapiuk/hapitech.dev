@@ -1,0 +1,49 @@
+{% extends "app/base.html" %}
+{% block title %}Contact customers{% endblock %}
+{% block content %}
+{% include "admin/contact/_top.html" %}
+<form method="post" class="writer" id="writer" data-preview="{{ url_for('admin.updates_preview') }}">
+  <input type="hidden" name="kind" value="message">
+  <div class="card stack">
+    <fieldset class="to"><legend>To</legend>
+      {% if clients|length > 1 %}<label class="check"><input type="checkbox" data-all> All clients</label>{% endif %}
+      {% for c, email in clients %}<label class="check"><input type="checkbox" name="to" value="{{ c.slug }}" {{ 'checked' if c.slug in to }} {{ 'disabled' if not email }}> <span>{{ c.name }} <small class="muted">{{ email or 'no email address' }}</small></span></label>{% else %}<p class="muted">No clients yet.</p>{% endfor %}
+      {% if past %}<details {{ 'open' if past_to }}><summary>Other people who've asked for work ({{ past|length }})</summary>{% for email, name in past %}<label class="check"><input type="checkbox" name="past" value="{{ email }}" {{ 'checked' if email in past_to }}> <span>{{ name }} <small class="muted">{{ email }}</small></span></label>{% endfor %}</details>{% endif %}
+      <details {{ 'open' if other[1] }}><summary>Someone else</summary><div class="form-grid"><label class="field"><span>First name</span><input name="other_name" maxlength="120" value="{{ other[0] }}"></label><label class="field"><span>Email</span><input name="other_email" type="email" value="{{ other[1] }}"></label></div></details>
+    </fieldset>
+    <label class="field js-only"><span>Start from</span><select data-starter><option value="">A blank message</option>{% for s in starters %}<option value="{{ loop.index0 }}">{{ s.label }}</option>{% endfor %}</select></label>
+    <label class="field"><span>Subject</span><input name="subject" maxlength="150" value="{{ draft.title }}" required></label>
+    <label class="field"><span>Message</span><textarea name="body" rows="14" required>{{ draft.body }}</textarea>
+      <small>{name} becomes their first name. Start a line with "- " for a bullet, and put **stars** around bold words.</small></label>
+    <div class="form-actions"><button class="btn btn--sm" name="action" value="send" data-send>Send</button><button class="btn btn--ghost btn--sm" name="action" value="test">Send me a test</button><button class="btn btn--ghost btn--sm no-js" name="action" value="preview">Preview</button></div>
+  </div>
+  <div class="writer__preview"><p class="small muted" data-who>Preview</p><iframe class="mail-prev__frame" title="Preview of the email" sandbox data-frame {% if preview %}srcdoc="{{ preview }}"{% endif %}></iframe></div>
+</form>
+<script type="application/json" id="starters">{{ starters | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  var f = document.getElementById("writer"), starters = JSON.parse(document.getElementById("starters").textContent), pick = f.querySelector("[data-starter]"), all = f.querySelector("[data-all]"), send = f.querySelector("[data-send]"), wait, turn = 0, used = "";
+  var clients = function () { return Array.prototype.slice.call(f.querySelectorAll('[name=to]:not(:disabled)')); };
+  function preview() {
+    var mine = ++turn;
+    fetch(f.dataset.preview, { method: "POST", body: new FormData(f), credentials: "same-origin", headers: { "X-CSRF-Token": "{{ csrf_token() }}" } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      if (mine !== turn) return;
+      f.querySelector("[data-frame]").srcdoc = d.html;
+      f.querySelector("[data-who]").textContent = d.who ? "Preview for " + d.who : "Preview";
+      send.textContent = d.count ? "Send to " + d.count + (d.count === 1 ? " person" : " people") : "Send";
+      send.setAttribute("data-confirm", "Send this email to " + d.count + (d.count === 1 ? " person?" : " people?"));
+      if (!d.count) send.removeAttribute("data-confirm");
+    }).catch(function () { f.querySelector("[data-who]").textContent = "The preview isn't available just now."; });
+  }
+  function tick() { if (all) all.checked = clients().every(function (c) { return c.checked; }); }
+  if (all) all.addEventListener("change", function () { clients().forEach(function (c) { c.checked = all.checked; }); });
+  pick.addEventListener("change", function () {
+    var s = starters[pick.value] || { subject: "", body: "" };
+    if (f.body.value.trim() && f.body.value !== used && !confirm("Replace what you've written?")) { pick.value = ""; return; }
+    f.subject.value = s.subject; f.body.value = used = s.body;
+  });
+  f.addEventListener("input", function () { tick(); clearTimeout(wait); wait = setTimeout(preview, 350); });
+  tick(); preview();
+})();
+</script>{% endblock %}

@@ -1,5 +1,29 @@
 # Google reviews and social posting: options
 
+> **Decided 27 Dec 2026: we won't have Google API access, so G1 and S1 below are off.**
+> Reviews are collected from Aaron's own signed-in browser: Admin → Reviews → Collect shows each client and when they were
+> last collected. Open the page, click the "collect reviews" bookmark, press **Send to HapiTech**, check, then import.
+> Each one shows "via Google" and links to the business's reviews on Google.
+> Tested the same day: a signed-out browser gets Google Maps' "limited view" with no reviews, so a server can't collect
+> them on its own. Never tell clients that reviews arrive by themselves.
+
+## Scanning reviews (how it works now)
+
+1. Open a client and press **Scan reviews**, then **Scan Google** or **Scan Facebook**. The page opens and the script is copied.
+2. Click the "HapiTech: collect reviews" bookmark (or paste the script in the console), wait for "Done", press **Send to HapiTech**.
+3. Check what's new, then import. Running it again never doubles anything.
+
+The scripts are `tools/google_reviews_export.js` and `tools/facebook_reviews_export.js`; both can be copied from the same page.
+
+**Twice-daily count check** (`utils/review_count.py`, run by the site's background jobs): asks Google how many reviews each
+client has. If it differs from the last scan, the client shows "Count changed" and Aaron gets one email. It doesn't fetch
+reviews, and Facebook has no count check. Google doesn't allow its numbers to be stored, so only the flag is kept.
+
+To switch it on (once):
+1. In Google Cloud, make a project with billing, enable **Places API (New)** and create an API key restricted to that API and the server's IP.
+2. Set a daily quota (for example 20 requests) so it can't run up a bill. Two clients twice a day is about 120 requests a month.
+3. Add `GOOGLE_PLACES_KEY=...` to `/etc/hapitech/hapitech.env`, then `sudo systemctl restart hapitech`.
+
 Written 23 Nov 2026. API rules and prices change, so re-check each one when we set it up.
 
 ## Google reviews
@@ -24,7 +48,7 @@ What Google does **not** allow, whatever the option:
 - gating reviews by rating
 - checking whether a particular customer actually left a Google review (the API gives the reviewer's display name only)
 
-**Recommendation:** G1. Apply for API access now, because approval is the slow part. Use G2 meanwhile for a live "4.9★ from 37 Google reviews" badge.
+**In use:** G3, with the collect bookmark.
 
 ## Posting to social media from the dashboard
 

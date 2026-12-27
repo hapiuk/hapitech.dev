@@ -44,8 +44,6 @@ def _acct(slug) -> Account:
 def home():
     today = dt.date.today()
     month_start = today.replace(day=1)
-    paid_month = db.session.query(db.func.coalesce(db.func.sum(Payment.amount_gbp), 0)).filter(
-        Payment.paid_at >= month_start).scalar()
     subs = Subscription.query.filter_by(status="active").all()
     mrr = sum(s.monthly_gbp for s in subs)
     overdue = [s for s in subs if s.next_due and s.next_due < today]
@@ -94,9 +92,17 @@ def home():
                            Task.updated_at.desc()).limit(6).all())
     due_first = [t for t in open_q.filter(Task.status == "waiting").all() if t.due]   # waiting ones only when due
     tasks_top = (due_first + tasks_top)[:6]
-    return render_template("admin/home.html", tasks_top=tasks_top, tasks_open=open_q.count(), biz=biz,
+    from routes.admin.money import money_chart, money_context
+    from routes.admin.projects import project_list, project_stats
+    cash = money_context()
+    from models.projects import ShopOrder
+    from utils.review_collect import pages
+    return render_template("admin/home.html", collect=[p for p in pages() if p["stale"]], chart=money_chart(cash["rows"]), month_total=cash["month_total"], unpaid=cash["unpaid"],
+                           unpaid_total=cash["unpaid_total"], to_check=cash["to_check"],
+                           orders_waiting=ShopOrder.query.filter_by(status="Review").count(),
+                           projects=[(p, project_stats(p)) for p in project_list() if p.status != "paused"], tasks_top=tasks_top, tasks_open=open_q.count(), biz=biz,
                            tasks_due=any(t.due for t in tasks_top),
-                           paid_month=paid_month, mrr=mrr, overdue=overdue, due_soon=due_soon,
+                           mrr=mrr, overdue=overdue, due_soon=due_soon,
                            unpaid_jobs=unpaid_jobs, active_jobs=active_jobs, new_reviews=new_reviews,
                            open_requests=open_requests, latest_run=latest_run, clients=clients, changes=changes,
                            today=today, greeting=("Morning" if dt.datetime.now().hour < 12 else
@@ -236,7 +242,12 @@ def client(slug):
     if tab == "tasks":
         from routes.admin.tasks import filtered
         client_tasks = filtered("all", a.slug).all()
-    return render_template("admin/client.html", a=a, tab=tab, reviews=reviews, stats=stats, requests_sent=requests_sent,
+    scan, scan_pages = None, []
+    if tab == "reviews":
+        from routes.admin.reviews import scan_context
+        from utils.review_collect import pages
+        scan, scan_pages = scan_context(), pages(only=a)
+    return render_template("admin/client.html", scan=scan, scan_pages=scan_pages, a=a, tab=tab, reviews=reviews, stats=stats, requests_sent=requests_sent,
                            open_tasks=open_tasks, tab_counts=tab_counts, recent_requests=recent_requests,
                            client_requests=client_requests, tasks=cr_tasks, hl=None, client_tasks=client_tasks, rshow=rshow,
                            job_types=JOB_TYPES, job_statuses=JOB_STATUSES, today=dt.date.today(), new_key=new_key,
@@ -534,229 +545,7 @@ def change_request_set(rid):
     return redirect(url_for("admin.change_requests") + f"#r{rid}")
 
 
-# ---------------------------------------------------------------- update notes for clients (docs/client-updates.md)
-
-ADDED_NOTE = "Added from Emails to clients, ready to invite"
-GENERIC_NOTE = "Added for a dashboard invite (no website from us)"
-GENERIC_FILE = "docs/dashboard-invite.md"
-
-
-def _invite_mode():
-    from models.core import SystemState
-    row = db.session.get(SystemState, "invite_mode")
-    return row.value if row and row.value in ("personal", "generic") else "personal"
-
-
-@admin_bp.route("/updates", methods=["GET", "POST"])
-def updates():
-    """Emails to clients. Tabs: What's new (a mailing list: write a message, or send a note from
-    docs/client-updates.md), Dashboard invite (docs/client-invite.md), Invite new clients."""
-    from utils import updates as upd
-    from utils.plans import start_friends
-    invites, notes, generic = upd.sections(upd.INVITE_FILE), upd.sections(upd.FILE), upd.sections(GENERIC_FILE)
-    mode = _invite_mode()
-    clients = Account.query.filter(Account.kind == "client", Account.status != "archived").order_by(Account.name).all()
-    added_ids = {n.account_id for n in Note.query.filter_by(body=ADDED_NOTE).all()}
-    generic_ids = {n.account_id for n in Note.query.filter_by(body=GENERIC_NOTE).all()}
-    show = request.values.get("show") or request.form.get("kind") or "update"
-    if show not in ("update", "invite", "new", "message"):
-        show = "update"
-    compose, compose_previews = {}, []
-
-    if request.method == "POST":
-        kind = request.form.get("kind")
-        action = request.form.get("action")
-        if kind == "invite-mode":
-            from models.core import SystemState
-            row = db.session.get(SystemState, "invite_mode") or SystemState(key="invite_mode")
-            row.value = "generic" if request.form.get("mode") == "generic" else "personal"
-            db.session.add(row)
-            db.session.commit()
-            flash("Dashboard invite switched to the generic invite." if row.value == "generic" else "Back to Ray and Roland's invite.", "ok")
-            return redirect(url_for("admin.updates", show="invite"))
-        if kind == "message":
-            # a one-off message written here, to the ticked clients
-            subject = (request.form.get("subject") or "").strip()[:150]
-            body = (request.form.get("body") or "").strip()[:8000]
-            picked = [c for c in clients if c.slug in request.form.getlist("to")]
-            compose = {"subject": subject, "body": body, "to": [c.slug for c in picked]}
-            if not subject or not body:
-                flash("Add a subject and a message.", "err")
-            elif action == "preview" or not picked and action != "test":
-                if not picked:
-                    flash("Tick who it's for.", "err")
-                compose_previews = [(c, upd.page(c, {"title": subject, "body": body})[1]) for c in (picked or clients[:1])]
-            else:
-                sec = {"title": subject, "body": body}
-                targets = [(picked[0] if picked else clients[0], current_user.email)] if action == "test" else \
-                          [(c, upd.owner_email(c)) for c in picked]
-                sent, failed = [], []
-                for c, to in targets:
-                    if not to:
-                        failed.append(f"{c.name} (no email)")
-                        continue
-                    try:
-                        upd.send(c, sec, to=to)
-                        sent.append(c.name)
-                        if action != "test":
-                            db.session.add(Note(account_id=c.id, author_id=current_user.id, body=f"Message emailed: {subject}"))
-                    except Exception as exc:
-                        failed.append(f"{c.name} ({exc})")
-                db.session.commit()
-                if action == "test":
-                    flash(f"Test sent to {current_user.email}.", "ok") if sent else flash("Test failed: " + "; ".join(failed), "err")
-                    compose_previews = [(targets[0][0], upd.page(targets[0][0], sec)[1])]
-                else:
-                    if sent:
-                        flash(f"Sent to {', '.join(sent)}.", "ok")
-                        compose = {}
-                    if failed:
-                        flash("Not sent: " + "; ".join(failed), "err")
-            show = "update"
-        else:
-            a = Account.query.filter_by(slug=request.form.get("client")).first_or_404()
-            if kind == "generic":
-                secs = generic
-                sec = secs[0 if a.has_feature("jobs") or len(secs) < 2 else 1] if secs else abort(400)
-                label = "Invite emailed"
-            else:
-                secs, label = (invites, "Invite emailed") if kind == "invite" else (notes, "Update emailed")
-                try:
-                    sec = secs[int(request.form.get("section", -1))]
-                except (ValueError, IndexError):
-                    abort(400)
-            back = request.form.get("back") or kind
-            test = action == "test"
-            to = current_user.email if test else upd.owner_email(a)
-            if not to:
-                flash(f"{a.name} has no owner login or contact email.", "err")
-                return redirect(url_for("admin.updates", show=back))
-            if kind == "generic" and not test:
-                owner = User.query.filter_by(account_id=a.id, role="owner").order_by(User.id).first()
-                if owner:
-                    owner.is_active_flag = True
-                db.session.commit()
-            if kind == "invite" and not test:
-                # switch on their login and the Friends plan (unless they're already on it)
-                owner = User.query.filter_by(account_id=a.id, role="owner").order_by(User.id).first()
-                if owner is None:
-                    owner = User(email=to, username=to, name=a.contact_name, role="owner", account_id=a.id)
-                    db.session.add(owner)
-                owner.is_active_flag = True
-                ad = a.addon() or AddOn(account_id=a.id, kind="reviews_updates")
-                if ad.status != "friends":
-                    start_friends(ad)
-                if ad.id is None:
-                    db.session.add(ad)
-                db.session.commit()
-            try:
-                upd.send(a, sec, to=to)
-            except Exception as exc:
-                flash(f"Email failed: {exc}", "err")
-                return redirect(url_for("admin.updates", show=back))
-            if test:
-                flash(f"Test copy of {a.name}'s email sent to {current_user.email}.", "ok")
-            else:
-                db.session.add(Note(account_id=a.id, author_id=current_user.id, body=f"{label}: {sec['title']}"))
-                db.session.commit()
-                flash(f"Sent to {a.name} ({to})." + (" Their login and Friends plan are switched on." if kind == "invite" else
-                                                       " Their login is switched on." if kind == "generic" else ""), "ok")
-            return redirect(url_for("admin.updates", show=back) + f"#c-{a.slug}")
-
-    sent = {}
-    for n in Note.query.filter(db.or_(Note.body.like("Update emailed: %"), Note.body.like("Invite emailed: %"))).all():
-        sent.setdefault((n.account_id, n.body.split(": ", 1)[1]), n.created_at)
-    history = (Note.query.filter(Note.body.like("Message emailed: %")).order_by(Note.created_at.desc()).limit(40).all()
-               if show == "update" else [])
-    if show == "update":
-        secs, people = notes, clients
-    elif show == "invite" and mode == "generic":
-        people = [c for c in clients if c.id in generic_ids]
-        full, rev = (generic + generic)[:2] if generic else (None, None)
-        previews = [[(a, upd.page(a, full if a.has_feature("jobs") else rev)[1], upd.owner_email(a)) for a in people]] if generic else [[]]
-        secs = [{"title": "Dashboard invite"}]
-        return render_template("admin/updates.html", secs=secs, clients=clients, previews=previews, sent=_sent_any(people), show=show,
-                               compose={}, compose_previews=[], history=[], kind="generic", mode=mode)
-    elif show == "invite":
-        secs, people = invites, [c for c in clients if c.id not in added_ids | generic_ids]
-    else:
-        secs, people = invites, [c for c in clients if c.id in added_ids]
-    if show == "update":
-        people = [c for c in people if c.id not in generic_ids]   # What's new is about their website
-    previews = [[(a, upd.page(a, s)[1], upd.owner_email(a)) for a in people] for s in secs]
-    return render_template("admin/updates.html", secs=secs, clients=clients, previews=previews, sent=sent, show=show,
-                           compose=compose, compose_previews=compose_previews, history=history,
-                           kind="update" if show == "update" else "invite", mode=mode)
-
-
-def _sent_any(people):
-    """Generic invites: {(account id, "Dashboard invite"): when} for anyone who's had an invite."""
-    out = {}
-    for n in Note.query.filter(Note.account_id.in_([p.id for p in people] or [-1]), Note.body.like("Invite emailed: %")).all():
-        out.setdefault((n.account_id, "Dashboard invite"), n.created_at)
-    return out
-
-
-@admin_bp.route("/updates/generic", methods=["POST"])
-def invite_generic():
-    """Generic dashboard invite: someone we haven't built a website for, maybe only after reviews."""
-    from utils.features import PRESETS
-    from utils.plans import start_friends
-    f = request.form
-    name, who = (f.get("business") or "").strip()[:160], (f.get("contact_name") or "").strip()[:120]
-    email = (f.get("email") or "").strip().lower()
-    if not name or "@" not in email:
-        flash("Add their business name and email.", "err")
-        return redirect(url_for("admin.updates", show="invite"))
-    if User.query.filter(db.func.lower(User.email) == email).first():
-        flash("That email already has a login.", "err")
-        return redirect(url_for("admin.updates", show="invite"))
-    base, n, slug = slugify(name), 2, slugify(name)
-    while Account.query.filter_by(slug=slug).first():
-        slug, n = f"{base}-{n}", n + 1
-    import json as _json
-    preset = f.get("features") if f.get("features") in PRESETS else "reviews"
-    a = Account(kind="client", name=name, slug=slug, contact_name=who or None, contact_email=email,
-                trade=(f.get("trade") or "").strip()[:120] or None, town=(f.get("town") or "").strip()[:120] or None,
-                features=None if preset == "all" else _json.dumps(PRESETS[preset]))
-    db.session.add(a)
-    db.session.flush()
-    db.session.add(User(email=email, username=email, name=who or None, role="owner", account_id=a.id, is_active_flag=False))
-    ad = AddOn(account_id=a.id, kind="reviews_updates")
-    if f.get("friends"):
-        start_friends(ad)
-    db.session.add(ad)
-    db.session.add(Note(account_id=a.id, author_id=current_user.id, body=GENERIC_NOTE))
-    db.session.commit()
-    flash(f"{name} added. Check their invite below, then send it.", "ok")
-    return redirect(url_for("admin.updates", show="invite") + f"#c-{a.slug}")
-
-
-@admin_bp.route("/updates/new", methods=["POST"])
-def invite_new():
-    """Add someone new as a client (login off until the invite is sent) so their invite can be previewed and sent."""
-    f = request.form
-    name, who = (f.get("business") or "").strip()[:160], (f.get("contact_name") or "").strip()[:120]
-    email = (f.get("email") or "").strip().lower()
-    if not name or "@" not in email:
-        flash("Add their business name and email.", "err")
-        return redirect(url_for("admin.updates", show="new"))
-    if User.query.filter(db.func.lower(User.email) == email).first():
-        flash("That email already has a login.", "err")
-        return redirect(url_for("admin.updates", show="new"))
-    base, n, slug = slugify(name), 2, slugify(name)
-    while Account.query.filter_by(slug=slug).first():
-        slug, n = f"{base}-{n}", n + 1
-    domain = (f.get("domain") or "").strip().lower().removeprefix("https://").removeprefix("http://").strip("/") or None
-    a = Account(kind="client", name=name, slug=slug, contact_name=who or None, contact_email=email, domain=domain)
-    db.session.add(a)
-    db.session.flush()
-    db.session.add(User(email=email, username=email, name=who or None, role="owner", account_id=a.id, is_active_flag=False))
-    db.session.add(Note(account_id=a.id, author_id=current_user.id, body=ADDED_NOTE))
-    db.session.commit()
-    flash(f"{name} added. Check their invite below, then send it.", "ok")
-    return redirect(url_for("admin.updates", show="new") + f"#c-{a.slug}")
-
+# ---------------------------------------------------------------- HapiTech's own business
 
 @admin_bp.route("/me/<what>")
 def me(what):

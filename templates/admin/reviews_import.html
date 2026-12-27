@@ -1,15 +1,14 @@
 {% extends "app/base.html" %}
-{% from "app/_macros.html" import howto with context %}
-{% block title %}Import reviews{% endblock %}
+{% from "admin/_scan.html" import scan_button, scan_help %}
+{% block title %}Collect reviews{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="{{ url_for('admin.reviews') }}">Reviews</a> / Import</p>
-<div class="page-top"><div><h1>Import from Google / Facebook</h1><p>Run the export script on the business's reviews page, then upload the file here. Run it as often as you like: new reviews are added, existing ones updated, nothing doubled.</p></div></div>
-
-<section class="card card--accent" style="margin-bottom:12px">
-  <div class="card__head"><h2>⭐ One-click: the "collect reviews" bookmark</h2></div>
-  <p class="small">Drag this to your bookmarks bar once: <a class="btn btn--sm" href="{{ bookmarklet }}" onclick="alert('Drag this button to your bookmarks bar, then click it on a Google Maps or Facebook reviews page.');return false;">⭐ HapiTech: collect reviews</a></p>
-  <p class="small muted" style="margin-top:6px">Then for any client: open their Google Maps page (Reviews tab) or Facebook reviews page from their <b>Reviews</b> tab here, click the bookmark, wait for "Done", and press <b>Send to HapiTech</b>. You'll see what's new before anything is saved. (If your browser won't run bookmarks on those sites, paste a script from below into the console instead: same result.)</p>
-</section>
+<p class="crumbs"><a href="{{ url_for('admin.reviews') }}">Reviews</a> / Collect</p>
+<div class="page-top"><div><h1>Collect reviews</h1><p>From your clients' Google and Facebook pages. Running it again only adds what's new.</p></div></div>
+<section class="card card--flush" style="margin-bottom:16px"><div class="table-wrap"><table class="table"><thead><tr><th>Client</th><th>Last scan</th><th></th></tr></thead><tbody>
+{% for p in pages %}<tr><td><a href="{{ url_for('admin.client', slug=p.account.slug, tab='reviews') }}">{{ p.account.name }}</a></td><td>{{ p.last | ukdate if p.last else 'Never' }}{% if p.new %} <span class="badge badge--warn">Count changed</span>{% elif p.stale %} <span class="badge badge--warn">Due</span>{% endif %}</td><td class="num">{{ scan_button(p) }}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">Add a Google Maps or Facebook address to a client first.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="card" style="margin-bottom:16px"><div class="card__head"><h2>How to scan</h2></div>{{ scan_help(scan) }}
+  <p class="small muted" style="margin-top:12px">{% if counting %}Google review counts are checked twice a day{% if counted[0] %}, last {{ counted[0] | ago }}{% endif %}.{% if counted[1] %} <b>{{ counted[1] }}</b>{% endif %}{% else %}The twice-daily count check is off until a Google Places key is added (docs/GOOGLE_AND_SOCIAL.md).{% endif %}</p></section>
 {% if error %}<p class="flash flash--err">{{ error }}</p>{% endif %}
 {% if result %}
 <section class="card card--accent" style="margin-bottom:12px">
@@ -27,9 +26,8 @@
 </section>
 {% endif %}
 
-<div class="grid grid--2">
-<section class="card">
-  <div class="card__head"><h2>Upload</h2></div>
+<section class="card" style="max-width:640px">
+  <div class="card__head"><h2>Upload a file instead</h2></div>
   <form method="post" enctype="multipart/form-data" class="stack">
     <label class="field"><span>Business</span><select name="client" required><option value="">Choose…</option>{% for c in clients %}<option value="{{ c.slug }}" {{ 'selected' if chosen == c.slug }}>{{ c.name }}</option>{% endfor %}</select></label>
     <label class="field"><span>Export file <small>…-google-reviews-….json or …-facebook-reviews-….json</small></span><input type="file" name="file" accept=".json,application/json" required></label>
@@ -38,24 +36,4 @@
     <div><button class="btn btn--sm">Import</button></div>
   </form>
 </section>
-<section class="card">
-  <div class="card__head"><h2>How to export</h2></div>
-  <ol class="small" style="padding-left:18px;margin:0">
-    <li><b>Google:</b> open the business on <a href="https://maps.google.com" target="_blank" rel="noopener">Google Maps</a> → <b>Reviews</b> tab → Sort: <b>Newest</b>.</li>
-    <li><b>Facebook:</b> open the page's <b>Reviews</b> tab (e.g. facebook.com/RayGHandymanservice/reviews), logged in.</li>
-    <li>Press <b>F12</b> → <b>Console</b>, paste the script below and press Enter. (Chrome may ask you to type <i>allow pasting</i> first.)</li>
-    <li>Leave the tab alone until it says <b>Done</b>; a .json file downloads. Upload it here.</li>
-  </ol>
-  <p class="small muted" style="margin-top:8px">The scripts only read the page, they don't post or change anything. Copied reviews keep the business's replies and link back to the original.</p>
-</section>
-</div>
-
-<div class="grid grid--2" style="margin-top:12px">
-  {% for key, label in [('google', 'Google Maps script'), ('facebook', 'Facebook script')] %}
-  <section class="card">
-    <div class="card__head"><h2>{{ label }}</h2><button type="button" class="btn btn--sm" data-copy="#script-{{ key }}">Copy</button></div>
-    <textarea id="script-{{ key }}" class="mono" rows="8" readonly style="width:100%;font-size:.74rem;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">{{ scripts[key] }}</textarea>
-  </section>
-  {% endfor %}
-</div>
 {% endblock %}

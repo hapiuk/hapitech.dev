@@ -6,6 +6,7 @@ import os
 import re
 import smtplib
 from email.message import EmailMessage
+from email.utils import format_datetime, make_msgid
 
 from dotenv import load_dotenv
 
@@ -31,6 +32,12 @@ def _outbox_dir():
     return path
 
 
+def _mailbox(address: str) -> str:
+    """The address without any +tag, lower case."""
+    name, _, domain = (address or "").strip().lower().partition("@")
+    return f"{name.split('+')[0]}@{domain}"
+
+
 def send_email(*, to: str, subject: str, text: str, html: str | None = None,
                reply_to: str | None = None, from_name: str | None = None) -> None:
     """Send one email. Raises on SMTP failure so callers can report it."""
@@ -40,12 +47,16 @@ def send_email(*, to: str, subject: str, text: str, html: str | None = None,
     msg["Subject"] = subject
     msg["From"] = f"{from_name} <{mail_from}>" if from_name else mail_from
     msg["To"] = to
+    # mail without its own date and ID looks like spam to some filters
+    msg["Date"] = format_datetime(dt.datetime.now(dt.timezone.utc))
+    msg["Message-ID"] = make_msgid(domain=mail_from.rpartition("@")[2].strip("> ") or None)
     if reply_to:
         msg["Reply-To"] = reply_to
-    # a hidden copy of everything the system sends, so Aaron can see outgoing mail is working
-    # (MAIL_COPY_TO in the env; set it to "off" to stop). Bcc: recipients never see it.
-    copy = os.getenv("MAIL_COPY_TO", "aaron+sent@hapitech.dev").strip()
-    if copy and copy.lower() != "off" and copy.lower() not in to.lower():
+    # optional hidden copy of everything the system sends, to the address in MAIL_COPY_TO. Off unless set:
+    # it would include clients' login codes.
+    copy = os.getenv("MAIL_COPY_TO", "off").strip()
+    # no copy when it would land in the same mailbox the email is going to (name+tag is the same mailbox as name)
+    if copy and copy.lower() != "off" and _mailbox(copy) not in [_mailbox(a) for a in to.split(",")]:
         msg["Bcc"] = copy
     msg.set_content(text)
     if html:

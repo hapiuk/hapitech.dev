@@ -683,7 +683,7 @@ def client_for_lead(lead):
 def make_client_from_lead(lead):
     """Set an enquirer up as a client (login off until invited). Returns (account, error). Doesn't commit."""
     from models.core import Account as _Acc, Note as _Note, User as _User, slugify as _slugify
-    from routes.admin.clients import ADDED_NOTE
+    from routes.admin.contact import ADDED_NOTE
     email = (lead.email or "").strip().lower()
     if not email or _User.query.filter(db.func.lower(_User.email) == email).first():
         return None, "They need an email address that doesn't already have a login."

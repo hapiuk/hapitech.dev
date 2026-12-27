@@ -1,0 +1,12 @@
+{% extends "app/base.html" %}
+{% from "app/_macros.html" import empty with context %}
+{% from "admin/assets/_tile.html" import tile %}
+{% block title %}Rig studio{% endblock %}
+{% block content %}
+<div class="page-top"><div><h1>Rig studio</h1><p>Add joints and adjust animations. Your original models are never changed.</p></div></div>
+{% if saved %}<section class="card"><div class="card__head"><h2>Saved edits</h2></div><ul class="list">{% for r in saved %}{% set n = r.asset.models | selectattr('1.path', 'equalto', r.file_path) | map('first') | first %}
+  <li><span>{% if n is defined and n is not none %}<a href="{{ url_for('admin.rig', aid=r.asset_id, n=n, edit=r.id) }}"><b>{{ r.asset.name }}</b> · {{ r.name }}</a>{% else %}<b>{{ r.asset.name }}</b> · {{ r.name }}{% endif %} <span class="small muted">{{ r.ops|length }} steps, {{ r.updated_at | ago }}</span></span>
+  <span class="row"><a class="small" href="{{ url_for('admin.rig_steps', rid=r.id) }}">Download steps</a><form method="post" action="{{ url_for('admin.rig_delete', rid=r.id) }}"><button class="linkish small" data-confirm="Delete “{{ r.name }}”?">Delete</button></form></span></li>{% endfor %}</ul></section>{% endif %}
+{% if rows %}<div class="tiles">{% for a in rows %}<div class="tile"><a href="{{ url_for('admin.rig', aid=a.id, n=a.models[0][0]) }}"><span class="tile__pic">{% if a.thumb_index is not none %}<img src="{{ url_for('admin.asset_file', aid=a.id, n=a.thumb_index) }}" alt="" loading="lazy" decoding="async">{% else %}<span class="muted small">No picture</span>{% endif %}</span><strong>{{ a.name }}</strong></a><span class="tile__meta">{{ a.home.name }} · {{ a.category }}</span></div>{% endfor %}</div>
+{% else %}<section class="card">{{ empty('No 3D models yet', 'Load the Asset Register first.') }}</section>{% endif %}
+{% endblock %}

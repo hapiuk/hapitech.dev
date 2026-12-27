@@ -1,0 +1,21 @@
+{% extends "app/base.html" %}
+{% block title %}Invite to dashboard{% endblock %}
+{% block content %}
+{% include "admin/contact/_top.html" %}
+{% for w in waiting %}{% set a = w.a %}
+<section class="card" id="c-{{ a.slug }}"><div class="card__head"><h2>{{ a.name }}</h2><span class="small muted">{{ w.to or 'no email address' }}</span></div>
+  <iframe class="mail-prev__frame" title="Invite for {{ a.name }}" srcdoc="{{ w.html }}" loading="lazy" sandbox></iframe>
+  <form method="post" class="form-actions" style="margin-top:12px"><input type="hidden" name="kind" value="invite"><input type="hidden" name="client" value="{{ a.slug }}">
+    <label class="check"><input type="checkbox" name="friends" value="1" checked> Free Friends plan</label>
+    <button class="btn btn--sm" name="action" value="send" {{ 'disabled' if not w.to }} data-confirm="Send the invite to {{ a.name }} and switch on their login?">Send invite</button><button class="btn btn--ghost btn--sm" name="action" value="test">Send me a test</button></form></section>
+{% endfor %}
+<div class="grid grid--2" style="margin-top:16px">
+<section class="card"><div class="card__head"><h2>Add someone</h2></div><form method="post" action="{{ url_for('admin.invite_new') }}" class="form-grid">
+  <label class="field"><span>Business name</span><input name="business" required maxlength="120"></label><label class="field"><span>Their name</span><input name="contact_name" maxlength="120"></label>
+  <label class="field"><span>Email</span><input type="email" name="email" required></label><label class="field"><span>Website <em>optional</em></span><input name="domain"></label>
+  <label class="field"><span>Trade <em>optional</em></span><input name="trade"></label><label class="field"><span>Town <em>optional</em></span><input name="town"></label>
+  <label class="field full"><span>What they get</span><select name="features"><option value="all">Everything: reviews, jobs, posts, website</option><option value="reviews">Reviews only</option></select></label>
+  <div class="form-actions full"><button class="btn btn--sm">Add</button><span class="small muted">Nothing is sent until you check the invite.</span></div></form></section>
+<section class="card"><div class="card__head"><h2>Already have a login</h2></div><ul class="list">{% for d in done %}<li id="c-{{ d.a.slug }}"><span>{{ d.a.name }} <small class="muted">{{ 'last seen ' ~ (d.owner.last_seen_at | ago) if d.owner.last_seen_at else 'not logged in yet' }}</small></span>
+  <form method="post"><input type="hidden" name="kind" value="invite"><input type="hidden" name="client" value="{{ d.a.slug }}"><button class="btn btn--ghost btn--sm" name="action" value="send" data-confirm="Send the invite to {{ d.a.name }} again?">Send again</button></form></li>{% else %}<li class="muted">Nobody yet.</li>{% endfor %}</ul></section></div>
+{% endblock %}

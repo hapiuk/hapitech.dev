@@ -22,7 +22,7 @@ from models import db
 
 
 def register_cli(app):
-    for cmd in (deploy, create_admin, setup_clients, import_site_reviews, import_google_reviews, import_review_file, import_bench, seed_dev, tick, add_draft_posts):
+    for cmd in (deploy, create_admin, setup_clients, import_site_reviews, import_google_reviews, import_review_file, import_bench, seed_dev, tick, add_draft_posts, import_assets):
         app.cli.add_command(cmd)
 
 
@@ -89,6 +89,25 @@ def deploy(no_backup):
     added = sum(ensure_blocks(a, None) for a in Account.query.filter(Account.kind.in_(["client", "internal"])).all())
     db.session.commit()
     click.echo(f"Website sections checked ({added} new).")
+    from utils.assets import ensure_projects
+    click.echo(f"Projects checked ({ensure_projects()} new).")
+
+
+@click.command("import-assets")
+@click.argument("manifest", type=click.Path(exists=True, dir_okay=False))
+def import_assets(manifest):
+    """Load the Asset Register list made by tools/assets/push.mjs."""
+    import json
+
+    from utils.assets import ensure_projects, load
+    ensure_projects()
+    with open(manifest, encoding="utf-8") as f:
+        try:
+            n = load(json.load(f))
+        except (ValueError, KeyError, TypeError) as exc:
+            db.session.rollback()
+            raise click.ClickException(f"Nothing was changed: {exc}")
+    click.echo(f"Assets: {n['added']} added, {n['updated']} updated, {n['retired']} no longer in a register.")
 
 
 # ---------------------------------------------------------------- users

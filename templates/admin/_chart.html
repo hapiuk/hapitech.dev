@@ -1,0 +1,22 @@
+{# Money in by month, stacked by source. chart = routes/admin/money.py money_chart() #}
+{% macro money_chart(chart) -%}
+{% if chart.empty %}<div class="empty-state"><strong>No money recorded in the last 6 months</strong>Paid invoices, client payments and Kindred orders show here.</div>
+{% else %}
+{% if chart.sources|length > 1 %}<ul class="legend">{% for s in chart.sources %}<li><i class="src src--{{ s | lower }}"></i>{{ s }}</li>{% endfor %}</ul>{% endif %}
+<div class="cash" role="img" aria-label="Money in by month. The figures are in the table below.">
+  <div class="cash__axis" aria-hidden="true">{% for t in chart.ticks %}<span>{{ (t / 100) | gbp }}</span>{% endfor %}</div>
+  <div class="cash__plot">
+    {% for day, by in chart.months %}{% set total = by.values() | sum %}
+    <div class="cash__col" tabindex="0">
+      <div class="cash__stack">{% for s in chart.sources | reverse %}{% if by.get(s, 0) > 0 %}<i class="src src--{{ s | lower }}" style="height:{{ (100 * by[s] / chart.max) | round(2) }}%"></i>{% endif %}{% endfor %}</div>
+      <span class="cash__label">{{ day.strftime('%b') }}</span>
+      <div class="cash__tip"><b>{{ day.strftime('%B %Y') }}</b>{% for s in chart.sources %}<span><i class="src src--{{ s | lower }}"></i>{{ s }}<em>{{ (by.get(s, 0) / 100) | gbp(true) }}</em></span>{% endfor %}{% if chart.sources|length > 1 %}<span>Total<em>{{ (total / 100) | gbp(true) }}</em></span>{% endif %}</div>
+    </div>{% endfor %}
+  </div>
+</div>
+<details class="chart-table"><summary>Show as a table</summary><div class="table-wrap"><table class="table">
+  <thead><tr><th>Month</th>{% for s in chart.sources %}<th class="num">{{ s }}</th>{% endfor %}<th class="num">Total</th></tr></thead>
+  <tbody>{% for day, by in chart.months | reverse %}<tr><td>{{ day.strftime('%B %Y') }}</td>{% for s in chart.sources %}<td class="num">{{ (by.get(s, 0) / 100) | gbp(true) }}</td>{% endfor %}<td class="num">{{ ((by.values() | sum) / 100) | gbp(true) }}</td></tr>{% endfor %}</tbody>
+</table></div></details>
+{% endif %}
+{%- endmacro %}

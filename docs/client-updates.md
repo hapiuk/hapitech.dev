@@ -15,7 +15,7 @@ Here's the full list of what I've been working on for {business}. Your website l
 **Your reviews**
 
 - A brand new reviews section on your website, with your overall score and a row of reviews customers can swipe through.
-- Your **Google** and **Facebook** reviews come in automatically, alongside reviews left with you directly. Each one is clearly marked with where it came from, in that site's colours.
+- Your **Google** and **Facebook** reviews are there, alongside reviews left with you directly. Each one is clearly marked with where it came from, in that site's colours.
 - Your own review page on **HapiTech Reviews** (hapitech.report), with all your reviews and ratings from every site in one place.
 - Customers can leave a review in about 20 seconds from a QR code or link, and are then offered a quick way to post it on Google too.
 - Spam protection: a review from someone we can't match to one of your jobs waits for your OK first.

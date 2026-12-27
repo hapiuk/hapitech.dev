@@ -2,11 +2,12 @@
 # Every link carries an unguessable token; nothing here needs a login.
 import datetime as dt
 
-from flask import Blueprint, abort, make_response, render_template, request
+from flask import Blueprint, abort, flash, jsonify, make_response, redirect, render_template, request, url_for
 
 from models import db
 from models.core import Account
 from models.work import Invoice, Lead, Quote, RepeatReminder
+from utils import invoice_paypal, paypal
 from utils.mailer import send_email
 
 customer_bp = Blueprint("customer", __name__)
@@ -18,8 +19,6 @@ def _notify_owner(account, subject, heading, lines, box=None):
     if not to:
         return
     try:
-        from flask import url_for
-
         from utils import email_html
         from utils.links import public_url
         email_html.send(to, subject, account=account, heading=heading, lines=lines, box=box,
@@ -59,8 +58,6 @@ def quote(token):
 def pay_for(inv):
     """The invoice's "Pay now" button, pointed at our own /i/<token>/pay step (so the business hears the link was
     opened) instead of straight at the provider. None when paid or there's no link."""
-    from flask import url_for
-
     from utils.links import public_url
     from utils.pay_links import for_invoice
     if inv.status == "paid":
@@ -76,7 +73,50 @@ def invoice(token):
     inv = Invoice.query.filter_by(token=token).first()
     if not inv or inv.status == "draft":
         abort(404)
-    return render_template("customer/invoice.html", a=inv.lead.account, inv=inv, lead=inv.lead, pay=pay_for(inv))
+    return render_template("customer/invoice.html", a=inv.lead.account, inv=inv, lead=inv.lead, pay=pay_for(inv),
+                           paypal=invoice_paypal.offered(inv))
+
+
+# ---- PayPal, on HapiTech's own invoices only (docs/PAYMENTS.md)
+
+@customer_bp.route("/i/<token>/paypal", methods=["POST"])
+def paypal_start(token):
+    inv = Invoice.query.filter_by(token=token).first()
+    if not inv or not invoice_paypal.offered(inv):
+        abort(404)
+    try:
+        return redirect(invoice_paypal.start(inv))
+    except paypal.PayPalError as exc:
+        flash(str(exc), "err")
+        return redirect(url_for("customer.invoice", token=token))
+
+
+@customer_bp.route("/i/<token>/paypal/return")
+def paypal_return(token):
+    """PayPal sends the customer back here once they've approved. The money only counts when PayPal itself confirms it."""
+    from models.projects import PaypalPayment
+    inv = Invoice.query.filter_by(token=token).first() or abort(404)
+    row = PaypalPayment.query.filter_by(order_id=request.args.get("token", ""), invoice_id=inv.id).first() or abort(404)
+    try:
+        if invoice_paypal.finish(row) == "check":
+            flash("Your payment went through. We're just checking it against the invoice and will be in touch.", "ok")
+    except paypal.PayPalError as exc:
+        flash(str(exc), "err")
+    return redirect(url_for("customer.invoice", token=token))
+
+
+@customer_bp.route("/api/v1/paypal/webhook", methods=["POST"])
+def paypal_webhook():
+    """Backstop: PayPal tells us directly, in case the customer closed the page before coming back."""
+    event = request.get_json(silent=True)
+    if not paypal.webhook_ready() or not isinstance(event, dict):
+        abort(404)
+    try:
+        if not paypal.webhook_genuine(request.headers, event):
+            return jsonify({"ok": False}), 400
+        return jsonify({"ok": True, "result": invoice_paypal.webhook(event)})
+    except paypal.PayPalError:
+        return jsonify({"ok": False}), 503                # PayPal tries again later
 
 
 PAY_ALERT_GAP = dt.timedelta(hours=6)          # at most one "pay link opened" email per invoice per 6 hours
@@ -93,7 +133,6 @@ def invoice_pay(token):
     a = inv.lead.account
     pay = pay_for(inv)
     if not pay:                                  # paid already, or the link was removed: show the invoice
-        from flask import redirect, url_for
         return redirect(url_for("customer.invoice", token=token))
     if request.method == "POST":
         now = dt.datetime.utcnow()

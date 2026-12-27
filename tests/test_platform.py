@@ -689,46 +689,27 @@ def test_client_update_notes(app):
         assert "(Roland)" not in h_roland and "<ul" in h_roland and "<strong>" in h_roland
     a = app.test_client()
     _login(a, "admin@test")
-    page = a.get("/admin/updates?show=update").get_data(as_text=True)
-    assert "Write a message" in page and "Everything that&#39;s new" in page
+    page = a.get("/admin/updates").get_data(as_text=True)
+    assert "your website and your dashboard" in page               # offered as a starting point
 
 
-def test_dashboard_invite_friends_plan(app):
-    import datetime as dt
+def test_friends_plan(app):
     from models import db
     from models.core import Account, User
-    from utils import updates
     from utils.plans import friends_end_default
-    with app.test_request_context("/"):
-        a = Account.query.filter_by(slug="rolands").first()
-        owner = User.query.filter_by(account_id=a.id, role="owner").first()
-        owner.is_active_flag = False
+    with app.app_context():
+        User.query.filter_by(email="roland@test").first().is_active_flag = False
         db.session.commit()
-        sec = updates.sections(updates.INVITE_FILE)[0]
-        text, html = updates.page(a, sec)
-        end = friends_end_default()
-        assert "friends plan" in text.lower() and "£" not in text and "£" not in html
-        assert "on our Friends plan" in html and "Open your dashboard" in html and owner.email in html
-        assert "[[" not in text and "{" not in text
     ad = app.test_client()
     _login(ad, "admin@test")
-    page = ad.get("/admin/updates?show=invite").get_data(as_text=True)
-    assert "Dashboard invite" in page and "srcdoc=" in page
-    n = len(_outbox(app))
-    _form(ad, "/admin/updates", {"kind": "invite", "section": "0", "client": "rolands", "action": "test"}, page="/admin/updates")
-    with app.app_context():                                     # a test changes nothing
-        assert not User.query.filter_by(account_id=a.id, role="owner").first().is_active_flag
-    _form(ad, "/admin/updates", {"kind": "invite", "section": "0", "client": "rolands", "action": "send"}, page="/admin/updates")
-    outbox = _outbox(app)
-    assert len(outbox) == n + 2 and "Your new HapiTech dashboard is ready" in outbox[-1]
+    _form(ad, "/admin/updates", {"kind": "invite", "client": "rolands", "friends": "1", "action": "send"}, page="/admin/updates")
     with app.app_context():
         a = Account.query.filter_by(slug="rolands").first()
         assert User.query.filter_by(account_id=a.id, role="owner").first().is_active_flag
-        assert a.addon().status == "friends" and a.addon().is_enabled and a.addon().trial_ends_at == end
+        assert a.addon().status == "friends" and a.addon().is_enabled and a.addon().trial_ends_at == friends_end_default()
         assert a.addon().renew_months == 3
         assert "Friends plan" in a.addon().plan["name"]
-    assert "Sent" in ad.get("/admin/updates").get_data(as_text=True)
-    o = app.test_client(); _login(o, owner_email := "roland@test")
+    o = app.test_client(); _login(o, "roland@test")
     settings = o.get("/portal/settings").get_data(as_text=True)
     assert "on our Friends plan" in settings and "£" not in settings
 
@@ -811,7 +792,7 @@ def test_owner_adds_review_and_google_link_opens_reviews_page(app):
     o = app.test_client()
     _login(o, "admin@test")
     page = o.get("/portal/reviews/add?as=rolands").get_data(as_text=True)
-    assert "Waiting on Google API access" in page and 'value="google"' in page
+    assert "Waiting on Google" not in page and "Coming soon" not in page and 'value="google"' in page
     r = _form(o, "/portal/reviews/add", {"source": "google", "rating": "5", "author_name": "Jo Bloggs",
                                          "body": "Brilliant job"}, page="/portal/reviews/add")
     assert r.status_code == 302
@@ -937,27 +918,7 @@ def test_friends_plan_renews_and_can_be_switched(app):
     assert "Auto-renew every" in adm.get("/admin/clients/rolands").get_data(as_text=True)
 
 
-def test_invite_someone_new(app):
-    from models.core import Account, User
-    adm = app.test_client(); _login(adm, "admin@test")
-    r = _form(adm, "/admin/updates/new", {"business": "Smith Plumbing", "contact_name": "Dave Smith",
-                                          "email": "Dave@Smith.test", "domain": "https://smithplumbing.co.uk/"}, page="/admin/updates")
-    assert r.status_code == 302
-    with app.app_context():
-        a = Account.query.filter_by(slug="smith-plumbing").first()
-        u = User.query.filter_by(email="dave@smith.test").first()
-        assert a and a.domain == "smithplumbing.co.uk" and u.account_id == a.id and not u.is_active_flag
-    page = adm.get("/admin/updates?show=new").get_data(as_text=True)
-    assert 'id="c-smith-plumbing"' in page and "Hi Dave" in page
-    assert 'id="c-smith-plumbing"' not in adm.get("/admin/updates?show=invite").get_data(as_text=True)
-    _form(adm, "/admin/updates", {"kind": "invite", "section": "0", "client": "smith-plumbing", "action": "send"}, page="/admin/updates")
-    with app.app_context():
-        assert User.query.filter_by(email="dave@smith.test").first().is_active_flag
-        assert Account.query.filter_by(slug="smith-plumbing").first().addon().status == "friends"
-    assert any("dave@smith.test" in m and "Your new HapiTech dashboard" in m for m in _outbox(app))
-    dup = _form(adm, "/admin/updates/new", {"business": "Other", "email": "dave@smith.test"}, page="/admin/updates")
-    with app.app_context():
-        assert not Account.query.filter_by(name="Other").first()
+# Inviting someone new, writing to customers and the reviews-only invite: tests/test_dashboard.py
 
 
 def test_spam_enquiries_kept_out_of_jobs(app):
@@ -1056,13 +1017,10 @@ def test_finances_nav_order_brand_and_website_button(app):
 def test_write_a_message_to_clients(app):
     from models.core import Note
     adm = app.test_client(); _login(adm, "admin@test")
-    page = adm.get("/admin/updates").get_data(as_text=True)
-    assert "Write a message" in page and page.index(">What's new<") < page.index(">Dashboard invite<")
     body = "Hi {name},\n\nQuick note: **new features** are live.\n\n- Visitors page\n- Finances page\n\nThanks,\nAaron"
     prev = adm.post("/admin/updates", data={"kind": "message", "subject": "Small update", "body": body, "to": ["rolands"],
                                             "action": "preview", "csrf_token": _csrf(adm, "/admin/updates")})
-    html = prev.get_data(as_text=True)
-    assert "Preview for Roland" in html and "Hi Roland," in html
+    assert "Hi Roland," in prev.get_data(as_text=True)
     n = len(_outbox(app))
     _form(adm, "/admin/updates", {"kind": "message", "subject": "Small update", "body": body, "to": ["rolands", "rayg"],
                                   "action": "send"}, page="/admin/updates")
@@ -1070,7 +1028,7 @@ def test_write_a_message_to_clients(app):
     assert len(out) == 2 and any("Hi Roland," in m for m in out) and any("Hi Ray" in m for m in out)
     with app.app_context():
         assert Note.query.filter_by(body="Message emailed: Small update").count() == 2
-    assert "Sent messages (2)" in adm.get("/admin/updates").get_data(as_text=True)
+    assert "Small update" in adm.get("/admin/updates?show=sent").get_data(as_text=True)
 
 
 def test_report_an_issue(app):
@@ -1263,7 +1221,7 @@ def test_site_enquiry_becomes_a_client_with_a_project_page(app):
         assert acc.contact_phone == "07700900111" and u.account_id == acc.id and not u.is_active_flag
         assert Lead.query.get(lid).for_account_id == acc.id
     assert 'id="c-smith-plumbing"' in adm.get("/admin/updates?show=new").get_data(as_text=True)
-    _form(adm, "/admin/updates", {"kind": "invite", "section": "0", "client": "smith-plumbing", "action": "send"}, page="/admin/updates")
+    _form(adm, "/admin/updates", {"kind": "invite", "client": "smith-plumbing", "friends": "1", "action": "send"}, page="/admin/updates")
     adm.get("/admin/clients/smith-plumbing/portal")
     site = adm.get("/portal/website").get_data(as_text=True)
     assert "Your new website is on its way" in site and "Your website project" in site
@@ -1377,7 +1335,7 @@ def test_review_export_files_google_and_facebook(app):
          "time": "2y", "text": "Not great", "photos": [], "replies": []}]}
     adm = app.test_client(); _login(adm, "admin@test")
     page = adm.get("/admin/reviews/import").get_data(as_text=True)
-    assert "Google Maps script" in page and "data-review-id" in page and "recommends" in page
+    assert "Google script" in page and "data-review-id" in page and "recommends" in page
     for data in (g, fb, g):                        # google twice: nothing doubles
         r = adm.post("/admin/reviews/import", data={"csrf_token": _csrf(adm, "/admin/reviews/import"), "client": "rayg",
                      "file": (io.BytesIO(_json.dumps(data).encode()), "x.json")}, content_type="multipart/form-data")
@@ -1424,16 +1382,26 @@ def test_reply_skip_rate_shortcuts_platforms_extras(app):
     jobs = o.get("/portal/jobs").get_data(as_text=True)
     assert "https://www.bark.com/en/gb/login/" in jobs and "http://insecure" not in jobs and "＋" in jobs
     _form(o, "/portal/requests/work", {"kind": "other", "what": "Checkatrade", "prefix": "Please add a Jobs shortcut to: ", "back": "jobs"}, page="/portal/jobs")
-    plan = o.get("/portal/plan").get_data(as_text=True)
-    assert "AI chat assistant" in plan and "I'm interested" in plan
-    _form(o, "/portal/extras/ai_chat", {}, page="/portal/plan")
     with app.app_context():
         from models.work import Lead
-        assert Account.query.filter_by(slug="rolands").first().addon("ai_chat").status == "requested"
         assert Lead.query.filter(Lead.message.like("Please add a Jobs shortcut to: Checkatrade")).count() == 1
-    assert "Requested ✓" in o.get("/portal/plan").get_data(as_text=True)
-    adm = app.test_client(); _login(adm, "admin@test")
-    _form(adm, "/admin/clients/rolands/extras/ai_chat", {"status": "active"}, page="/admin/clients/rolands")
+
+
+def test_extras_only_show_when_they_exist(app, monkeypatch):
+    from models.core import Account
+    from utils import extras
+    o, adm = app.test_client(), app.test_client()
+    _login(o, "roland@test"); _login(adm, "admin@test")
+    for c, path in ((o, "/portal/plan"), (adm, "/admin/clients/rolands")):
+        page = c.get(path).get_data(as_text=True)
+        assert "Extras" not in page and "AI chat" not in page
+    assert _form(o, "/portal/extras/ai_chat", {}, page="/portal/plan").status_code == 404
+    monkeypatch.setattr(extras, "EXTRAS", [{"key": "thing", "icon": "", "name": "A real thing", "line": "x", "price": "y"}])
+    assert "A real thing" in o.get("/portal/plan").get_data(as_text=True)
+    _form(o, "/portal/extras/thing", {}, page="/portal/plan")
+    with app.app_context():
+        assert Account.query.filter_by(slug="rolands").first().addon("thing").status == "requested"
+    _form(adm, "/admin/clients/rolands/extras/thing", {"status": "active"}, page="/admin/clients/rolands")
     assert "On</span>" in o.get("/portal/plan").get_data(as_text=True)
 
 
@@ -1495,20 +1463,14 @@ def test_google_new_badge_is_not_part_of_review():
     assert (out[0] if isinstance(out, tuple) else out).startswith("Rolands did an amazing job")
 
 
-def test_generic_invite_reviews_only_and_mail_copy(app):
+def test_reviews_only_invite_and_mail_headers(app):
     import email
     import glob
     import os
-    from models import db
-    from models.core import Account, SystemState
+    from models.core import Account
     a = app.test_client(); _login(a, "admin@test")
-    page = a.get("/admin/updates?show=invite").get_data(as_text=True)
-    assert "Done inviting Ray and Roland?" in page and "Preview for:" in page
-    _form(a, "/admin/updates", {"kind": "invite-mode", "mode": "generic"}, page="/admin/updates?show=invite")
-    page = a.get("/admin/updates?show=invite").get_data(as_text=True)
-    assert "Invite someone to a dashboard" in page
-    _form(a, "/admin/updates/generic", {"business": "Shine Cleaners", "contact_name": "Sam Shine", "email": "sam@shine.test",
-                                        "features": "reviews"}, page="/admin/updates?show=invite")
+    _form(a, "/admin/updates/new", {"business": "Shine Cleaners", "contact_name": "Sam Shine", "email": "sam@shine.test",
+                                    "features": "reviews"}, page="/admin/updates?show=invite")
     page = a.get("/admin/updates?show=invite").get_data(as_text=True)
     assert "Shine Cleaners" in page and "HapiTech Reviews dashboard is ready" in page
     with app.app_context():
@@ -1517,18 +1479,16 @@ def test_generic_invite_reviews_only_and_mail_copy(app):
         slug = acc.slug
     out = os.path.join(app.instance_path, "mail_outbox")
     before = set(glob.glob(out + "/*.eml"))
-    _form(a, "/admin/updates", {"kind": "generic", "client": slug, "action": "send", "back": "invite"}, page="/admin/updates?show=invite")
+    _form(a, "/admin/updates", {"kind": "invite", "client": slug, "action": "send"}, page="/admin/updates?show=invite")
     new = set(glob.glob(out + "/*.eml")) - before
     assert len(new) == 1
     msg = email.message_from_string(open(new.pop()).read())
-    assert msg["To"] == "sam@shine.test" and msg["Bcc"] == "aaron+sent@hapitech.dev"
+    assert msg["To"] == "sam@shine.test" and msg["Bcc"] is None and msg["Date"] and msg["Message-ID"]   # copies are opt-in
     s = app.test_client(); _login(s, "sam@shine.test")
     home = s.get("/portal/").get_data(as_text=True)
     assert "/portal/reviews" in home and "/portal/jobs" not in home and "Edit my website" not in home
     r = s.get("/portal/jobs")
     assert r.status_code == 302
-    with app.app_context():
-        db.session.delete(db.session.get(SystemState, "invite_mode")); db.session.commit()
 
 
 def test_last_seen_and_share_tip_pref(app):

@@ -1,0 +1,2 @@
+<div class="page-top"><div><h1>Contact customers</h1></div></div>
+<nav class="pills" aria-label="Contact customers">{% for k, l in [('write', 'Write'), ('sent', 'Sent'), ('invite', 'Invite to dashboard')] %}<a href="{{ url_for('admin.updates', show=k) }}" {{ 'aria-current=page' if show == k }}>{{ l }}</a>{% endfor %}</nav>

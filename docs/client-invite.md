@@ -16,7 +16,7 @@ I've built {business} its own dashboard. It works on your phone like an app, and
 
 **New: all your reviews in one place**
 
-Your website has a brand new reviews section. It brings in your **Google** and **Facebook** reviews automatically, alongside reviews customers leave with you directly, each one clearly marked with where it came from.
+Your website has a brand new reviews section. It shows your **Google** and **Facebook** reviews alongside reviews customers leave with you directly, each one clearly marked with where it came from.
 
 - (Roland) All your Google and Facebook reviews are already in: have a look on rolandshandyman.co.uk.
 - (Ray) All your Google and Facebook reviews are already in: have a look on rayghandymanservice.co.uk.

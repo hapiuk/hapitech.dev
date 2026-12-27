@@ -4,6 +4,7 @@
 {% block footnote %}Sent with{% endblock %}
 {% block content %}
 <section class="rv__card">
+  {% for m in get_flashed_messages() %}<p class="doc__state noprint" role="status">{{ m }}</p>{% endfor %}
   {% with d=inv, kind=('Receipt' if inv.status == 'paid' else 'Invoice') %}{% include "customer/_doc.html" %}{% endwith %}
   {% if inv.status == 'paid' %}<p class="doc__state ok">✓ Paid{% if inv.paid_at %} {{ inv.paid_at | ukdate }}{% endif %}. Thank you!</p>
   {% else %}{% include "customer/_pay.html" %}

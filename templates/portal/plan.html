@@ -79,7 +79,7 @@
   <p class="small muted">Hosting, maintenance, security, email and more{% if v.since %} since {{ v.since | ukdate('%B %Y') }}{% endif %}, covered by HapiTech.</p>
 </section>
 {% endif %}
-<section class="card extras" id="extras" style="margin-top:12px">
+{% if extras %}<section class="card extras" id="extras" style="margin-top:12px">
   <div class="card__head"><h2>✨ Extras</h2><span class="small muted">add-ons Aaron can switch on for you</span></div>
   {% for x in extras %}
   <div class="extra">
@@ -94,7 +94,7 @@
   </div>
   {% endfor %}
 </section>
-<div class="support-row">
+{% endif %}<div class="support-row">
   <button type="button" class="btn btn--ghost btn--sm" data-work-open>🛠 Request work{% if work %} ({{ work | length }}){% endif %}</button>
   {% if support %}<button type="button" class="btn btn--ghost btn--sm" data-support-open>☕ Support HapiTech</button>{% endif %}
 </div>

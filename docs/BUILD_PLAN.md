@@ -398,9 +398,9 @@ Size: **S** = under a day, **M** = 1–3 days, **L** = 3+ days.
 
 ## TODO, Tue 24 Nov 2026 (Aaron)
 
-- [ ] **Google Business Profile API:** create a Google Cloud project (HapiTech), enable the Business Profile APIs, submit the access request form. Unlocks: importing all Google reviews, replying from the dashboard, posting to their Google profile. See `docs/GOOGLE_AND_SOCIAL.md` (G1/S1).
+- [x] **Google Business Profile API:** dropped 27 Dec 2026, no access. Reviews are collected with the bookmark instead (see `GOOGLE_AND_SOCIAL.md`).
 - [ ] **Meta (Facebook + Instagram):** create a Meta developer app (Business type), start business verification for HapiTech, add Roland and Ray as app testers. Check both have Instagram Business/Creator accounts linked to a Facebook Page. See S2/S3.
-- [ ] Once approved: build "Connect Google" / "Connect Facebook" in client Settings, auto-import reviews, "Also post to: Google / Facebook / Instagram" on posts, then drop the "waiting on API access" note.
+- [ ] Once Meta approves: build "Connect Facebook" in client Settings and "Also post to: Facebook / Instagram" on posts.
 
 
 ### hapitech.report switch (needs sudo, Aaron)
@@ -413,7 +413,7 @@ Later, to archive the old app: `sudo systemctl disable --now hapitech-report`.
 
 ## Later (to-do, parked 23 Nov 2026)
 
-- [ ] **Google Business Profile API + Meta app** (Aaron, from 24 Nov): apply, then build Connect Google / Facebook, review import + replies from the dashboard, and "Also post to Google / Facebook / Instagram". See the TODO above and `docs/GOOGLE_AND_SOCIAL.md`.
+- [ ] **Meta app** (Aaron, from 24 Nov): finish verification, then build Connect Facebook and "Also post to Facebook / Instagram". No Google API (27 Dec).
 - [ ] **Watch Ray's and Roland's reviews of HapiTech** (links sent 23 Nov, expire 23 Dec): Admin → Clients → HapiTech → Reviews → Review requests sent; "Fresh link" if needed. Check they show on hapitech.dev and hapitech.report/hapitech.
 - [ ] **AI chat assistant (DeepSeek)**: its own project (instructions, data, widget). The Extras request + on/off switch already exist.
 - [ ] **More review sources** (Trustpilot, Checkatrade, Yell, TrustATrader): only when a client asks (paid add-on); needs an export script per site.

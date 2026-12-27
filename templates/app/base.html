@@ -17,7 +17,7 @@
       document.documentElement.setAttribute("data-accent", c === "hapitech" ? "hapitech" : "brand");
       {% endif %}
       var w = null; try { w = localStorage.getItem("layout"); } catch (e) {}
-      document.documentElement.setAttribute("data-layout", w === "wide" ? "wide" : "compact");   // same choice everywhere
+      {% if area == 'admin' %}document.documentElement.setAttribute("data-layout", w === "compact" ? "compact" : "wide");{% else %}document.documentElement.setAttribute("data-layout", w === "wide" ? "wide" : "compact");   // same choice everywhere{% endif %}
       document.documentElement.classList.add("js");
       {% if area == 'portal' and g.account.offers_lv %}
       var l = null; try { l = localStorage.getItem("lang"); } catch (e) {}
@@ -37,7 +37,8 @@
   <link rel="preload" href="{{ url_for('static', filename='fonts/geist-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/sources.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sources.css') }}">{% if area == 'admin' %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endif %}
   {% if area == 'portal' and brand_accent %}
   <style>
     :root[data-accent="brand"]{--acc:{{ brand_accent }};--acc-ink:{{ brand_accent }};

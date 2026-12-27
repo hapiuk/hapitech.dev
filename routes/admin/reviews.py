@@ -107,12 +107,19 @@ def reviews_import():
                 result["dry"] = bool(request.form.get("dry"))
             except (ValueError, UnicodeDecodeError) as exc:
                 error = str(exc) if "HapiTech" in str(exc) else f"Couldn't read that file: {exc}"
-    base = request.url_root.rstrip("/")
-    scripts = {key: f"window.__HT_BASE={base!r};\n" + _script(key) for key in ("google", "facebook")}
-    return render_template("admin/reviews_import.html", clients=clients, result=result, error=error, scripts=scripts,
-                           bookmarklet=bookmarklet(),
+    from utils import review_count
+    from utils.review_collect import pages
+    return render_template("admin/reviews_import.html", pages=pages(), clients=clients, result=result, error=error,
+                           scan=scan_context(), counting=review_count.ready(), counted=review_count.status(),
                            chosen=request.form.get("client") or request.args.get("client"))
 
+
+
+def scan_context():
+    """What templates/admin/_scan.html needs: both scripts and the bookmark."""
+    base = request.url_root.rstrip("/")
+    return {"bookmarklet": bookmarklet(),
+            "scripts": {key: f"window.__HT_BASE={base!r};\n" + _script(key) for key in ("google", "facebook")}}
 
 
 def _script(key):

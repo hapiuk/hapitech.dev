@@ -29,6 +29,9 @@ def admin_counts():
     if ht:      # your jobs needing action: new enquiries + accepted quotes still waiting for a task / date
         counts["my_jobs"] = (Lead.query.filter(Lead.account_id == ht.id, Lead.status == "new",
                                                Lead.archived_at.is_(None)).count() or None)
+    from models.projects import PaypalPayment, ShopOrder
+    counts["orders"] = ShopOrder.query.filter_by(status="Review").count() or None
+    counts["money"] = PaypalPayment.query.filter_by(status="check").count() or None
     return counts
 
 
@@ -38,4 +41,4 @@ def _shell():
     return {"area": "admin", "nav": admin_nav(admin_counts())}
 
 
-from . import clients, reviews, lab, settings, tasks  # noqa: E402,F401
+from . import clients, reviews, lab, settings, tasks, money, projects, contact  # noqa: E402,F401

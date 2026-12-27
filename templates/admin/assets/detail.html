@@ -1,0 +1,26 @@
+{% extends "app/base.html" %}
+{% block title %}{{ a.name }}{% endblock %}
+{% block content %}
+{% set pics = [] %}{% for f in a.files %}{% if f.store and f.kind == 'image' %}{% set _ = pics.append((loop.index0, f)) %}{% endif %}{% endfor %}
+<div class="page-top"><div><p class="crumbs"><a href="{{ url_for('admin.assets') }}">Asset Register</a> / <a href="{{ url_for('admin.assets', project=a.home.slug) }}">{{ a.home.name }}</a> / {{ a.category | capitalize }}</p><h1>{{ a.name }}</h1>
+  <p><span class="stage stage--{{ a.status }}">{{ a.status_label }}</span>{% if a.group %} {{ a.group }}{% endif %}{% if a.priority %} · {{ a.priority }}{% endif %}{% if a.retired_at %} · <span class="badge badge--warn">No longer in the project's register</span>{% endif %}</p></div>
+  {% if a.models %}<a class="btn btn--sm" href="{{ url_for('admin.rig', aid=a.id, n=a.models[0][0]) }}">Open in Rig studio</a>{% endif %}</div>
+<div class="grid grid--side"><div>
+  {% if pics %}<section class="card gallery">{% for i, f in pics %}<a href="{{ url_for('admin.asset_file', aid=a.id, n=i) }}" data-lightbox="asset" title="{{ f.label or f.path }}"><img src="{{ url_for('admin.asset_file', aid=a.id, n=i) }}" alt="{{ f.label or '' }}" loading="lazy" decoding="async"></a>{% endfor %}</section>{% endif %}
+  {% if a.summary %}<section class="card"><div class="card__head"><h2>About</h2></div><p>{{ a.summary }}</p>{% if a.tags %}<p class="tags">{% for t in a.tags %}<a class="badge" href="{{ url_for('admin.assets', q=t) }}">{{ t }}</a>{% endfor %}</p>{% endif %}</section>{% endif %}
+  {% if a.prompts %}<section class="card"><div class="card__head"><h2>Prompts</h2></div>{% for p in a.prompts %}<details class="prompt"><summary>{{ p.label or 'Prompt' }}</summary><button type="button" class="btn btn--ghost btn--sm" data-copy-next>Copy</button><pre>{{ p.text }}</pre></details>{% endfor %}</section>{% endif %}
+  {% if a.notes %}<section class="card"><div class="card__head"><h2>Notes</h2></div><ul class="notes">{% for n in a.notes %}<li>{{ n }}</li>{% endfor %}</ul></section>{% endif %}
+</div><div>
+  <section class="card"><div class="card__head"><h2>Used in</h2></div><form method="post" action="{{ url_for('admin.asset_assign', aid=a.id) }}" class="stack">
+    {% for p in projects %}<label class="check"><input type="checkbox" name="project" value="{{ p.id }}" {{ 'checked' if p in a.projects }} {{ 'disabled' if p.id == a.home_id }}> <i class="dot" style="--p:{{ p.colour }}"></i>{{ p.name }}{% if p.id == a.home_id %} <small class="muted">made for this</small>{% endif %}</label>{% endfor %}
+    <div><button class="btn btn--sm">Save</button></div></form></section>
+  <section class="card"><div class="card__head"><h2>Files</h2></div><ul class="files">{% for f in a.files %}<li><span><b>{{ f.label or f.path.rsplit('/', 1)[-1] }}</b><small class="mono">{{ f.path }}</small></span>
+    <span class="small">{% if f.size %}{{ f.size | filesizeformat }}{% endif %}{% if f.store %} <a href="{{ url_for('admin.asset_file', aid=a.id, n=loop.index0, download=1) }}">Download</a>{% if f.path.lower().endswith('.glb') %} <a href="{{ url_for('admin.rig', aid=a.id, n=loop.index0) }}">3D</a>{% endif %}{% else %} <span class="muted">on your PC</span>{% endif %}</span>
+    {% if f.store and f.kind == 'audio' %}<audio controls preload="none" src="{{ url_for('admin.asset_file', aid=a.id, n=loop.index0) }}"></audio>{% endif %}</li>{% else %}<li class="muted">No files.</li>{% endfor %}</ul></section>
+  {% if a.rigs %}<section class="card"><div class="card__head"><h2>Saved rig edits</h2></div><ul class="list">{% for r in a.rigs %}<li>{{ r.name }}<span class="small muted">{{ r.ops|length }} steps</span></li>{% endfor %}</ul></section>{% endif %}
+</div></div>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll("[data-copy-next]").forEach(function (b) { b.addEventListener("click", function () {
+  navigator.clipboard.writeText(b.nextElementSibling.textContent).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); }, function () { b.textContent = "Couldn't copy"; }); }); });
+</script>{% endblock %}

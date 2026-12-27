@@ -249,8 +249,6 @@ def requests_list():
 # ---------------------------------------------------------------- reviews
 
 ADD_SOURCES = {k: REVIEW_SOURCES[k] for k in ("google", "facebook", "checkatrade", "manual")}
-GOOGLE_SYNC_NOTE = ("Waiting on Google API access. Once it's approved, your Google reviews will come in by themselves "
-                    "and you'll be able to reply to them from here. For now, copy them in by hand.")
 
 
 @portal_bp.route("/reviews/add", methods=["GET", "POST"])
@@ -284,7 +282,7 @@ def review_add():
             db.session.commit()
             flash("Review added. It shows on your website within 10 minutes.", "ok")
             return redirect(url_for("portal.reviews"))
-    return render_template("portal/review_add.html", f=f, sources=ADD_SOURCES, note=GOOGLE_SYNC_NOTE)
+    return render_template("portal/review_add.html", f=f, sources=ADD_SOURCES)
 
 
 @portal_bp.route("/reviews")

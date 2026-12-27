@@ -1,0 +1,13 @@
+{% extends "app/base.html" %}
+{% from "app/_macros.html" import empty with context %}
+{% block title %}Sent emails{% endblock %}
+{% block content %}
+{% include "admin/contact/_top.html" %}
+{% for b in batches %}{% set m = b[0] %}
+<details class="card acc"><summary class="acc__head"><h2>{{ m.subject }}</h2><span class="small muted">{{ b | map(attribute='to_name') | join(', ') }} · {{ m.created_at | ukdate('%-d %b %Y, %H:%M') }}</span>{% if b | selectattr('error') | list %}<span class="badge badge--err">Some not sent</span>{% endif %}<span class="acc__chev" aria-hidden="true"></span></summary>
+  <div class="acc__body stack"><p class="pre">{{ m.body }}</p><ul class="list">{% for r in b %}<li><span>{{ r.to_name }} <small class="muted">{{ r.to_email }}</small></span>{% if r.error %}<span class="badge badge--err">{{ r.error }}</span>{% else %}<span class="badge badge--ok">Sent</span>{% endif %}</li>{% endfor %}</ul>
+  <div><a class="btn btn--ghost btn--sm" href="{{ url_for('admin.updates', again=m.batch) }}">Use this message again</a></div></div></details>
+{% endfor %}
+{% if older %}<section class="card"><div class="card__head"><h2>{{ 'Invites and earlier emails' if batches else 'Earlier emails' }}</h2></div><ul class="list">{% for n in older %}<li><span>{{ n.body.split(': ', 1)[1] }}</span><span class="small muted">{{ n.account.name }} · {{ n.created_at | ukdate }}</span></li>{% endfor %}</ul></section>{% endif %}
+{% if not batches and not older %}<section class="card">{{ empty('Nothing sent yet') }}</section>{% endif %}
+{% endblock %}

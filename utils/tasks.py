@@ -86,6 +86,14 @@ def run_all(app, force=False) -> dict:
                 out["errors"] += 1
                 print(f"[TASK task-reminders] {exc}")
 
+        # Kindred's orders (no-op until it's connected)
+        from utils.kindred import sync as kindred_sync
+        out["kindred"] = kindred_sync()
+
+        # twice a day: has any client's number of Google reviews changed? (no-op without GOOGLE_PLACES_KEY)
+        from utils.review_count import run as check_review_counts
+        out["reviews_changed"] = len(check_review_counts())
+
         # Friends plans set to auto-renew roll their end date on (every 3 months by default)
         from models.core import AddOn
         from utils.plans import roll_forward

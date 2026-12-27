@@ -1,5 +1,6 @@
 {% extends "app/base.html" %}
 {% from "app/_macros.html" import stat, status_badge, empty with context %}
+{% from "admin/_chart.html" import money_chart %}
 {% block title %}Overview{% endblock %}
 {% block content %}
 <div class="page-top">
@@ -15,16 +16,21 @@
 
 {% for x in biz.accepted %}
     <a class="notice notice--good" href="{{ url_for('admin.task', tid=x.task.id) }}">
-      <span class="notice__icon" aria-hidden="true">🎉</span>
       <span><b>{{ x.quote.lead.name }} accepted quote {{ x.quote.number }}</b> ({{ x.quote.totals[2] | gbp(true) }}). It's task <span class="ref">{{ x.task.ref }}</span>, ready to start.</span>
       <span class="notice__go" aria-hidden="true">›</span>
     </a>
     {% endfor %}
+{% if orders_waiting %}<a class="notice" href="{{ url_for('admin.orders', show='review') }}"><span><b>{{ orders_waiting }} Kindred order{{ '' if orders_waiting == 1 else 's' }} to review</b>. Accept or decline {{ 'it' if orders_waiting == 1 else 'them' }}.</span><span class="notice__go" aria-hidden="true">›</span></a>{% endif %}
+{% if to_check %}<a class="notice notice--warn" href="{{ url_for('admin.money') }}"><span><b>{{ to_check|length }} PayPal payment{{ '' if to_check|length == 1 else 's' }} to check</b></span><span class="notice__go" aria-hidden="true">›</span></a>{% endif %}
 <div class="grid grid--4">
-  {{ stat('Paid this month', paid_month | gbp) }}
-  {{ stat('Recurring / month', mrr | gbp, 'from active subscriptions') }}
-  {{ stat('Overdue', overdue|length, 'subscription payments', warn=overdue|length > 0) }}
-  {{ stat('New reviews', new_reviews, 'this month · ' ~ open_requests ~ ' requests waiting') }}
+  {{ stat('In this month', (month_total / 100) | gbp(true)) }}
+  {{ stat('Waiting to be paid', (unpaid_total / 100) | gbp(true), unpaid|length ~ ' invoice' ~ ('' if unpaid|length == 1 else 's'), warn=unpaid|length > 0) }}
+  {{ stat('Recurring each month', mrr | gbp, (overdue|length ~ ' overdue') if overdue else 'none overdue', warn=overdue|length > 0) }}
+  {{ stat('New reviews', new_reviews, 'this month, ' ~ open_requests ~ ' requests waiting') }}
+</div>
+<div class="grid grid--side" style="margin-top:16px">
+  <section class="card"><div class="card__head"><h2>Money in</h2><a href="{{ url_for('admin.money') }}">All money</a></div>{{ money_chart(chart) }}</section>
+  <div class="stack">{% for p, s in projects %}{% include "admin/projects/_card.html" %}{% endfor %}</div>
 </div>
 
 <div class="grid grid--side" style="margin-top:16px">
@@ -33,7 +39,7 @@
       <div class="card__head"><h2>Tasks</h2><a href="{{ url_for('admin.tasks') }}">All tasks ({{ tasks_open }} open)</a></div>
       {% if tasks_top %}<ul class="list">{% for t in tasks_top %}
         <li class="{{ 'is-due' if t.due }}"><span><a href="{{ url_for('admin.task', tid=t.id) }}"><span class="ref">{{ t.ref }}</span> <strong>{{ t.title }}</strong></a> <span class="small muted">· {{ t.tag }}</span></span>
-          <span class="small">{% if t.remind_on %}<span class="{{ 'task-due' if t.due else 'muted' }}">⏰ {{ 'Due' if t.due else '' }} {{ t.remind_on | ukdate('%-d %b') }}</span>{% else %}<span class="muted">{{ t.status_label }}</span>{% endif %}</span></li>
+          <span class="small">{% if t.remind_on %}<span class="{{ 'task-due' if t.due else 'muted' }}">{{ 'Due' if t.due else '' }} {{ t.remind_on | ukdate('%-d %b') }}</span>{% else %}<span class="muted">{{ t.status_label }}</span>{% endif %}</span></li>
       {% endfor %}</ul>
       {% else %}{{ empty('No open tasks', 'Add one from Tasks, or accept a change request.') }}{% endif %}
     </section>
@@ -58,7 +64,7 @@
     </section>
     <section class="card">
       <div class="card__head"><h2>Needs attention</h2></div>
-      {% if not overdue and not unpaid_jobs and not due_soon and not changes and not biz.to_invoice %}
+      {% if not overdue and not unpaid_jobs and not due_soon and not changes and not biz.to_invoice and not collect %}
         {{ empty('All clear', 'No overdue payments, work to invoice, unpaid jobs or open change requests.') }}
       {% else %}
       <ul class="list">
@@ -77,6 +83,8 @@
         <li><span><strong>{{ x.task.ref ~ ' ' if x.task else '' }}{{ x.lead.label }}</strong> · {{ x.task.tag if x.task else x.lead.name }} <span class="badge badge--warn">Waiting to be invoiced</span></span>
           <a class="btn btn--ghost btn--sm" href="{{ url_for('admin.task', tid=x.task.id) ~ '#money' if x.task else url_for('admin.view_portal', slug='hapitech', next='/portal/jobs/' ~ x.lead.id) }}">Invoice</a></li>
         {% endfor %}
+        {% if collect %}<li><span>Collect new reviews for {{ collect | map(attribute='account.name') | unique | join(' and ') }}</span>
+          <a class="btn btn--ghost btn--sm" href="{{ url_for('admin.reviews_import') }}">Collect</a></li>{% endif %}
         {% for c in changes %}
         <li><span><strong>{{ c.account.name }}</strong> asked: {{ c.body[:90] }}{% if c.body|length > 90 %}…{% endif %}</span>
           <a class="btn btn--ghost btn--sm" href="{{ url_for('admin.change_requests') }}">Open</a></li>

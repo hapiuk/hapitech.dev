@@ -1,0 +1,39 @@
+{% extends "app/base.html" %}
+{% from "app/_macros.html" import stat, empty with context %}
+{% from "admin/_chart.html" import money_chart %}
+{% block title %}Money{% endblock %}
+{% block content %}
+<div class="page-top"><div><h1>Money</h1><p>Your invoices, client payments and Kindred orders in one place, each counted once.</p></div>
+  <div class="page-top__actions"><a class="btn btn--ghost btn--sm" href="{{ url_for('admin.money', format='csv', source=source or none) }}">Download CSV</a>
+  <a class="btn btn--sm" href="{{ url_for('admin.orders') }}">Kindred orders</a></div></div>
+{% for p in to_check %}
+<section class="card card--warn"><div class="card__head"><h2>Check a PayPal payment</h2><span class="badge badge--warn">{{ (p.amount_pence / 100) | gbp(true) }}</span></div>
+  <p>Invoice {{ p.invoice.number }}, {{ p.invoice.lead.name }}: {{ p.note }}</p><p class="small muted">PayPal reference {{ p.capture_id or p.order_id }}. If money needs to go back, refund it in PayPal, then mark this as sorted.</p>
+  <form method="post" action="{{ url_for('admin.paypal_sorted', pid=p.id) }}" class="form-actions"><button class="btn btn--sm">Mark as sorted</button><a class="btn btn--ghost btn--sm" href="{{ url_for('customer.invoice', token=p.invoice.token) }}">Open invoice</a></form></section>
+{% endfor %}
+<div class="grid grid--3">
+  {{ stat('In this month', (month_total / 100) | gbp(true)) }}
+  {{ stat('In this year', (year_total / 100) | gbp(true)) }}
+  {{ stat('Waiting to be paid', (unpaid_total / 100) | gbp(true), unpaid|length ~ ' invoice' ~ ('' if unpaid|length == 1 else 's') ~ ' sent') }}
+</div>
+<div class="grid grid--side" style="margin-top:16px">
+  <section class="card"><div class="card__head"><h2>Money in, last 6 months</h2></div>{{ money_chart(chart) }}</section>
+  <div>
+    <section class="card"><div class="card__head"><h2>Payment links</h2></div>
+      <ul class="list">
+        <li><span>PayPal on your invoices</span>{% if paypal_on %}<span class="badge badge--ok">On{{ ' (test mode)' if paypal_mode != 'live' }}</span>{% else %}<span class="badge">Not set up</span>{% endif %}</li>
+        <li><span>PayPal notifications</span>{% if webhook_on %}<span class="badge badge--ok">On</span>{% else %}<span class="badge">Not set up</span>{% endif %}</li>
+        <li><span>Kindred orders</span>{% if kindred_on %}<span class="badge badge--ok">Connected</span>{% else %}<span class="badge">Not connected</span>{% endif %}</li>
+      </ul>{% if not (paypal_on and webhook_on and kindred_on) %}<p class="small muted" style="margin-top:10px">Setup steps are in docs/PAYMENTS.md.</p>{% endif %}
+    </section>
+    {% if unpaid %}<section class="card"><div class="card__head"><h2>Unpaid invoices</h2></div><ul class="list">{% for i in unpaid %}
+      <li><a href="{{ url_for('admin.view_portal', slug='hapitech', next='/portal/jobs/' ~ i.lead_id) }}">{{ i.number }} · {{ i.lead.name }}</a><span class="small">{{ i.totals[2] | gbp(true) }}{% if i.sent_at %} <span class="muted">{{ i.sent_at | ago }}</span>{% endif %}</span></li>{% endfor %}</ul></section>{% endif %}
+  </div>
+</div>
+<section class="card card--flush" style="margin-top:16px"><div class="card__head"><h2>Every payment</h2>
+  <nav class="pills" aria-label="Source"><a href="{{ url_for('admin.money') }}" {{ 'aria-current=page' if not source }}>All</a>{% for s in sources %}<a href="{{ url_for('admin.money', source=s) }}" {{ 'aria-current=page' if source == s }}>{{ s }}</a>{% endfor %}</nav></div>
+  {% if rows %}<div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>What</th><th>Who</th><th>Source</th><th>How</th><th class="num">Amount</th></tr></thead><tbody>
+  {% for r in rows[:200] %}<tr><td class="nowrap">{{ r.day | ukdate }}</td><td><a class="rowlink" href="{{ r.url }}">{{ r.what }}</a></td><td>{{ r.who or '' }}</td><td><i class="src src--{{ r.source | lower }}"></i> {{ r.source }}</td><td title="{{ r.ref or '' }}">{{ r.method }}</td><td class="num">{{ (r.pence / 100) | gbp(true) }}</td></tr>{% endfor %}
+  </tbody></table></div>{% if rows|length > 200 %}<p class="small muted" style="padding:14px 22px">Showing the latest 200 of {{ rows|length }}. The CSV has them all.</p>{% endif %}
+  {% else %}<div style="padding:22px">{{ empty('Nothing here yet') }}</div>{% endif %}</section>
+{% endblock %}

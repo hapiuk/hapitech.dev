@@ -1,0 +1,15 @@
+{% extends "app/base.html" %}
+{% block title %}Rig: {{ a.name }}{% endblock %}
+{% block body_class %}page-rig{% endblock %}
+{% block content %}
+<div class="page-top"><div><p class="crumbs"><a href="{{ url_for('admin.rigs') }}">Rig studio</a> / <a href="{{ url_for('admin.asset', aid=a.id) }}">{{ a.name }}</a></p><h1>{{ f.label or a.name }}</h1></div>
+  {% if a.models|length > 1 %}<select data-go aria-label="Model file">{% for i, m in a.models %}<option value="{{ url_for('admin.rig', aid=a.id, n=i) }}" {{ 'selected' if i == n }}>{{ m.label or m.path.rsplit('/', 1)[-1] }}</option>{% endfor %}</select>{% endif %}</div>
+<div class="studio" id="studio" data-model="{{ url_for('admin.asset_file', aid=a.id, n=n) }}" data-save="{{ url_for('admin.rig_save', aid=a.id, n=n) }}" data-open="{{ open_id or '' }}" data-file="{{ f.path.rsplit('/', 1)[-1] }}">
+  <div class="studio__view"><div class="studio__canvas" data-canvas></div><p class="studio__msg" data-msg role="status">Loading the model…</p>
+    <div class="studio__play" data-play hidden><button type="button" class="btn btn--sm" data-toggle>Pause</button><select data-clip aria-label="Animation"></select><input type="range" min="0" max="1" step="0.001" value="0" data-time aria-label="Time in the animation"><output data-clock></output>
+      <select data-speed aria-label="Speed"><option value="0.25">¼ speed</option><option value="0.5">½ speed</option><option value="1" selected>Full speed</option></select><label class="check"><input type="checkbox" data-bones checked> Joints</label></div></div>
+  <aside class="studio__side" data-side hidden></aside>
+</div>
+<script type="application/json" id="savedRigs">{{ saved | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/rig.bundle.js') }}"></script>{% endblock %}
