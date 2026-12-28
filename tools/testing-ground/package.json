@@ -1,0 +1,1 @@
+{"name":"testing-ground","private":true,"type":"module","scripts":{"build":"esbuild main.js --bundle --minify --format=esm --outfile=../../static/testing-ground/range.bundle.js"},"dependencies":{"three":"0.188.0"},"devDependencies":{"esbuild":"0.28.2"}}

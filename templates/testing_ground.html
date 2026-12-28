@@ -1,0 +1,40 @@
+<!doctype html>
+{# templates/testing_ground.html: hapitech.dev/testing-ground, a full-window range for trying game assets #}
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Testing ground (work in progress) · HapiTech</title>
+  <meta name="description" content="A work-in-progress shooting range for testing HapiTech game assets in the browser.">
+  <meta name="theme-color" content="#0b0d11">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='media/favicon/favicon-96x96.png') }}" sizes="96x96">
+  <link rel="stylesheet" href="{{ url_for('static', filename='testing-ground/range.css') }}?v={{ v }}">
+</head>
+<body>
+<div id="range" data-model="{{ url_for('static', filename='testing-ground/pistol.glb') }}?v={{ v }}">
+  <canvas id="view" aria-label="First-person shooting range"></canvas>
+  <div class="mark mark--wip" aria-hidden="true"><b>WIP</b><span>Work in progress</span></div>
+  <a class="mark mark--ht" href="/"><img src="{{ url_for('static', filename='media/logo.png') }}" alt="" width="26" height="30"><span>HapiTech</span></a>
+  <i class="cross" aria-hidden="true"></i><i id="hit" aria-hidden="true"></i><div id="toast" role="status"></div>
+  <div class="hud"><p class="hud__ammo"><b id="ammo">18</b><span>rounds</span></p><p>Score <b id="score">0</b></p><p>Accuracy <b id="acc">–</b></p></div>
+  <div class="tools"><span id="fps"></span><button type="button" id="mute">Sound on</button><button type="button" id="inspectBtn">Inspect model</button></div>
+  <section class="intro" id="intro">
+    <h1>Testing ground</h1>
+    <p id="loadText" role="status">Loading</p>
+    <div class="intro__go"><button type="button" id="start" class="go">Enter the range</button><button type="button" id="inspectStart">Inspect model</button></div>
+    <dl class="keys"><div><dt>Mouse</dt><dd>look</dd></div><div><dt>Left click</dt><dd>fire</dd></div><div><dt>Right click</dt><dd>aim</dd></div><div><dt>R</dt><dd>reload</dd></div><div><dt>F</dt><dd>rack slide</dd></div><div><dt>WASD</dt><dd>move</dd></div><div><dt>T</dt><dd>reset range</dd></div><div><dt>I</dt><dd>inspect</dd></div><div><dt>M</dt><dd>sound</dd></div><div><dt>Esc</dt><dd>release mouse</dd></div></dl>
+    <p class="keys-touch">Drag to look. Use the buttons to fire, aim and reload.</p>
+  </section>
+  <div class="pads"><button type="button" id="tReload">Reload</button><button type="button" id="tAim">Aim</button><button type="button" id="tFire">Fire</button></div>
+  <section class="panel" aria-label="Inspect model">
+    <div id="anims"></div>
+    <label>Speed <input type="range" id="speed" min="0.05" max="1" step="0.05" value="1"><output id="speedOut">1.00×</output></label>
+    <label><input type="checkbox" id="wire"> Wireframe</label>
+    <p id="stats"></p>
+    <button type="button" id="exitInspect" class="go">Back to range</button>
+  </section>
+  <noscript><p class="nojs">The testing ground needs JavaScript.</p></noscript>
+</div>
+<script type="module" src="{{ url_for('static', filename='testing-ground/range.bundle.js') }}?v={{ v }}"></script>
+</body>
+</html>

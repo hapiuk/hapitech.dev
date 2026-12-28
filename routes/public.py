@@ -1,7 +1,7 @@
 # routes/public.py — public marketing pages and the contact form.
 import datetime
 
-from flask import Blueprint, jsonify, redirect, render_template, request
+from flask import Blueprint, current_app, jsonify, redirect, render_template, request
 from flask_login import current_user
 
 from utils.mailer import send_contact_email
@@ -12,7 +12,7 @@ public_bp = Blueprint("public", __name__)
 @public_bp.before_request
 def _count_visit():
     """hapitech.dev page views, like the client sites (not the contact form or anything posted)."""
-    if request.method == "GET" and request.endpoint in ("public.index", "public.updates", "public.privacy", "public.terms", "public.post_link", "public.farmsense"):
+    if request.method == "GET" and request.endpoint in ("public.index", "public.updates", "public.privacy", "public.terms", "public.post_link", "public.farmsense", "public.testing_ground"):
         from utils.own_visits import count
         count("hapitech", request.path)
 
@@ -37,6 +37,15 @@ def index():
 def farmsense():
     """The FarmSense WoW addon page."""
     return render_template("farmsense.html")
+
+
+@public_bp.route("/testing-ground")
+def testing_ground():
+    """Full-window shooting range for trying game assets (source: tools/testing-ground)."""
+    import os
+    folder = os.path.join(current_app.static_folder, "testing-ground")
+    v = int(max((os.path.getmtime(os.path.join(folder, f)) for f in os.listdir(folder)), default=0))   # new files, new address
+    return render_template("testing_ground.html", v=v)
 
 
 @public_bp.route("/privacy")
