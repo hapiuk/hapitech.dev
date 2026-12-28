@@ -10,5 +10,113 @@
   "vision": true,
   "tools": true,
   "blurb": "A large free model that keeps part of itself in ordinary memory, so it can run on a 16 GB graphics card."
+ },
+ {
+  "id": "gemma-4-26b-a4b",
+  "name": "Gemma 4 26B",
+  "maker": "Google",
+  "released": "2026-03",
+  "size_gb": 15.6,
+  "file": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+  "url": "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+  "vision": true,
+  "tools": true,
+  "blurb": "Google's larger model for home PCs. Only part of it works at any moment, which keeps it quick."
+ },
+ {
+  "id": "gemma-4-12b",
+  "name": "Gemma 4 12B",
+  "maker": "Google",
+  "released": "2026",
+  "size_gb": 12.8,
+  "file": "unsloth/gemma-4-12b-it-GGUF",
+  "url": "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF",
+  "vision": true,
+  "tools": true,
+  "blurb": "Google's middle-sized model, tested here with hardly any squeezing."
+ },
+ {
+  "id": "gemma-4-e4b",
+  "name": "Gemma 4 E4B",
+  "maker": "Google",
+  "released": "2026-03",
+  "size_gb": 6.0,
+  "file": "unsloth/gemma-4-E4B-it-GGUF",
+  "url": "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF",
+  "vision": true,
+  "tools": true,
+  "blurb": "Google's small model, made for laptops and phones."
+ },
+ {
+  "id": "gpt-oss-20b",
+  "name": "gpt-oss 20B",
+  "maker": "OpenAI",
+  "released": "2025-08",
+  "size_gb": 11.6,
+  "file": "unsloth/gpt-oss-20b-GGUF",
+  "url": "https://huggingface.co/unsloth/gpt-oss-20b-GGUF",
+  "vision": false,
+  "tools": true,
+  "blurb": "The free model from the makers of ChatGPT. It thinks before it answers."
+ },
+ {
+  "id": "qwen-3.8-27b",
+  "name": "Qwen 3.8 27B",
+  "maker": "Alibaba",
+  "released": "2026-08",
+  "size_gb": 14.1,
+  "file": "unsloth/Qwen3.8-27B-GGUF",
+  "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF",
+  "vision": true,
+  "tools": true,
+  "blurb": "An older model from the family Qwen4 belongs to. Heavily squeezed to fit a 16 GB card."
+ },
+ {
+  "id": "ministral-3-14b",
+  "name": "Ministral 3 14B",
+  "maker": "Mistral",
+  "released": "2025-10",
+  "size_gb": 12.0,
+  "file": "unsloth/Ministral-3-14B-Instruct-2512-GGUF",
+  "url": "https://huggingface.co/unsloth/Ministral-3-14B-Instruct-2512-GGUF",
+  "vision": true,
+  "tools": true,
+  "blurb": "From Mistral, a French company. It answers straight away without thinking first."
+ },
+ {
+  "id": "granite-4.2-8b",
+  "name": "Granite 4.2 8B",
+  "maker": "IBM",
+  "released": "2026-08",
+  "size_gb": 9.3,
+  "file": "ibm-granite/granite-4.2-8b-GGUF",
+  "url": "https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF",
+  "vision": false,
+  "tools": true,
+  "blurb": "IBM's model for business work. It thinks before it answers."
+ },
+ {
+  "id": "phi-4-mini",
+  "name": "Phi-4 mini",
+  "maker": "Microsoft",
+  "released": "2025-02",
+  "size_gb": 4.1,
+  "file": "unsloth/Phi-4-mini-instruct-GGUF",
+  "url": "https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF",
+  "vision": false,
+  "tools": true,
+  "blurb": "The smallest one here. It fits on an ordinary graphics card."
+ },
+ {
+  "id": "nemotron-cascade-3-30b",
+  "name": "Nemotron Cascade 3 30B",
+  "maker": "NVIDIA",
+  "released": "2026-12",
+  "size_gb": 24.7,
+  "file": "bartowski/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+  "url": "https://huggingface.co/bartowski/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
+  "vision": false,
+  "tools": true,
+  "blurb": "NVIDIA's coding model. Too big for a 16 GB card, so it shares with ordinary memory."
  }
 ]

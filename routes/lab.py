@@ -19,10 +19,12 @@ def lab_news_items(limit=50):
 
 
 @lab_bp.route("/lab")
-def index():
+def index(slug=None):
+    """Every model, with one of them opened: the best, or the one in the address."""
     models, tests = lab.board()
     used = {t[0]["group"] for t in tests}
-    return render_template("lab/index.html", models=models, tests=tests, groups=[g for g in lab.GROUPS if g in used])
+    chosen = next((m for m in models if m["model"].slug == slug), None) or (abort(404) if slug else models[0] if models else None)
+    return render_template("lab/index.html", models=models, chosen=chosen, named=bool(slug), groups=[g for g in lab.GROUPS if g in used])
 
 
 @lab_bp.route("/lab/tests/<slug>")
@@ -39,8 +41,7 @@ def test(slug):
 
 @lab_bp.route("/lab/models/<slug>")
 def model(slug):
-    models, _ = lab.board()
-    return render_template("lab/model.html", x=next((m for m in models if m["model"].slug == slug), None) or abort(404))
+    return index(slug)
 
 
 @lab_bp.route("/lab/runs/<int:rid>")

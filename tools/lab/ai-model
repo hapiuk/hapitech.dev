@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Start one AI model at a time on this PC. Used by the AI Models start menu and by the Lab tests.
+
+  ai-model start NAME    unload whatever is loaded, then start NAME (chat page: http://127.0.0.1:8001)
+  ai-model stop          unload whatever is loaded
+  ai-model status        what is loaded now
+  ai-model list          every model this knows
+  ai-model install       put them all in the start menu, under AI Models
+
+Closing the window it runs in also unloads the model.
+"""
+import argparse
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+
+HOME, PORT = os.path.expanduser("~"), 8001
+MODELS, RUN = os.path.join(HOME, "AI-models"), os.path.join(HOME, ".cache/ai-models")
+QWEN4 = "/mnt/data/HAPITECH_AI/projects/verminfront/tools/local-llm/qwen4-serve.sh"        # Aaron's own script, used as it is
+GEMMA = "--temp 1.0 --top-p 0.95 --top-k 64 --min-p 0.0"
+# name: (menu name, what it's good for, model file, picture file, the maker's recommended settings)
+KNOWN = {
+    "qwen4-35b-a3b": ("Qwen4 35B", "Alibaba. Sees pictures", None, None, ""),
+    "gemma-4-26b-a4b": ("Gemma 4 26B", "Google. Sees pictures", "gemma-4-26B_q4_0-it.gguf", "gemma-4-26B-it-mmproj.gguf", GEMMA),
+    "gemma-4-12b": ("Gemma 4 12B", "Google. Sees pictures", "gemma-4-12b-it-Q8_0.gguf", "mmproj-F16.gguf", GEMMA),
+    "gemma-4-e4b": ("Gemma 4 E4B", "Google. Small, sees pictures", "gemma-4-E4B-it-Q4_K_M.gguf", "mmproj-F16.gguf", GEMMA),
+    "gpt-oss-20b": ("gpt-oss 20B", "OpenAI. Text only", "gpt-oss-20b-Q4_K_M.gguf", None, "--temp 1.0 --top-p 1.0 --top-k 0 --min-p 0.0"),
+    "qwen-3.8-27b": ("Qwen 3.8 27B", "Alibaba. Sees pictures", "Qwen3.8-27B-UD-Q3_K_XL.gguf", "mmproj-F16.gguf", "--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0"),
+    "ministral-3-14b": ("Ministral 3 14B", "Mistral. Sees pictures", "Ministral-3-14B-Instruct-2512-Q6_K.gguf", "mmproj-F16.gguf", "--temp 0.05 --top-p 1.0 --top-k 0 --min-p 0.0"),
+    "granite-4.2-8b": ("Granite 4.2 8B", "IBM. Text only", "granite-4.2-8b-Q8_0.gguf", None, "--temp 1.0 --top-p 0.95 --top-k 0 --min-p 0.0"),
+    "phi-4-mini": ("Phi-4 mini", "Microsoft. Tiny, text only", "Phi-4-mini-instruct.Q8_0.gguf", None, "--temp 0.0"),
+    "nemotron-cascade-3-30b": ("Nemotron Cascade 3 30B", "NVIDIA. For coding, text only", "Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M.gguf", None, "--temp 1.0 --top-p 0.95 --top-k 0 --min-p 0.0"),
+}
+
+
+def command(name, ctx=None, extra=()):
+    """(command, environment) that serves a model. The same for every model apart from its files and its maker's settings."""
+    env = dict(os.environ)
+    if name == "qwen4-35b-a3b":
+        if ctx:
+            env["CTX"] = str(ctx)
+        return [QWEN4, *extra], env
+    _, _, model, pictures, settings = KNOWN[name]
+    folder = os.path.join(MODELS, name)
+    cmd = [shutil.which("llama-server") or "llama-server", "-m", os.path.join(folder, model), "--alias", name, "--host", "127.0.0.1", "--port", str(PORT), "--jinja", "-fa", "on",
+           "--parallel", "1", "--ctx-size", str(ctx or 65536), *settings.split()]        # how much goes on the graphics card is worked out by llama.cpp
+    if pictures:
+        cmd += ["--mmproj", os.path.join(folder, pictures), "--no-mmproj-offload"]       # pictures are read on the processor, as for Qwen4
+    return cmd + list(extra), env
+
+
+def get(url, data=None, timeout=5):
+    req = urllib.request.Request(url, data=json.dumps(data).encode() if data is not None else None, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.load(r)
+
+
+def servers():
+    """Our own llama-server processes: {pid: model name}."""
+    out = {}
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            if os.stat(f"/proc/{pid}").st_uid != os.getuid():
+                continue
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                args = f.read().decode(errors="replace").split("\0")
+            with open(f"/proc/{pid}/stat") as f:
+                dead = f.read().rsplit(")", 1)[1].split()[0] == "Z"
+        except OSError:
+            continue
+        if os.path.basename(args[0]) == "llama-server" and not dead:
+            out[int(pid)] = args[args.index("--alias") + 1] if "--alias" in args else "a model"
+    return out
+
+
+def ollama():
+    try:
+        return [m["name"] for m in get("http://127.0.0.1:11434/api/ps")["models"]]
+    except (OSError, ValueError, KeyError):
+        return []
+
+
+def busy():
+    try:
+        return any(s.get("is_processing") for s in get(f"http://127.0.0.1:{PORT}/slots", timeout=3))
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def unload():
+    """Stop every loaded model and wait until it has really gone. Returns the names."""
+    was = servers()
+    for pid in was:
+        os.kill(pid, signal.SIGTERM)
+    end = time.time() + 30
+    while servers() and time.time() < end:
+        time.sleep(.3)
+    for pid in servers():
+        os.kill(pid, signal.SIGKILL)
+        time.sleep(1)
+    names = ollama()
+    for n in names:
+        get("http://127.0.0.1:11434/api/generate", {"model": n, "keep_alive": 0}, 60)
+    end = time.time() + 20
+    while (servers() or ollama() or on_card()) and time.time() < end:
+        time.sleep(.5)
+    left = [*servers().values(), *ollama()] or (["something on the graphics card"] if on_card() else [])
+    if left:
+        raise SystemExit("Couldn't unload " + ", ".join(left) + ".")
+    return [*was.values(), *names]
+
+
+def on_card():
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-compute-apps=process_name", "--format=csv,noheader"], capture_output=True, text=True, timeout=10).stdout
+        return "llama-server" in out
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def testing():
+    """The Lab test run in progress, if there is one: (process, model)."""
+    try:
+        with open(os.path.join(RUN, "testing")) as f:
+            pid, name = f.read().split()
+        with open(f"/proc/{pid}/cmdline") as f:
+            return (int(pid), name) if "run_all.py" in f.read() else None
+    except (OSError, ValueError):
+        return None
+
+
+def yes(question):
+    return sys.stdin.isatty() and input(question + " [y/N] ").strip().lower() in ("y", "yes")
+
+
+def wait_ready(name, going, seconds=600):
+    end = time.time() + seconds
+    while time.time() < end and going():
+        try:
+            if get(f"http://127.0.0.1:{PORT}/health").get("status") == "ok" and get(f"http://127.0.0.1:{PORT}/props").get("model_alias") == name:
+                return True
+        except (OSError, ValueError):
+            pass
+        time.sleep(1)
+    return False
+
+
+def start(name, browser=True):
+    label, url = KNOWN[name][0], f"http://127.0.0.1:{PORT}/"
+    t = testing()
+    if t:
+        if not yes(f"The Lab is testing {KNOWN[t[1]][0]}. Stop the tests and start {label}?"):
+            raise SystemExit("Left the tests running.")
+        os.kill(t[0], signal.SIGTERM)
+        time.sleep(2)
+    now = servers()
+    if name in now.values() and len(now) == 1 and not ollama():
+        print(f"{label} is already loaded.")
+        if browser:
+            subprocess.Popen(["xdg-open", url], start_new_session=True)
+        return 0
+    if busy() and not yes(f"{', '.join(now.values())} is answering something. Stop it?"):
+        raise SystemExit("Left it running.")
+    if now or ollama():
+        print("Unloading " + ", ".join([*now.values(), *ollama()]) + "…")
+        unload()
+    print(f"Starting {label}. Close this window to unload it.\n", flush=True)
+    cmd, env = command(name)
+    p = subprocess.Popen(cmd, env=env)
+    for s in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, lambda *_: p.terminate())
+    signal.signal(signal.SIGINT, signal.SIG_IGN)                 # Ctrl+C reaches the model itself
+
+    def announce():
+        if wait_ready(name, lambda: p.poll() is None):
+            print(f"\n{label} is ready: {url}\n", flush=True)
+            if browser:
+                subprocess.Popen(["xdg-open", url], start_new_session=True)
+    threading.Thread(target=announce, daemon=True).start()
+    return p.wait()
+
+
+def install():
+    """Copy this file somewhere permanent and make the AI Models menu."""
+    me = os.path.join(HOME, ".local/bin/ai-model")
+    os.makedirs(os.path.dirname(me), exist_ok=True)
+    if os.path.realpath(__file__) != os.path.realpath(me):
+        shutil.copyfile(os.path.realpath(__file__), me)
+    os.chmod(me, 0o755)
+    apps, dirs, menus = (os.path.join(HOME, p) for p in (".local/share/applications", ".local/share/desktop-directories", ".config/menus/applications-merged"))
+    for d in (apps, dirs, menus):
+        os.makedirs(d, exist_ok=True)
+
+    def entry(file, name, about, args, icon):
+        with open(os.path.join(apps, file), "w") as f:
+            f.write(f"[Desktop Entry]\nType=Application\nName={name}\nComment={about}\nExec=\"{me}\" {args}\nIcon={icon}\nTerminal=true\nCategories=X-AI-Models;\nKeywords=AI;model;chat;llama;\n")
+    for f in os.listdir(apps):
+        if f.startswith("ai-model-"):
+            os.remove(os.path.join(apps, f))
+    ready = [k for k in KNOWN if k == "qwen4-35b-a3b" or os.path.exists(os.path.join(MODELS, k, KNOWN[k][2]))]
+    for k in ready:
+        entry(f"ai-model-{k}.desktop", KNOWN[k][0], KNOWN[k][1], f"start {k} --hold", "applications-science")
+    entry("ai-model-unload.desktop", "Unload the AI model", "Frees the graphics card", "stop --hold", "system-shutdown")
+    with open(os.path.join(dirs, "ai-models.directory"), "w") as f:
+        f.write("[Desktop Entry]\nType=Directory\nName=AI Models\nComment=AI that runs on this PC\nIcon=applications-science\n")
+    with open(os.path.join(menus, "ai-models.menu"), "w") as f:
+        f.write('<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">\n<Menu>\n  <Name>Applications</Name>\n  <Menu>\n    <Name>AI Models</Name>\n'
+                "    <Directory>ai-models.directory</Directory>\n    <Include><Category>X-AI-Models</Category></Include>\n  </Menu>\n</Menu>\n")
+    if shutil.which("kbuildsycoca6"):
+        subprocess.run(["kbuildsycoca6"], capture_output=True)
+    print(f"{len(ready)} models are in the start menu, under AI Models.")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("do", choices=["start", "stop", "status", "list", "install"])
+    ap.add_argument("name", nargs="?", choices=list(KNOWN))
+    ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--hold", action="store_true", help="keep the window open at the end if something went wrong")
+    o = ap.parse_args()
+    code = 0
+    try:
+        if o.do == "start":
+            code = start(o.name or ap.error("which model? Try: ai-model list"), not o.no_browser)
+            code = 0 if code in (0, -signal.SIGTERM, -signal.SIGINT, 130) else code
+            if code:
+                print("\nThe model stopped with an error. The reason is above.")
+        elif o.do == "stop":
+            t = testing()
+            if t and not yes(f"The Lab is testing {KNOWN[t[1]][0]}. Stop the tests?"):
+                raise SystemExit("Left the tests running.")
+            if t:
+                os.kill(t[0], signal.SIGTERM)
+                time.sleep(2)
+            gone = unload()
+            print("Unloaded " + ", ".join(gone) + "." if gone else "No model was loaded.")
+            time.sleep(1.5 if o.hold else 0)
+        elif o.do == "status":
+            print(", ".join([*servers().values(), *ollama()]) or "No model is loaded.")
+        elif o.do == "list":
+            print("\n".join(f"{k:24} {v[0]:24} {v[1]}" for k, v in KNOWN.items()))
+        else:
+            install()
+    except SystemExit as exc:
+        if isinstance(exc.code, str):
+            print(exc.code)
+            code = 1
+        else:
+            raise
+    if code and o.hold and sys.stdin.isatty():
+        input("Press Enter to close.")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

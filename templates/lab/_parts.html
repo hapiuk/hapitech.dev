@@ -1,4 +1,4 @@
-{% macro ring(score) -%}<span class="ring" style="--v:{{ score or 0 }}" role="img" aria-label="{{ score }} out of 100"><b>{{ score if score is not none else '–' }}</b></span>{%- endmacro %}
+{% macro ring(score, small=False) -%}<span class="ring{{ ' ring--sm' if small }}" style="--v:{{ score or 0 }}" role="img" aria-label="{{ score }} out of 100"><b>{{ score if score is not none else '–' }}</b></span>{%- endmacro %}
 
 {% macro row(c, label, href) -%}
 <a class="lrow lrow--{{ c.tone }}" href="{{ href }}" data-m="{{ c.model.slug }}"><span class="lrow__name">{{ label }}</span>

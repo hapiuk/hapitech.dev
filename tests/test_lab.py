@@ -2,6 +2,8 @@
 import copy
 import io
 import json
+import re
+import os
 
 import pytest
 
@@ -102,3 +104,37 @@ def test_clear_saves_first(app, admin, results, tmp_path):  # noqa: F811
         assert n == 11 and not BenchRun.query.count() and not BenchPrompt.query.count() and not BenchModel.query.count()
     saved = json.load(open(path, encoding="utf-8"))
     assert len(saved["bench_runs"]) == 11 and len(saved["bench_results"]) == 66 and saved["bench_models"][0]["slug"] == "qwen4-35b-a3b"
+
+
+def test_choosing_between_models(app, admin, results):  # noqa: F811
+    _upload(admin, results)
+    small = {**copy.deepcopy(results), "model": "phi-4-mini"}
+    del small["tests"]["pictures"]                                                     # can't see, so it isn't asked
+    _upload(admin, small)
+    with app.app_context():
+        from models.bench import BenchModel
+        ids = [m.id for m in BenchModel.query]
+    for i in ids:
+        _form(admin, f"/admin/lab/{i}/publish", {}, page="/admin/lab")
+    c = app.test_client()
+    page = c.get("/lab").get_data(as_text=True)
+    assert page.count('class="tile"') == 2 and "Can't see pictures" in page and page.count('class="lab-one"') == 2
+    one = c.get("/lab/models/phi-4-mini").get_data(as_text=True)
+    assert "<title>Phi-4 mini tested" in one and re.search(r'data-m="phi-4-mini" aria-current="true"', one)
+    assert re.search(r'id="qwen4-35b-a3b"[^>]*hidden', one) and not re.search(r'id="phi-4-mini"[^>]*hidden', one)
+    assert c.get("/lab/models/nope").status_code == 404
+
+
+def test_every_listed_model_can_be_started():
+    import importlib.machinery
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools/lab/ai-model")
+    loader = importlib.machinery.SourceFileLoader("ai_model", path)
+    ai = importlib.util.module_from_spec(importlib.util.spec_from_loader("ai_model", loader))
+    loader.exec_module(ai)
+    from utils.lab import known_models
+    assert set(ai.KNOWN) == set(known_models())
+    for name, m in known_models().items():
+        assert ai.KNOWN[name][0] == m["name"] and (name.startswith("qwen4") or bool(ai.KNOWN[name][3]) == m["vision"])
+        cmd, env = ai.command(name, 49152)
+        assert "49152" in cmd or env.get("CTX") == "49152"

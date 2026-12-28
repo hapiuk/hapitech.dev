@@ -140,12 +140,14 @@ def main():
         if props.get("model_alias") != o.model:
             sys.exit(f"The server is running {props.get('model_alias')}, not {o.model}.")
         data["setup"] = {"engine": "llama.cpp " + str(props.get("build_info")), "quant": props.get("model_ftype"), "context": props.get("default_generation_settings", {}).get("n_ctx"),
-                         "gpu": "RTX 4070 Ti Super (16 GB)", "cpu": "Ryzen 7 9800X3D", "ram": "32 GB", "gpu_mb": gpu_mb()}
+                         "gpu": "RTX 4070 Ti Super (16 GB)", "cpu": "Ryzen 7 9800X3D", "ram": "32 GB", "gpu_mb": gpu_mb(),
+                         "settings": {k: round(v, 3) for k, v in (props.get("default_generation_settings", {}).get("params") or {}).items() if k in ("temperature", "top_p", "top_k", "min_p")}}
 
     def save():
         with open(path + ".tmp", "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1, ensure_ascii=False)
         os.replace(path + ".tmp", path)
+    failed = []
     for name in sorted(os.listdir(os.path.join(ROOT, "lab/tasks"))):
         with open(os.path.join(ROOT, "lab/tasks", name), encoding="utf-8") as f:
             task = json.load(f)
@@ -164,7 +166,12 @@ def main():
             if r is None:
                 if o.remark:
                     continue
-                r = ask(o.url, task, item)
+                try:
+                    r = ask(o.url, task, item)
+                except urllib.error.HTTPError as exc:              # the server refused: not an answer, so not marked
+                    failed.append(f"{slug}: {item['label']}")
+                    print(f"{slug:10} {item['label'][:30]:30} ERROR {exc.code} {exc.read()[:300]}", flush=True)
+                    continue
                 t["items"].append(r)
                 t["ran_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
             r["passed"], r["reason"] = mark(item["check"], r["answer"], r["tools_used"], r["cut_off"])
@@ -173,6 +180,8 @@ def main():
             save()
             print(f"{slug:10} {item['label'][:30]:30} {({True: 'PASS', False: 'FAIL'}).get(r['passed'], '-'):5} {r['seconds']:7.1f}s {r['tokens']:6} tokens  {'' if r['passed'] else r['reason'][:110]}", flush=True)
     save()
+    if failed:
+        sys.exit("No answer for: " + "; ".join(failed))
 
 
 if __name__ == "__main__":
