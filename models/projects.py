@@ -2,6 +2,7 @@
 # orders taken by a project's own shop, and PayPal payments on HapiTech's invoices.
 # All of this is admin-only: nothing here is shown on a client's dashboard or website.
 import json
+import re
 
 from . import db
 from .core import TimestampMixin
@@ -98,6 +99,31 @@ class Asset(TimestampMixin, db.Model):
         f = self.files
         return self.thumb if self.thumb is not None and self.thumb < len(f) and f[self.thumb].get("store") \
             and f[self.thumb].get("kind") == "image" else None
+
+    @property
+    def latest(self):
+        """The index of the file labelled "use this one". Its other models are older versions of the same thing."""
+        return next((i for i, f in self.models if "use this one" in (f.get("label") or "").lower()), None)
+
+    @property
+    def versions(self):
+        """[(index, name)] for the version list, latest first. Empty when the models are different things, or there's only one."""
+        top, all_ = self.latest, self.models
+        if top is None or len(all_) < 2:
+            return []
+        name = lambda f: re.sub(r"\s*\(use this one\)", "", f.get("label") or f["path"].rsplit("/", 1)[-1], flags=re.I)  # noqa: E731
+        return sorted(((i, ("Latest: " if i == top else "") + name(f)) for i, f in all_), key=lambda v: v[0] != top)
+
+    @property
+    def pictures(self):
+        """[(index, file)] of its pictures, turnaround sheets first."""
+        found = [(i, f) for i, f in enumerate(self.files) if f.get("store") and f.get("kind") == "image"]
+        return sorted(found, key=lambda p: "turnaround" not in (p[1].get("label") or "").lower())
+
+    def cat_settings(self, n):
+        """The index of the pet.json beside model n, for a finished Kindred cat (tools/rig/cat.mjs draws it as the app does)."""
+        path = self.files[n]["path"].rsplit("/", 1)[0] + "/pet.json"
+        return next((i for i, f in enumerate(self.files) if f["path"] == path and f.get("store")), None)
 
     @property
     def models(self):

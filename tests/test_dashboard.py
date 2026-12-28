@@ -272,6 +272,27 @@ def test_one_tile_when_a_model_is_marked_use_this_one(app, register):  # noqa: F
     assert page.count("/rig/1") and "/rig/0" not in page and "/rig/2" not in page
 
 
+def test_versions_turnarounds_and_shared_assets(app, register):  # noqa: F811
+    from models.projects import Asset
+    from utils.assets import load
+    f = lambda label, path, kind, c: dict(label=label, path=path, kind=kind, size=5, store=c * 32 + "." + path.rsplit(".", 1)[-1])  # noqa: E731
+    files = [f("Portrait", "p.png", "image", "1"), f("Turnaround sheet", "t.png", "image", "2"), f("First version", "old/model.glb", "model", "3"),
+             f("Finished model (use this one)", "public/pets/minka/model.glb", "model", "4"), f("Settings", "public/pets/minka/pet.json", "doc", "5")]
+    cat = dict(id="kindred:minka", project="kindred", name="Minka", category="characters", status="complete", files=files, usedIn=["verminfront"])
+    with app.app_context():
+        load({"version": 1, "projects": ["kindred"], "assets": [cat]})
+        a = Asset.query.filter_by(ref="kindred:minka").one()
+        aid = a.id
+        assert a.versions == [(3, "Latest: Finished model"), (2, "First version")] and [i for i, _ in a.pictures] == [1, 0]
+        assert a.cat_settings(3) == 4 and a.cat_settings(2) is None
+    for project in ("kindred", "verminfront"):
+        assert f"/admin/assets/{aid}/rig/3" in register.get(f"/admin/assets?project={project}&q=minka").get_data(as_text=True)
+    page = register.get(f"/admin/assets/{aid}/rig/3").get_data(as_text=True)
+    assert "cat.bundle.js" in page and f'data-cat="/admin/assets/{aid}/file/4"' in page and "Latest: Finished model" in page
+    assert page.index(f"/admin/assets/{aid}/file/1") < page.index(f"/admin/assets/{aid}/file/0")          # the turnaround comes first
+    assert "rig.bundle.js" in register.get(f"/admin/assets/{aid}/rig/2").get_data(as_text=True)
+
+
 def test_asset_files_are_private(app, register):  # noqa: F811
     r = register.get("/admin/assets/1/file/1", headers={"Range": "bytes=0-3"})
     assert r.status_code == 206 and r.data == b"glTF" and "private" in r.headers["Cache-Control"]

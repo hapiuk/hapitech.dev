@@ -114,6 +114,11 @@ form:has(.tile input:checked) .bulk{display:flex}
 /* rig studio */
 .studio{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;height:calc(100dvh - 150px);min-height:480px}
 .studio__play .check[hidden]{display:none}
+.studio--pics{height:calc(100dvh - 300px)}
+.picstrip{display:flex;gap:10px;overflow-x:auto;padding:12px 0 4px}
+.picstrip a{flex:none;width:170px;color:var(--ink-2);font-size:.82rem}
+.picstrip img{display:block;width:100%;height:100px;object-fit:contain;border-radius:8px;background:var(--bg-2);border:1px solid var(--line)}
+.picstrip span{display:block;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .studio.is-preview{grid-template-columns:minmax(0,1fr)}
 .studio__view{position:relative;display:flex;flex-direction:column;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);overflow:hidden;min-height:0}
 .studio__canvas{flex:1;min-height:0}

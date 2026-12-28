@@ -121,12 +121,14 @@ def gallery(rows):
     out, seen = {k: [] for k, _ in KINDS}, set()
     for a in rows:
         page, models = url_for("admin.asset", aid=a.id), a.models
-        models = [m for m in models if "use this one" in (m[1].get("label") or "").lower()][:1] or models    # its other files are on its own page
+        if a.latest is not None:                                  # older versions are in the version list inside
+            models = [m for m in models if m[0] == a.latest]
         for n, f in models:
             if f["store"] in seen:
                 continue
             seen.add(f["store"])
-            pic = url_for("admin.asset_preview", aid=a.id, n=n) if _preview(f["store"]) else _picture(a, a.thumb_index) if a.thumb_index is not None else None
+            drawn = a.cat_settings(n) is None                     # a finished cat's file has no fur or whiskers: use its picture from the app
+            pic = url_for("admin.asset_preview", aid=a.id, n=n) if _preview(f["store"]) and (drawn or a.thumb_index is None) else _picture(a, a.thumb_index) if a.thumb_index is not None else None
             name, small = _title(a.name, f.get("label")) if len(models) > 1 else (a.name, a.group)
             out["models"].append({"a": a, "pic": pic, "page": page, "href": url_for("admin.rig", aid=a.id, n=n), "name": name, "sub": small})
         if not models and a.thumb_index is not None:
@@ -220,7 +222,7 @@ def rig(aid, n):
     a = _asset(aid)
     f = dict(a.models).get(n) or abort(404)
     saved = [{"id": r.id, "name": r.name, "ops": r.ops} for r in a.rigs if r.file_path == f["path"]]
-    return render_template("admin/assets/rig.html", a=a, n=n, f=f, saved=saved, open_id=request.args.get("edit", type=int))
+    return render_template("admin/assets/rig.html", a=a, n=n, f=f, saved=saved, cat=a.cat_settings(n), open_id=request.args.get("edit", type=int))
 
 
 @admin_bp.route("/assets/<int:aid>/rig/<int:n>/save", methods=["POST"])

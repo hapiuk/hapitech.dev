@@ -47,7 +47,7 @@ def load(manifest):
     missing = set(manifest["projects"]) - set(homes)
     if missing:
         raise ValueError(f"No such project in the dashboard: {', '.join(sorted(missing))}. Run: flask deploy")
-    now = dt.datetime.utcnow()
+    now, others = dt.datetime.utcnow(), Project.query.all()
     have = {a.ref: a for a in Asset.query.filter(Asset.home_id.in_([p.id for p in homes.values()]))}
     count, known = {"added": 0, "updated": 0, "retired": 0}, dict(ASSET_STATUSES)
     for n, x in enumerate(manifest["assets"]):
@@ -57,6 +57,7 @@ def load(manifest):
         count["updated" if row else "added"] += 1
         if row is None:
             row = Asset(ref=ref, home_id=home.id, projects=[home])
+            row.projects += [p for p in others if p.slug in (x.get("usedIn") or []) and p is not home]     # after this, set in the dashboard
         files = []
         for f in x.get("files") or []:
             store = f.get("store")

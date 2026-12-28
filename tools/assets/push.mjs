@@ -11,7 +11,7 @@
 // no project. It needs a project with the slug "other" in the dashboard (kept off the public site).
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, createReadStream, existsSync, mkdirSync, statSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs'
+import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -35,15 +35,17 @@ for (const w of list.warnings) console.warn('note:', w)
 const stage = join(HERE, 'instance/asset-push'), files = join(stage, 'files')
 mkdirSync(files, { recursive: true })
 const wanted = new Map(), out = []
+const alsoIn = new Map()                                  // "usedIn": ["verminfront"] in a register: other projects that use the same asset
+for (const p of LIST) for (const a of JSON.parse(readFileSync(join(p.root, 'assets/register/register.json'), 'utf8')).assets) if (a.usedIn) alsoIn.set(`${p.id}:${a.id}`, a.usedIn)
 for (const row of list.assets) {
   const { asset } = await register.detail(row.id), root = LIST.find(p => p.id === asset.project).root
   for (const f of asset.files) {
-    const ext = extname(f.path).toLowerCase(), send = !f.missing && f.size <= MAX && (SEND.has(f.kind) || ext === '.glb')
+    const ext = extname(f.path).toLowerCase(), send = !f.missing && f.size <= MAX && (SEND.has(f.kind) || ext === '.glb' || /(^|\/)public\/pets\/[^/]+\/pet\.json$/.test(f.path))      // pet.json: how a finished cat looks
     if (!send) continue
     f.store = `${await hash(join(root, f.path))}${ext}`
     wanted.set(f.store, { from: join(root, f.path), size: f.size })
   }
-  out.push(asset)
+  out.push({ ...asset, usedIn: alsoIn.get(asset.id) })
 }
 const bytes = [...wanted.values()].reduce((n, f) => n + f.size, 0)
 console.log(`${out.length} assets, ${wanted.size} files to show (${(bytes / 1e6).toFixed(0)} MB)`)
