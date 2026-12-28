@@ -1,0 +1,45 @@
+{
+ "slug": "blender-copy",
+ "order": 13,
+ "version": 1,
+ "icon": "📐",
+ "group": "Seeing",
+ "artefact": "model",
+ "needs": "vision",
+ "max_tokens": 12000,
+ "tools": "look",
+ "name": "Copy a picture in 3D",
+ "question": "Can it look at a picture and build it in 3D?",
+ "why": "This needs good eyes and careful work. It can look at its own model as often as it likes, up to the limit.",
+ "marked": "A program compares its model with ours from the front, the side and above. The outline must match by at least 85%. Any size is fine, but the proportions must be right. Colours aren't marked.",
+ "template": "The picture shows one object from the front, the right side, the top and an angle. Use the Blender tools to build it in the open scene, which is empty. Match its shape, proportions and colours as closely as you can. Look at your model and fix what's wrong.\n\nUse metres, with Z up and the front facing -Y. Make only the object: no floor, camera or lights. When it's finished, stop and say what you made.",
+ "items": [
+  {
+   "label": "Chair",
+   "vars": {},
+   "image": "3d-chair",
+   "check": {
+    "type": "model",
+    "shape": "chair"
+   }
+  },
+  {
+   "label": "Mug",
+   "vars": {},
+   "image": "3d-mug",
+   "check": {
+    "type": "model",
+    "shape": "mug"
+   }
+  },
+  {
+   "label": "Toy rocket",
+   "vars": {},
+   "image": "3d-rocket",
+   "check": {
+    "type": "model",
+    "shape": "rocket"
+   }
+  }
+ ]
+}

@@ -75,7 +75,7 @@ def load(data):
                            started_at=dt.datetime.fromisoformat(t["ran_at"]).astimezone(dt.timezone.utc).replace(tzinfo=None))
             for n, i in enumerate(t["items"], 1):
                 run.results.append(BenchResult(repeat_n=n, passed=i["passed"], ttft_ms=i["first_wait_ms"], decode_tps=i["tokens_per_second"], prompt_tokens=i["tokens_read"],
-                                               completion_tokens=i["tokens"], total_seconds=i["seconds"], raw=json.dumps(i, ensure_ascii=False)))
+                                               completion_tokens=i["tokens"], total_seconds=i["seconds"], raw=json.dumps({k: v for k, v in i.items() if k != "made"}, ensure_ascii=False)))
             db.session.add(run)
     except (KeyError, TypeError, AttributeError) as exc:
         raise LabError(f"Something is missing from that file ({exc}).")
@@ -144,7 +144,7 @@ def board():
         # a fair score gives each test the same say, however many questions it has
         score = round(100 * sum(c["share"] for c in marked) / len(marked)) if marked else None
         out.append({"model": m, "cards": own, "right": right, "total": total, "score": score, "wps": wps, "times": wps / READING if wps else None, "tps": statistics.median(tps) if tps else None,
-                    "wait": statistics.median([r.total_seconds for c in own if not c["run"].prompt.kind in ("html", "svg") for r in c["run"].results] or [0]),
+                    "wait": statistics.median([r.total_seconds for c in own if not c["run"].prompt.kind in ("html", "svg", "model") for r in c["run"].results] or [0]),
                     "gb": (m.file_size_bytes or 0) / 1e9, "setup": json.loads(own[0]["run"].engine or "{}"), "best": [c for c in marked if c["share"] == 1], "when": max(c["run"].started_at for c in own)})
     out.sort(key=lambda x: (-(x["score"] or 0), -(x["wps"] or 0)))
     rank = {x["model"].id: n for n, x in enumerate(out)}

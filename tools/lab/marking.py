@@ -19,11 +19,22 @@ def block(text, *langs):
 
 def answer(text):
     found = re.findall(r"answer\s*:?\**\s*:?\s*(.+)", text, re.I)
+    if not found and "\n" not in text.strip() and len(text.strip()) <= 60:       # just the answer, without the word "Answer"
+        found = [text]
     return found[-1].strip().strip("*_`\"' ") if found else ""
 
 
 def _norm(s):
     return re.sub(r"\s+", " ", re.sub(r"[*_`\"'“”‘’]", "", s.lower())).strip(" .!")
+
+
+def _mentions(thing, text):
+    """Is it in there? Dates count however they're written: 14 May, May 14th, 14th and 15th May."""
+    text = re.sub(r"[\u00a0\u202f\u2009]", " ", text)
+    date = re.fullmatch(r"(\d{1,2}) ([A-Z][a-z]+)", thing)
+    if date:
+        return bool(re.search(rf"\b{date[1]}(?:st|nd|rd|th)?\b", text, re.I) and re.search(rf"\b{date[2]}\b", text, re.I))
+    return thing.lower() in text.lower()
 
 
 def _email(c, text, _):
@@ -33,7 +44,7 @@ def _email(c, text, _):
     words = len(re.findall(r"\S+", body))
     if words >= c["max_words"]:
         return False, f"Too long: {words} words, and the limit was under {c['max_words']}."
-    missing = [m for m in c["must"] if m.lower() not in text.lower().replace("\u00a0", " ")]
+    missing = [m for m in c["must"] if not _mentions(m, text)]
     if missing:
         return False, "It left out: " + ", ".join(missing) + "."
     used = [a for a in c["avoid"] if re.search(rf"\b{re.escape(a)}\b", text, re.I)]

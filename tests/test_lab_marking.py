@@ -99,3 +99,12 @@ def test_diary_and_shop():
         fact = {"23": "23 jars"}.get(i["check"]["any"][0], i["check"]["any"][0])
         assert d.lower().count(fact) == 1, i["label"]
     assert run.use_tool("stock", {"item": "Blue mugs"}) == '{"in_stock": 17}' and "not found" in run.use_tool("order", {"number": "9999"}) and "not found" not in run.use_tool("order", {"number": "#1042"})
+
+
+def test_dates_and_bare_answers_are_marked_fairly():
+    from marking import mark
+    c = {"type": "email", "max_words": 50, "must": ["14 May", "15 May"], "avoid": []}
+    for words in ("14 May and 15 May", "May 14th and May 15th", "the 14th and 15th of May", "14\u202fMay and 15\u202fMay"):
+        assert mark(c, "Subject: Leave\n\nI need " + words + " off.")[0], words
+    assert not mark(c, "Subject: Leave\n\nI need 14 May off.")[0]
+    assert mark({"type": "text", "any": ["nehctik"]}, "nehctik")[0] and not mark({"type": "text", "any": ["nehctik"]}, "I think\nit is nehctik")[0]

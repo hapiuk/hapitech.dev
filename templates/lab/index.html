@@ -22,7 +22,7 @@
     <div class="lab-tests">{% for c in x.cards %}{% set to = url_for('lab.test', slug=c.slug) ~ '#' ~ c.model.slug %}
       <article class="lt" data-group="{{ c.group }}"><span class="lt__icon" aria-hidden="true">{{ c.icon }}</span><h3><a href="{{ to }}">{{ c.question }}</a></h3>
         <div class="lrows">{{ row(c, c.model.display_name, to) }}</div>
-        {% if c.run.prompt.kind == 'html' %}<a class="lt__go" href="{{ to }}">Play it</a>{% elif c.run.prompt.kind == 'svg' %}<a class="lt__go" href="{{ to }}">See the drawings</a>{% endif %}</article>{% endfor %}</div></dialog>
+        {% if c.run.prompt.kind == 'html' %}<a class="lt__go" href="{{ to }}">Play it</a>{% elif c.run.prompt.kind == 'svg' %}<a class="lt__go" href="{{ to }}">See the drawings</a>{% elif c.run.prompt.kind == 'model' %}<a class="lt__go" href="{{ to }}">See the models</a>{% endif %}</article>{% endfor %}</div></dialog>
   </section>{% endfor %}
   <noscript><style>.lab-results{display:block;position:static}.lm__go,.lab-x{display:none}</style></noscript>
   <div class="lab-find"><h2>Pick a model</h2>

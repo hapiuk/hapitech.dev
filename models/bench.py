@@ -91,5 +91,5 @@ class BenchResult(db.Model):
     prompt_tokens = db.Column(db.Integer)
     completion_tokens = db.Column(db.Integer)
     total_seconds = db.Column(db.Float)
-    raw = db.Column(db.Text, nullable=False, default="{}")       # the full original JSONL record
+    raw = db.deferred(db.Column(db.Text, nullable=False, default="{}"))       # the full original JSONL record
     run = db.relationship("BenchRun", back_populates="results")

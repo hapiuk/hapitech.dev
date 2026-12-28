@@ -1,4 +1,5 @@
 # routes/lab.py — public HapiTech Lab: how well AI that runs on one PC does everyday jobs. See docs/LAB.md.
+import base64
 import json
 import os
 
@@ -61,6 +62,8 @@ def made(rid):
     raw = json.loads(r.raw) if r and r.run.status == "published" else {}
     if not raw.get("artefact"):
         abort(404)
+    if r.run.prompt.kind == "model":                          # our own picture of what it built
+        return Response(base64.b64decode(raw["artefact"]), mimetype="image/png", headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400"})
     svg = r.run.prompt.kind == "svg"
     resp = Response(raw["artefact"], mimetype="image/svg+xml" if svg else "text/html")
     resp.headers["Content-Security-Policy"] = ("sandbox; default-src 'none'; style-src 'unsafe-inline'" if svg else

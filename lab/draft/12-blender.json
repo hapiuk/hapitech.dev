@@ -1,0 +1,62 @@
+{
+ "slug": "blender",
+ "order": 12,
+ "version": 1,
+ "icon": "🧊",
+ "group": "Making",
+ "artefact": "model",
+ "needs": "tools",
+ "max_tokens": 12000,
+ "name": "Build it in 3D",
+ "question": "Can it build something in Blender?",
+ "why": "Blender is a free 3D program. The AI has to run it with tools, check what it made and fix its own mistakes.",
+ "marked": "A program compares its model with ours from the front, the side and above, and checks the size. The outline must match by at least 85%. Colours aren't marked.",
+ "template": "Use the Blender tools to build this 3D model in the open scene, which is empty.\n\n{brief}\n\nUse metres, with Z up and the front facing -Y. Make only the object: no floor, camera or lights. When it's finished, stop and say what you made.",
+ "items": [
+  {
+   "label": "Chair",
+   "vars": {
+    "brief": "A simple chair, 0.5 m wide (X), 0.5 m deep (Y) and 1 m tall (Z).\n- Seat: a flat 0.5 x 0.5 m board, 0.05 m thick. Its top is 0.5 m above the ground.\n- Legs: four square legs, 0.05 x 0.05 m, one under each corner of the seat, flush with its edges.\n- Back: a 0.5 m wide board, 0.05 m thick, standing on the back edge of the seat and going up to 1 m."
+   },
+   "check": {
+    "type": "model",
+    "shape": "chair",
+    "size": [
+     0.5,
+     0.5,
+     1
+    ]
+   }
+  },
+  {
+   "label": "Mug",
+   "vars": {
+    "brief": "A large round mug, 1 m tall.\n- Body: a hollow cylinder, 0.8 m across, open at the top. The wall is 0.06 m thick and the base is 0.08 m thick.\n- Handle: a round half-ring on the right side (+X), 0.1 m thick. It meets the body at about 0.25 m and 0.75 m up, and sticks out 0.3 m from the body.\n- The whole mug is 1.1 m wide with the handle."
+   },
+   "check": {
+    "type": "model",
+    "shape": "mug",
+    "size": [
+     1.1,
+     0.8,
+     1
+    ]
+   }
+  },
+  {
+   "label": "Toy rocket",
+   "vars": {
+    "brief": "A toy rocket, 2.1 m tall, standing on its fins.\n- Body: a cylinder 0.6 m across, from 0.3 m to 1.5 m up.\n- Nose: a cone on top of the body, 0.6 m across at the bottom, coming to a point at 2.1 m.\n- Nozzle: a short cone under the body, from 0.1 m to 0.3 m up, 0.5 m across at the bottom and 0.3 m across at the top.\n- Fins: four, at the front, back, left and right, each 0.05 m thick. Seen from the side, each fin has four corners: at the body 0.9 m up, at the body 0.3 m up, 0.7 m out from the middle at ground level, and 0.7 m out at 0.3 m up."
+   },
+   "check": {
+    "type": "model",
+    "shape": "rocket",
+    "size": [
+     1.4,
+     1.4,
+     2.1
+    ]
+   }
+  }
+ ]
+}

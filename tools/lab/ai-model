@@ -5,6 +5,7 @@
   ai-model stop          unload whatever is loaded
   ai-model status        what is loaded now
   ai-model list          every model this knows
+  ai-model watch         watch the Lab tests as they happen (only looks: closing it changes nothing)
   ai-model install       put them all in the start menu, under AI Models
 
 Closing the window it runs in also unloads the model.
@@ -12,6 +13,7 @@ Closing the window it runs in also unloads the model.
 import argparse
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -23,6 +25,7 @@ import urllib.request
 
 HOME, PORT = os.path.expanduser("~"), 8001
 MODELS, RUN = os.path.join(HOME, "AI-models"), os.path.join(HOME, ".cache/ai-models")
+LAB = "/mnt/data/HAPITECH_AI/projects/hapitech-dash/lab"
 QWEN4 = "/mnt/data/HAPITECH_AI/projects/verminfront/tools/local-llm/qwen4-serve.sh"        # Aaron's own script, used as it is
 GEMMA = "--temp 1.0 --top-p 0.95 --top-k 64 --min-p 0.0"
 # name: (menu name, what it's good for, model file, picture file, the maker's recommended settings)
@@ -187,6 +190,80 @@ def start(name, browser=True):
     return p.wait()
 
 
+def questions(name):
+    """What this model is asked, in order: [(test name, version, slug, question)]."""
+    with open(os.path.join(LAB, "models.json"), encoding="utf-8") as f:
+        model = next(m for m in json.load(f) if m["id"] == name)
+    out = []
+    for file in sorted(os.listdir(os.path.join(LAB, "tasks"))):
+        with open(os.path.join(LAB, "tasks", file), encoding="utf-8") as f:
+            t = json.load(f)
+        if not t.get("needs") or model.get(t["needs"]):
+            out += [(t["name"], t["version"], t["slug"], i["label"]) for i in t["items"]]
+    return out
+
+
+def answers(name):
+    try:
+        with open(os.path.join(LAB, "results", name + ".json"), encoding="utf-8") as f:
+            return {(slug, i["label"]): i for slug, t in json.load(f)["tests"].items() for i in t["items"]}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def writing(name):
+    """How far the answer being written has got, from the model's own log: "1,234 tokens so far, 80 a second"."""
+    try:
+        with open(os.path.join(RUN, name + ".log"), "rb") as f:
+            f.seek(max(0, os.path.getsize(f.name) - 6000))
+            last = [x for x in f.read().decode(errors="replace").splitlines() if "slot " in x][-1]
+    except (OSError, IndexError):
+        return "loading the model"
+    m = re.search(r"n_gen =\s*(\d+), tg =\s*([\d.]+)", last)
+    return f"{int(m[1]):,} tokens so far, {float(m[2]):.0f} a second" if m else "reading the question"
+
+
+def tidy(text, lines=4):
+    """The start of an answer, safe to show in a terminal."""
+    rows = ["".join(c for c in r if c.isprintable())[:150] for r in text.splitlines() if r.strip()]
+    return rows[:lines] + ([f"… {len(rows) - lines} more lines"] if len(rows) > lines else [])
+
+
+def watch():
+    grey, bold, green, red, blue, off = "\033[90m", "\033[1m", "\033[32m", "\033[31m", "\033[36m", "\033[0m"
+    now, seen, since = None, set(), time.time()
+    print(f"{bold}HapiTech Lab, live{off}\n{grey}This only watches. Closing it doesn't stop the tests.{off}")
+    while True:
+        t = testing()
+        if not t:
+            print(f"\r\033[K{bold}No tests are running.{off}" + (" The last model has finished." if now else ""))
+            return 0
+        name = t[1]
+        todo, got = questions(name), answers(name)
+        if name != now:
+            now, since = name, time.time()
+            seen = {(s, q) for _, _, s, q in todo if (s, q) in got}
+            print(f"\r\033[K\n{blue}{bold}{KNOWN[name][0]}{off}  {KNOWN[name][1]}" + (f"  {grey}({len(seen)} of {len(todo)} already answered){off}" if seen else ""))
+        for test, _, slug, q in todo:
+            i = got.get((slug, q))
+            if i is None or (slug, q) in seen or "passed" not in i:
+                continue
+            seen.add((slug, q))
+            since = time.time()
+            mark = {True: f"{green}✓ right{off}", False: f"{red}✗ wrong{off}"}.get(i["passed"], f"{blue}• not marked{off}")
+            print(f"\r\033[K\n{bold}{test}: {q}{off}  {mark}  {grey}{i['seconds']:.0f}s, {i['tokens']:,} tokens{off}")
+            for row in tidy(i["answer"]):
+                print(f"  {grey}{row}{off}")
+            if i["passed"] is False:
+                print(f"  {red}{tidy(i['reason'], 1)[0] if i['reason'].strip() else ''}{off}")
+        left = [x for x in todo if (x[2], x[3]) not in seen]
+        if left:
+            spent = int(time.time() - since)
+            line = f"[{len(seen) + 1}/{len(todo)}] {left[0][0]}: {left[0][3]}  {writing(name)}  {spent // 60}:{spent % 60:02d}"
+            print("\r\033[K" + blue + line[:max(20, shutil.get_terminal_size().columns - 2)] + off, end="", flush=True)
+        time.sleep(1)
+
+
 def install():
     """Copy this file somewhere permanent and make the AI Models menu."""
     me = os.path.join(HOME, ".local/bin/ai-model")
@@ -207,6 +284,7 @@ def install():
     ready = [k for k in KNOWN if k == "qwen4-35b-a3b" or os.path.exists(os.path.join(MODELS, k, KNOWN[k][2]))]
     for k in ready:
         entry(f"ai-model-{k}.desktop", KNOWN[k][0], KNOWN[k][1], f"start {k} --hold", "applications-science")
+    entry("ai-model-watch.desktop", "Watch the AI tests", "See the Lab tests as they happen", "watch --hold", "utilities-terminal")
     entry("ai-model-unload.desktop", "Unload the AI model", "Frees the graphics card", "stop --hold", "system-shutdown")
     with open(os.path.join(dirs, "ai-models.directory"), "w") as f:
         f.write("[Desktop Entry]\nType=Directory\nName=AI Models\nComment=AI that runs on this PC\nIcon=applications-science\n")
@@ -220,7 +298,7 @@ def install():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("do", choices=["start", "stop", "status", "list", "install"])
+    ap.add_argument("do", choices=["start", "stop", "status", "list", "watch", "install"])
     ap.add_argument("name", nargs="?", choices=list(KNOWN))
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--hold", action="store_true", help="keep the window open at the end if something went wrong")
@@ -244,6 +322,14 @@ def main():
             time.sleep(1.5 if o.hold else 0)
         elif o.do == "status":
             print(", ".join([*servers().values(), *ollama()]) or "No model is loaded.")
+        elif o.do == "watch":
+            try:
+                watch()
+            except KeyboardInterrupt:
+                print()
+            code = 0
+            if o.hold and sys.stdin.isatty():
+                input("Press Enter to close.")
         elif o.do == "list":
             print("\n".join(f"{k:24} {v[0]:24} {v[1]}" for k, v in KNOWN.items()))
         else:

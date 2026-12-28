@@ -6,13 +6,14 @@
 
 Before each model it unloads whatever is loaded and checks the graphics card is clear. Every model gets the same questions, the same
 room for text (CONTEXT), the same answer limits, seed and one warm-up question. Only the model and its maker's own settings differ.
-It can be stopped and started again. Leave the PC alone while it runs: other work slows the answers.
+It opens a console tab showing each question and answer as it happens. It can be stopped and started again. Leave the PC alone while it runs: other work slows the answers.
 """
 import datetime as dt
 import importlib.machinery
 import importlib.util
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -60,6 +61,15 @@ def main():
     unknown = [n for n in names if n not in listed or n not in ai.KNOWN]
     if unknown:
         sys.exit("Not in lab/models.json and tools/lab/ai-model: " + ", ".join(unknown))
+    log = os.path.join(ai.RUN, "lab-run.log")
+    print(f"Running. Watch it with: ai-model watch   (log: {log})", flush=True)
+    with open(log, "w") as f:                                   # everything from here on goes to the log
+        os.dup2(f.fileno(), 1)
+        os.dup2(f.fileno(), 2)
+    if shutil.which("konsole") and (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
+        with open(os.path.join(ai.RUN, "testing"), "w") as f:
+            f.write(f"{os.getpid()} {names[0]}")
+        subprocess.Popen(["konsole", "--new-tab", "-e", os.path.join(HERE, "ai-model"), "watch", "--hold"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     try:
         bad = [n for n in names if not test(n, tests)]
     finally:
