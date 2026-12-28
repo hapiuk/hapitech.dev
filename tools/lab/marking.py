@@ -31,6 +31,7 @@ def _norm(s):
 def _mentions(thing, text):
     """Is it in there? Dates count however they're written: 14 May, May 14th, 14th and 15th May."""
     text = re.sub(r"[\u00a0\u202f\u2009]", " ", text)
+    text = re.sub(r"\b(Mr|Mrs|Ms|Dr)\.", r"\1", text)                 # Mrs. Okafor is Mrs Okafor
     date = re.fullmatch(r"(\d{1,2}) ([A-Z][a-z]+)", thing)
     if date:
         return bool(re.search(rf"\b{date[1]}(?:st|nd|rd|th)?\b", text, re.I) and re.search(rf"\b{date[2]}\b", text, re.I))

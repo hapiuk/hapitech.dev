@@ -108,3 +108,4 @@ def test_dates_and_bare_answers_are_marked_fairly():
         assert mark(c, "Subject: Leave\n\nI need " + words + " off.")[0], words
     assert not mark(c, "Subject: Leave\n\nI need 14 May off.")[0]
     assert mark({"type": "text", "any": ["nehctik"]}, "nehctik")[0] and not mark({"type": "text", "any": ["nehctik"]}, "I think\nit is nehctik")[0]
+    assert mark({**c, "must": ["Mrs Okafor"]}, "Subject: Invoice\n\nDear Mrs. Okafor, please pay.")[0]
