@@ -82,3 +82,9 @@ def tell_aaron_comment(t, note, user):
     _send([ADMIN_EMAIL], f"{t.tag} replied on {t.ref}: {t.title[:60]}", heading=f"New comment on {t.ref}",
           lines=[f"{user.name or user.email} ({t.tag}) wrote:"], quote=note.body, box=[("Task", f"{t.ref} · {t.title}")],
           button={"label": "Open the task", "url": admin_task_url(t)})
+
+
+def tell_aaron_tester(t, who, body):
+    _send([ADMIN_EMAIL], f"Testing ground: {who} left a comment ({t.ref})", heading="New comment on the testing ground",
+          lines=[f"{who} wrote:"], quote=body, box=[("Task", f"{t.ref} · {t.title}")],
+          button={"label": "Open the task", "url": admin_task_url(t)})
