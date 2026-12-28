@@ -28,6 +28,11 @@ def test_every_file_it_uses_is_there(client):
     assert len(files) >= 5
     for f in files:
         assert client.get(f).status_code == 200, f
+    js = client.get("/static/testing-ground/range.bundle.js").get_data(as_text=True)
+    names = re.findall(r'"((?:shot|click|back|home)[12]|dry|magout|magin)"', js)
+    assert len(set(names)) == 11
+    for n in set(names):
+        assert client.get(f"/static/testing-ground/sounds/{n}.wav").status_code == 200, n
 
 
 def _token(client):

@@ -72,12 +72,17 @@ function gong(x, z) { const g = new T.Group(); g.position.set(x, 2.1, -z); const
   world.add(g); const t = { kind: 'gong', group: g, mesh: p, sway: 0, vel: 0 }; p.userData.t = t; solid.push(p); targets.push(t) }
 paperTarget(-.55, 7); paperTarget(.55, 10); paperTarget(-2.1, 15); paperTarget(2.2, 20); [-1.5, -1.1, 1.5, 1.9].forEach((x, i) => popper(x, i < 2 ? 9 : 12)); gong(-3, 12); gong(0, 18); gong(3.1, 25)
 
-// ---------------------------------------------------------------- sound, made in code
+// ---------------------------------------------------------------- sound: recordings, with sounds made in code until they load
 let ac, master, muted = false
-function audio() { if (ac) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); master = ac.createGain(); master.gain.value = muted ? 0 : .5; master.connect(ac.destination) }
+function audio() { if (ac) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); master = ac.createGain(); master.gain.value = muted ? 0 : .5; master.connect(ac.destination)
+  for (const n in RAW) RAW[n].then(b => b && ac.decodeAudioData(b)).then(b => { if (b) BUF[n] = b }).catch(() => {}) }
+const BUF = {}, RAW = {}, played = [], [sndDir, sndV] = root.dataset.model.split('pistol.glb')
+for (const n of ['shot1', 'shot2', 'dry', 'click1', 'click2', 'back1', 'back2', 'home1', 'home2', 'magout', 'magin']) RAW[n] = fetch(sndDir + 'sounds/' + n + '.wav' + sndV).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
+function sample(n, vol, spare, rate = 1) { played.push(n); if (played.length > 40) played.shift(); if (!ac) return; if (!BUF[n]) return spare?.(); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = BUF[n]; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(master); s.start() }
 function noise(len, f, q, vol, type = 'lowpass', at = 0) { if (!ac) return; const n = ac.sampleRate * len | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); const s = ac.createBufferSource(); s.buffer = b; const F = ac.createBiquadFilter(); F.type = type; F.frequency.value = f; F.Q.value = q; const g = ac.createGain(); g.gain.value = vol; s.connect(F).connect(g).connect(master); s.start(ac.currentTime + at) }
 function tone(f, len, vol, at = 0, drop = 1, type = 'sine') { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * drop, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(master); o.start(t); o.stop(t + len) }
-const SND = { shot() { noise(.09, 6500, .6, 1.5); noise(.5, 900, .5, .8); tone(150, .16, 1.1, 0, .3) }, click(at = 0) { noise(.025, 3200, 3, .55, 'bandpass', at) }, clack(at = 0) { noise(.05, 1700, 2, .9, 'bandpass', at); noise(.03, 4200, 3, .5, 'bandpass', at + .02) }, ding(d) { const v = clamp(4 / d, .15, .5); tone(1650, .8, v, d / 340, .995); tone(2730, .5, v * .5, d / 340, .995) }, brass() { tone(rnd(3600, 4600), .09, .06, 0, .98) } }
+const SND = { shot() { sample(Math.random() < .5 ? 'shot1' : 'shot2', 1.6, SND.boom, rnd(.97, 1.03)) }, dry() { sample('dry', .8, SND.click) }, press() { sample('click1', .45, SND.click) }, catch_() { sample('click2', .5, SND.click) }, back(n = 1) { sample('back' + n, .8, SND.clack) }, home(n = 1) { sample('home' + n, .9, SND.clack) }, magOut() { sample('magout', .7) }, magIn() { sample('magin', 1, SND.clack) },
+  boom() { noise(.09, 6500, .6, 1.5); noise(.5, 900, .5, .8); tone(150, .16, 1.1, 0, .3) }, click(at = 0) { noise(.025, 3200, 3, .55, 'bandpass', at) }, clack(at = 0) { noise(.05, 1700, 2, .9, 'bandpass', at); noise(.03, 4200, 3, .5, 'bandpass', at + .02) }, ding(d) { const v = clamp(4 / d, .15, .5); tone(1650, .8, v, d / 340, .995); tone(2730, .5, v * .5, d / 340, .995) }, brass() { tone(rnd(3600, 4600), .09, .06, 0, .98) } }
 
 // ---------------------------------------------------------------- the pistol
 const rig = new T.Group(), sway = new T.Group(); hands.add(rig); rig.add(sway)
@@ -91,17 +96,18 @@ const SIGHT_Y = .05232, POSE = { hip: V(.085, -.115, -.34), aim: V(0, -SIGHT_Y, 
 function play(name, then, fade = 0) { const c = clips[name]; if (!c) return; const n = mixer.clipAction(c); if (act) act.stop(); n.reset(); n.setLoop(T.LoopOnce); n.clampWhenFinished = true; n.timeScale = 1; n.play(); act = n; act.name = name; onDone = then || null; fired.clear() }
 const idle = () => { state = 'ready'; play(locked ? 'Idle_Empty' : 'Idle') }
 const fired = new Set(), EVENTS = {   // frame -> effect, the same frames the Unreal notes use
-  Fire: { 5: eject }, Fire_Last: { 5: eject, 6: () => SND.click() },
-  Slide_Rack: { 21: () => SND.clack(), 27: eject, 35: () => { ammo--; sync(); SND.clack() } },
-  Reload_Tactical: { 9: () => SND.click(), 20: dropMag, 44: newMag, 96: () => SND.clack() },
-  Reload_Empty: { 9: () => SND.click(), 20: dropMag, 44: newMag, 96: () => SND.clack(), 122: () => { vis.mag = MAG - 1; vis.chamber = true; SND.clack() } },
-  Inspect: { 57: () => SND.click(), 118: () => SND.clack(), 174: () => SND.click(), 266: () => SND.clack() }, Inspect_Empty: { 154: () => SND.click(), 246: () => SND.clack() } }
+  // each sound starts a few frames early, so its loudest moment lands on the movement
+  Fire: { 5: eject }, Fire_Last: { 5: () => { eject(); SND.catch_() } },
+  Slide_Rack: { 20: () => SND.back(), 27: eject, 31: () => SND.home(), 35: () => { ammo--; sync() } },
+  Reload_Tactical: { 7: () => SND.press(), 10: () => SND.magOut(), 20: dropMag, 44: newMag, 89: () => SND.magIn() },
+  Reload_Empty: { 7: () => SND.press(), 10: () => SND.magOut(), 20: dropMag, 44: newMag, 89: () => SND.magIn(), 117: () => SND.catch_(), 118: () => SND.home(), 122: () => { vis.mag = MAG - 1; vis.chamber = true } },
+  Inspect: { 62: () => SND.back(2), 112: () => SND.home(2), 172: () => { SND.press(); SND.magOut() }, 259: () => SND.magIn() }, Inspect_Empty: { 152: () => { SND.press(); SND.magOut() }, 239: () => SND.magIn() } }
 const sync = () => { vis.mag = ammo; vis.chamber = chamber; hud() }
 function events() { const e = EVENTS[act?.name]; if (!e) return; const f = act.time * FPS; for (const k in e) if (f >= +k && !fired.has(k)) { fired.add(k); e[k]() } }
 
 function shoot() {
   if (state !== 'ready') return
-  if (!chamber) { SND.click(); if (!locked) { state = 'busy'; play('Fire_Dry', idle) } kickV.y += .02; toast('Empty: reload first'); return }
+  if (!chamber) { SND.dry(); if (!locked) { state = 'busy'; play('Fire_Dry', idle) } kickV.y += .02; toast('Empty: reload first'); return }
   if (!orbit) shots++; const last = ammo === 0; if (last) { chamber = false; locked = true } else ammo--
   state = 'busy'; play(last ? 'Fire_Last' : 'Fire', idle); SND.shot(); sync(); if (orbit) return
   muzzle(); kickV.z += rnd(1.5, 1.8); kickV.y += rnd(3.0, 3.8) * (aiming ? .75 : 1); kickV.x += rnd(-.7, .7); const up = rnd(.016, .022) * (aiming ? .8 : 1); lookKick.x += up * 2.7; lookKick.y += rnd(-.02, .02); settle += up * .85
@@ -232,4 +238,4 @@ let paused = false
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; if (!paused) step(dt); renderer.clear(); if (orbit) renderer.render(hands, orbCam); else { renderer.render(world, cam); if (gun) { renderer.clearDepth(); renderer.render(hands, gunCam) } }
   frames++; fpsT += dt; if (fpsT > .5) { $('fps').textContent = Math.round(frames / fpsT) + ' fps'; frames = 0; fpsT = 0 } }
 renderer.setAnimationLoop(frame)
-if (new URLSearchParams(location.search).has('debug')) window.__range = { shoot, reload, rack, setOrbit, step, pause: v => { paused = v }, start, inspect, vis, aim: v => { aiming = v }, state: () => ({ state, ammo, chamber, locked, score, shots, hits, loose: loose.length, vis: { ...vis }, shown: [1, 2, 3].map(i => +(bones['round_' + i].scale.x > .5)).join('') + '/' + +(bones.round_chamber.scale.x > .5), clip: act?.name, slide: bones.slide?.position.toArray(), mag: bones.magazine?.position.toArray(), aimK }), look: (y, p) => { yaw = y; pitch = p }, slow: v => setSpeed(v), play }
+if (new URLSearchParams(location.search).has('debug')) window.__range = { shoot, reload, rack, setOrbit, step, pause: v => { paused = v }, start, inspect, vis, played, sounds: () => Object.keys(BUF).length, audio, aim: v => { aiming = v }, state: () => ({ state, ammo, chamber, locked, score, shots, hits, loose: loose.length, vis: { ...vis }, shown: [1, 2, 3].map(i => +(bones['round_' + i].scale.x > .5)).join('') + '/' + +(bones.round_chamber.scale.x > .5), clip: act?.name, slide: bones.slide?.position.toArray(), mag: bones.magazine?.position.toArray(), aimK }), look: (y, p) => { yaw = y; pitch = p }, slow: v => setSpeed(v), play }
