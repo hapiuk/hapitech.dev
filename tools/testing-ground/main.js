@@ -81,33 +81,37 @@ const SND = { shot() { noise(.09, 6500, .6, 1.5); noise(.5, 900, .5, .8); tone(1
 
 // ---------------------------------------------------------------- the pistol
 const rig = new T.Group(), sway = new T.Group(); hands.add(rig); rig.add(sway)
-const clips = {}, bones = {}, props = {}
+const clips = {}, bones = {}, props = {}, vis = { mag: MAG, chamber: true }   // vis: the rounds you can see, which lags ammo during a reload
+const FOLLOW = [2.13, 1.35, .65, 0]   // the magazine follower rises as the last rounds go
 let gun, mixer, act, state = 'load', onDone = null, tris = 0
-let ammo = MAG, chamber = true, reserve = Infinity, locked = false, score = 0, shots = 0, hits = 0, speed = 1, orbit = false, marks = []
+let ammo = MAG, chamber = true, locked = false, score = 0, shots = 0, hits = 0, speed = 1, orbit = false, marks = []
 // gun space: +X muzzle, +Y up, metres. Turned so the muzzle faces -Z, away from the player.
 const SIGHT_Y = .05232, POSE = { hip: V(.085, -.115, -.34), aim: V(0, -SIGHT_Y, -.29) }
 
 function play(name, then, fade = 0) { const c = clips[name]; if (!c) return; const n = mixer.clipAction(c); if (act) act.stop(); n.reset(); n.setLoop(T.LoopOnce); n.clampWhenFinished = true; n.timeScale = 1; n.play(); act = n; act.name = name; onDone = then || null; fired.clear() }
 const idle = () => { state = 'ready'; play(locked ? 'Idle_Empty' : 'Idle') }
 const fired = new Set(), EVENTS = {   // frame -> effect, the same frames the Unreal notes use
-  Fire: { 5: () => orbit || eject() }, Fire_Last: { 5: () => orbit || eject(), 6: () => SND.click() },
-  Slide_Rack: { 4: () => SND.clack(), 8: () => chamber && !orbit && eject(), 23: () => SND.clack() }, Slide_Release: { 7: () => SND.clack() },
-  Reload_Tactical: { 5: () => SND.click(), 22: dropMag, 40: magBack, 92: () => SND.clack() },
-  Reload_Empty: { 5: () => SND.click(), 22: dropMag, 40: magBack, 92: () => SND.clack(), 115: () => SND.clack() } }
+  Fire: { 5: eject }, Fire_Last: { 5: eject, 6: () => SND.click() },
+  Slide_Rack: { 21: () => SND.clack(), 27: eject, 35: () => { ammo--; sync(); SND.clack() } },
+  Reload_Tactical: { 9: () => SND.click(), 20: dropMag, 44: newMag, 96: () => SND.clack() },
+  Reload_Empty: { 9: () => SND.click(), 20: dropMag, 44: newMag, 96: () => SND.clack(), 122: () => { vis.mag = MAG - 1; vis.chamber = true; SND.clack() } },
+  Inspect: { 57: () => SND.click(), 118: () => SND.clack(), 174: () => SND.click(), 266: () => SND.clack() }, Inspect_Empty: { 154: () => SND.click(), 246: () => SND.clack() } }
+const sync = () => { vis.mag = ammo; vis.chamber = chamber; hud() }
 function events() { const e = EVENTS[act?.name]; if (!e) return; const f = act.time * FPS; for (const k in e) if (f >= +k && !fired.has(k)) { fired.add(k); e[k]() } }
 
 function shoot() {
-  if (state !== 'ready' || orbit) return
-  if (!chamber) { SND.click(); if (!locked) { state = 'busy'; play('Fire_Dry', idle) } kickV.y += .02; hud(); toast('Empty: press R to reload'); return }
-  shots++; const last = ammo === 0; if (last) { chamber = false; locked = true } else ammo--
-  state = 'busy'; play(last ? 'Fire_Last' : 'Fire', idle); SND.shot()
+  if (state !== 'ready') return
+  if (!chamber) { SND.click(); if (!locked) { state = 'busy'; play('Fire_Dry', idle) } kickV.y += .02; toast('Empty: reload first'); return }
+  if (!orbit) shots++; const last = ammo === 0; if (last) { chamber = false; locked = true } else ammo--
+  state = 'busy'; play(last ? 'Fire_Last' : 'Fire', idle); SND.shot(); sync(); if (orbit) return
   muzzle(); kickV.z += rnd(1.5, 1.8); kickV.y += rnd(3.0, 3.8) * (aiming ? .75 : 1); kickV.x += rnd(-.7, .7); const up = rnd(.016, .022) * (aiming ? .8 : 1); lookKick.x += up * 2.7; lookKick.y += rnd(-.02, .02); settle += up * .85
   ray.setFromCamera(new T.Vector2(0, 0), cam); if (!aiming) { ray.ray.direction.x += rnd(-.012, .012); ray.ray.direction.y += rnd(-.012, .012); ray.ray.direction.normalize() }
   const h = ray.intersectObjects(solid, false)[0]; if (h) impact(h); hud()
 }
 const canReload = () => ammo < MAG || !chamber
-function reload() { if (state !== 'ready' || orbit) return; if (!canReload()) return toast('Magazine is full'); state = 'busy'; const e = locked; play(e ? 'Reload_Empty' : 'Reload_Tactical', () => { if (e || !chamber) { ammo = MAG - 1; chamber = true } else ammo = MAG; locked = false; hud(); idle() }) }
-function rack() { if (state !== 'ready' || orbit) return; if (locked) { return toast('Slide is locked: reload first') } state = 'busy'; play('Slide_Rack', () => { if (ammo > 0) { ammo--; chamber = true } else chamber = false; hud(); idle() }) }
+function reload() { if (state !== 'ready') return; if (!canReload()) return toast('Magazine is full'); state = 'busy'; const e = locked; play(e ? 'Reload_Empty' : 'Reload_Tactical', () => { if (e || !chamber) { ammo = MAG - 1; chamber = true } else ammo = MAG; locked = false; sync(); idle() }) }
+function inspect() { if (state !== 'ready') return; state = 'busy'; play(locked ? 'Inspect_Empty' : 'Inspect', idle) }
+function rack() { if (state !== 'ready') return; if (locked) return toast('Slide is locked back: reload first'); if (!ammo) return toast('Last round: fire it or reload'); state = 'busy'; play('Slide_Rack', idle) }
 
 const ray = new T.Raycaster(); ray.far = 60
 const holeGeo = new T.PlaneGeometry(1, 1), holeMat = new T.MeshBasicMaterial({ map: holeTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })
@@ -125,10 +129,10 @@ function impact(h) {
 // loose things: casings, magazines, smoke
 const loose = [], clouds = []; let boneBox
 function toWorld(bone) { sway.updateWorldMatrix(true, true); const p = V(), q = new T.Quaternion(), s = V(); bones[bone].matrixWorld.decompose(p, q, s); return { p, q } }
-function drop(proto, bone, vel, spin, r, whole) { if (!proto) return; const { p, q } = toWorld(bone), o = proto.clone(); o.scale.setScalar(.01); o.position.copy(p); o.quaternion.copy(q).multiply(proto.userData.q); o.castShadow = true; world.add(o); loose.push({ o, v: vel, w: spin, r, rest: 0, whole }); if (loose.length > 60) loose.shift().o.removeFromParent() }
+function drop(proto, bone, vel, spin, r, whole) { if (!proto || orbit) return; const { p, q } = toWorld(bone), o = proto.clone(); o.scale.setScalar(.01); o.position.copy(p); o.quaternion.copy(q).multiply(proto.userData.q); o.castShadow = true; world.add(o); loose.push({ o, v: vel, w: spin, r, rest: 0, whole }); if (loose.length > 60) loose.shift().o.removeFromParent() }
 function eject() { const R = V(1, 0, 0).applyQuaternion(cam.quaternion), U = V(0, 1, 0), B = V(0, 0, 1).applyQuaternion(cam.quaternion); drop(props.casing, 'socket_shell_eject', R.multiplyScalar(rnd(1.5, 2.2)).addScaledVector(U, rnd(1.5, 2.1)).addScaledVector(B, rnd(.2, .7)), V(rnd(-20, 20), rnd(-30, 30), rnd(-20, 20)), .005) }
-function dropMag() { if (orbit) return; drop(locked ? props.magEmpty : props.magFull, 'magazine', V(0, -1.6, 0), V(rnd(-1, 1), rnd(-1, 1), rnd(-2, 2)), .014, true); hideMag = true }
-let hideMag = false; function magBack() { hideMag = false }
+function dropMag() { drop(!vis.mag ? props.magEmpty : props.magFull, 'magazine', V(0, -1.6, 0), V(rnd(-1, 1), rnd(-1, 1), rnd(-2, 2)), .014, true); hideMag = true }
+let hideMag = false; function newMag() { hideMag = false; vis.mag = MAG }
 function smoke(p, color, size, life, into = world) { const s = new T.Sprite(new T.SpriteMaterial({ map: puff, color, transparent: true, depthWrite: false, opacity: .5 })); s.position.copy(p); s.scale.setScalar(size); into.add(s); clouds.push({ s, life, t: 0, size }) }
 const star = new T.Sprite(new T.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); star.visible = false; hands.add(star); let starT = 0
 function muzzle() { const { p } = toWorld('socket_muzzle'); star.position.copy(p).addScaledVector(V(0, 0, -1).applyQuaternion(cam.quaternion), .04); star.scale.setScalar(rnd(.10, .15)); star.material.rotation = rnd(0, 6); star.visible = true; starT = .045; flash.position.copy(p); flash2.position.copy(p); flash.intensity = 16; flash2.intensity = 1.2; smoke(star.position, 0xcfd4dc, .05, .5, hands) }
@@ -144,49 +148,62 @@ const turn = (dx, dy) => { const s = .0021 * (1 - aimK * .45); yaw -= dx * s; pi
 addEventListener('mousemove', e => { if (document.pointerLockElement) turn(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200)) })
 $('view').addEventListener('mousedown', e => { if (!started || touch || orbit) return; if (e.button === 0) shoot(); if (e.button === 2) aiming = true })
 addEventListener('mouseup', e => { if (e.button === 2) aiming = false }); addEventListener('contextmenu', e => { if (e.target === $('view')) e.preventDefault() })
-addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.target.matches?.('input,select')) return; const k = e.key.toLowerCase(); if (k === 'i') return setOrbit(!orbit); if (!started) return; keys[k] = true; if (k === 'r') reload(); if (k === 'f') rack(); if (k === 't') resetRange(); if (k === 'm') mute() })
+addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.target.matches?.('input,select,textarea') || $('commentBox').open) return; const k = e.key.toLowerCase(); if (k === 'i') return setOrbit(!orbit); if (!started) return; keys[k] = true; if (k === 'r') reload(); if (k === 'f') rack(); if (k === 'v') inspect(); if (k === 'c') openComment(); if (k === 't') resetRange(); if (k === 'm') mute() })
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; aiming = false })
 if (touch) { root.classList.add('touch'); let id = null, lx, ly
   $('view').addEventListener('touchstart', e => { if (orbit || id !== null) return; const t = e.changedTouches[0]; id = t.identifier; lx = t.clientX; ly = t.clientY }, { passive: true })
   $('view').addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === id) { turn((t.clientX - lx) * 2.4, (t.clientY - ly) * 2.4); lx = t.clientX; ly = t.clientY } }, { passive: true })
   for (const n of ['touchend', 'touchcancel']) $('view').addEventListener(n, e => { for (const t of e.changedTouches) if (t.identifier === id) id = null })
-  $('tFire').addEventListener('pointerdown', shoot); $('tAim').onclick = () => { aiming = !aiming }; $('tReload').onclick = reload }
+  $('tFire').addEventListener('pointerdown', shoot); $('tAim').onclick = () => { aiming = !aiming }; $('tReload').onclick = reload; $('tInspect').onclick = inspect }
 function mute() { muted = !muted; if (master) master.gain.value = muted ? 0 : .5; $('mute').textContent = muted ? 'Sound off' : 'Sound on' }
 function resetRange() { score = shots = hits = 0; marks.forEach(m => m.removeFromParent()); marks = []; loose.forEach(l => l.o.removeFromParent()); loose.length = 0; targets.forEach(t => { t.down = 0; t.fall = 0 }); hud(); toast('Range reset') }
 
 // ---------------------------------------------------------------- inspect mode
 const orb = new OrbitControls(orbCam, $('view')); orb.enabled = false; orb.enableDamping = true; orb.minDistance = .16; orb.maxDistance = 1.2; orb.enablePan = false
-function setOrbit(v) { if (state === 'load') return; orbit = v; root.classList.toggle('inspect', v); orb.enabled = v; aiming = false; hideMag = false
+function setOrbit(v) { if (state === 'load') return; orbit = v; root.classList.toggle('inspect', v); orb.enabled = v; aiming = false; hideMag = false; sync(); idle()
   if (v) { document.exitPointerLock?.(); root.classList.add('playing'); hands.add(sway); sway.position.set(0, 0, 0); sway.rotation.set(0, 0, 0); hands.background = new T.Color(0x14171d); orb.target.set(0, -.022, -.045); orbCam.position.set(-.42, .12, -.22); orb.update() }
-  else { rig.add(sway); hands.background = null; setSpeed(1); $('wire').checked = false; wire(false); root.classList.toggle('playing', touch && started); started = touch && started; idle() } }
+  else { rig.add(sway); hands.background = null; $('arms').checked = true; showArms(true); setSpeed(1); $('wire').checked = false; wire(false); root.classList.toggle('playing', touch && started); started = touch && started; idle() } }
 $('inspectBtn').onclick = $('inspectStart').onclick = () => setOrbit(true); $('exitInspect').onclick = () => setOrbit(false); $('mute').onclick = mute
 const setSpeed = v => { speed = v; $('speed').value = v; $('speedOut').textContent = Number(v).toFixed(2) + '×' }
 $('speed').oninput = e => setSpeed(+e.target.value)
 const wire = v => gun.traverse(o => { if (o.isMesh) o.material.wireframe = v }); $('wire').onchange = e => wire(e.target.checked)
-const LABEL = { Idle: 'Rest', Fire: 'Fire', Fire_Last: 'Last round', Fire_Dry: 'Dry fire', Slide_Rack: 'Rack slide', Slide_Release: 'Release slide', Reload_Tactical: 'Reload', Reload_Empty: 'Empty reload' }
+let armsMesh = []; const showArms = v => armsMesh.forEach(o => { o.visible = v }); $('arms').onchange = e => showArms(e.target.checked)
+$('load').oninput = e => { const n = +e.target.value; ammo = Math.max(0, n - 1); chamber = n > 0; locked = !n; hideMag = false; sync(); idle() }
+const ACTS = [['Inspect', inspect], ['Fire', shoot], ['Reload', reload], ['Rack slide', rack]]
+
+// ---------------------------------------------------------------- comments
+const box_ = $('commentBox'), say = (s, c = '') => { $('cStatus').textContent = s; $('cStatus').className = c }
+function openComment() { document.exitPointerLock?.(); say(''); if (!box_.open) box_.showModal(); $('cText').focus() }
+$('commentBtn').onclick = openComment; $('cClose').onclick = () => box_.close()
+$('commentForm').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target), b = $('cSend'); if (b.disabled) return; b.disabled = true; say('Sending')
+  try { const r = await fetch(location.pathname.replace(/\/$/, '') + '/comment', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify(Object.fromEntries(f)) }), d = await r.json().catch(() => ({}))
+    if (r.ok && d.ok) { say('Sent. Thank you!', 'good'); $('cText').value = '' } else say(d.message || 'That did not send. Try again in a moment.', 'bad') } catch { say('That did not send. Check your connection and try again.', 'bad') } finally { b.disabled = false } }
 
 // ---------------------------------------------------------------- hud
 let toastT; function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 900) }
-function hud() { $('ammo').textContent = ammo + (chamber ? 1 : 0); $('ammo').classList.toggle('low', ammo < 4); $('score').textContent = score; $('acc').textContent = shots ? Math.round(hits / shots * 100) + '%' : '–' }
+function hud() { $('load').value = $('loadOut').textContent = ammo + (chamber ? 1 : 0); $('ammo').textContent = ammo + (chamber ? 1 : 0); $('ammo').classList.toggle('low', ammo < 4); $('score').textContent = score; $('acc').textContent = shots ? Math.round(hits / shots * 100) + '%' : '–' }
 
 // ---------------------------------------------------------------- load
 new GLTFLoader().load(root.dataset.model, g => {
   gun = g.scene; const pull = n => { const o = gun.getObjectByName(n); if (!o) return null; o.removeFromParent(); o.position.set(0, 0, 0); o.userData.q = o.quaternion.clone(); return o }
   props.casing = pull('SM_Casing'); props.magFull = pull('SM_Magazine_Full'); props.magEmpty = pull('SM_Magazine_Empty')
-  gun.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) { o.frustumCulled = false; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; for (const k of ['map', 'normalMap', 'roughnessMap']) if (o.material[k]) o.material[k].anisotropy = 8 } })
-  g.animations.forEach(c => { clips[c.name.replace('A_Pistol_', '')] = c }); mixer = new T.AnimationMixer(gun)
+  gun.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) { o.frustumCulled = false; if (/Hands/.test(o.material.name)) armsMesh.push(o); else tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; for (const k of ['map', 'normalMap', 'roughnessMap']) if (o.material[k]) o.material[k].anisotropy = 8 } })
+  g.animations.forEach(c => { clips[c.name.replace(/^A_Pistol(Arms)?_/, '')] = c }); mixer = new T.AnimationMixer(gun)
   gun.rotation.y = Math.PI / 2; sway.add(gun); mixer.addEventListener('finished', () => { const f = onDone; onDone = null; f?.() })
-  for (const n in LABEL) if (clips[n]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = LABEL[n]; b.onclick = () => { state = 'inspect'; hideMag = false; play(n) }; $('anims').append(b) }
-  $('stats').textContent = `${Math.round(tris).toLocaleString('en-GB')} triangles · ${Object.keys(clips).length} animations`
+  for (const [t, f] of ACTS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { audio(); f() }; $('anims').append(b) }
+  $('stats').textContent = `${Math.round(tris).toLocaleString('en-GB')} triangles without hands · ${Object.keys(clips).length} animations`
   idle(); hud(); root.classList.add('ready'); $('loadText').textContent = ''
 }, e => { if (e.total) $('loadText').textContent = `Loading ${Math.min(100, Math.round(e.loaded / e.total * 100))}%` }, e => { console.error(e); $('loadText').textContent = 'The model could not be loaded. Refresh the page to try again.' })
 
 // ---------------------------------------------------------------- frame
 function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); for (const c of [cam, gunCam, orbCam]) { c.aspect = w / h; c.updateProjectionMatrix() } gunCam.fov = w < h ? 72 : 50; gunCam.updateProjectionMatrix(); orbCam.fov = w < h ? 62 : 35; orbCam.updateProjectionMatrix() }
 addEventListener('resize', size); size()
+const restOf = b => { const m = gun.getObjectByProperty('isSkinnedMesh', true).skeleton, inv = n => m.boneInverses[m.bones.indexOf(n)].clone().invert(); return V().setFromMatrixPosition(inv(b.parent).invert().multiply(inv(b))) }   // where the bone sits at rest, in its parent
 const tmp = V(), fwd = V(), right = V(), AX = V()
 function step(dt) {
-  mixer?.update(dt * speed); if (mixer) { events(); if (bones.magazine) bones.magazine.scale.setScalar(hideMag ? .0001 : 1) }
+  mixer?.update(dt * speed); if (mixer) { events(); if (bones.magazine) bones.magazine.scale.setScalar(hideMag ? .0001 : 1)
+    for (let i = 1; i < 4; i++) bones['round_' + i]?.scale.setScalar(vis.mag >= i ? 1 : .0001); if (!vis.chamber) bones.round_chamber?.scale.setScalar(.0001)
+    const f = bones.mag_follower; if (f) { const u = FOLLOW[Math.min(3, vis.mag)], r = f.userData.rest ??= restOf(f); f.position.set(r.x + u * .33, r.y, r.z + u) } }
   // movement stays inside the shooting bay
   fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); right.set(-fwd.z, 0, fwd.x); tmp.set(0, 0, 0); if (keys.w) tmp.add(fwd); if (keys.s) tmp.sub(fwd); if (keys.d) tmp.add(right); if (keys.a) tmp.sub(right)
   root.classList.toggle('aiming', aiming); const moving = tmp.lengthSq() > 0; if (moving) { pos.addScaledVector(tmp.normalize(), dt * (aiming ? 1 : 2)); bobT += dt * 9 } pos.x = clamp(pos.x, -W / 2 + .5, W / 2 - .5); pos.z = clamp(pos.z, -.45, 5)
@@ -197,9 +214,9 @@ function step(dt) {
   // recoil spring
   kickV.addScaledVector(kick, -dt * 260); kickV.multiplyScalar(Math.exp(-dt * 20)); kick.addScaledVector(kickV, dt)
   if (!orbit) {
-    rig.position.copy(cam.position); rig.quaternion.copy(cam.quaternion); look.x *= Math.exp(-dt * 12); look.y *= Math.exp(-dt * 12); const loose_ = 1 - aimK * .92, t = performance.now() / 1000, rel = act?.name?.startsWith('Reload') ? Math.sin(Math.PI * clamp(act.time / act.getClip().duration, 0, 1)) ** .6 : 0
-    sway.position.lerpVectors(POSE.hip, POSE.aim, aimK * (1 - rel)); sway.position.x += (-look.x * .00012 + Math.sin(bobT * .5) * .006 * moving + Math.sin(t * .9) * .0015) * loose_ - rel * .03; sway.position.y += (look.y * .00012 + Math.abs(Math.sin(bobT * .5)) * .006 * moving + Math.sin(t * 1.4) * .0015) * loose_ + rel * .085; sway.position.z += kick.z * .32 
-    sway.rotation.set(kick.y * .55 + rel * .22, (kick.x * .3 - look.x * .0005 * loose_) + .02 * (1 - aimK) + rel * .25, -rel * .45)
+    rig.position.copy(cam.position); rig.quaternion.copy(cam.quaternion); look.x *= Math.exp(-dt * 12); look.y *= Math.exp(-dt * 12); const t = performance.now() / 1000, rel = /^(Reload|Inspect|Slide_Rack)/.test(act?.name) ? clamp(Math.min(act.time, act.getClip().duration - act.time) * 5, 0, 1) : 0, loose_ = 1 - aimK * .92 * (1 - rel)
+    sway.position.lerpVectors(POSE.hip, POSE.aim, aimK * (1 - rel)); sway.position.x += (-look.x * .00012 + Math.sin(bobT * .5) * .006 * moving + Math.sin(t * .9) * .0015) * loose_; sway.position.y += (look.y * .00012 + Math.abs(Math.sin(bobT * .5)) * .006 * moving + Math.sin(t * 1.4) * .0015) * loose_; sway.position.z += kick.z * .32 
+    sway.rotation.set(kick.y * .55, (kick.x * .3 - look.x * .0005 * loose_) + .02 * (1 - aimK), 0)
   } else orb.update()
   for (const t of targets) { if (t.kind === 'steel') { if (t.down) { t.down += dt; t.fall = t.down < 3 ? Math.min(1.5, t.fall + dt * 5) : t.fall - dt * 2; if (t.fall <= 0) { t.fall = 0; t.down = 0 } } t.mesh.rotation.x = -t.fall } else { t.vel -= t.sway * dt * 30; t.vel *= Math.exp(-dt * 1.6); t.sway += t.vel * dt; t.kind === 'gong' ? t.group.rotation.x = -t.sway : t.mesh.rotation.x = -t.sway * .35 } }
   for (const l of loose) { if (l.rest > .4) continue; l.v.y -= 9.81 * dt; l.o.position.addScaledVector(l.v, dt); const a = l.w.length(); if (a > .01) l.o.rotateOnWorldAxis(AX.copy(l.w).divideScalar(a), a * dt)
@@ -211,7 +228,8 @@ function step(dt) {
 function lieFlat(l) { // settle on its longest side, facing any way
   const q = l.o.quaternion, ax = l.whole ? V(0, 1, 0) : V(1, 0, 0); ax.applyQuaternion(q); const flat = V(ax.x, 0, ax.z); if (flat.lengthSq() < .01) flat.set(1, 0, 0); q.premultiply(new T.Quaternion().setFromUnitVectors(ax, flat.normalize())) }
 let last = performance.now(), frames = 0, fpsT = 0
-function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); renderer.clear(); if (orbit) renderer.render(hands, orbCam); else { renderer.render(world, cam); if (gun) { renderer.clearDepth(); renderer.render(hands, gunCam) } }
+let paused = false
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; if (!paused) step(dt); renderer.clear(); if (orbit) renderer.render(hands, orbCam); else { renderer.render(world, cam); if (gun) { renderer.clearDepth(); renderer.render(hands, gunCam) } }
   frames++; fpsT += dt; if (fpsT > .5) { $('fps').textContent = Math.round(frames / fpsT) + ' fps'; frames = 0; fpsT = 0 } }
 renderer.setAnimationLoop(frame)
-if (new URLSearchParams(location.search).has('debug')) window.__range = { shoot, reload, rack, setOrbit, step, start, aim: v => { aiming = v }, state: () => ({ state, ammo, chamber, locked, score, shots, hits, loose: loose.length, clip: act?.name, slide: bones.slide?.position.toArray(), mag: bones.magazine?.position.toArray(), aimK }), look: (y, p) => { yaw = y; pitch = p }, slow: v => setSpeed(v), play }
+if (new URLSearchParams(location.search).has('debug')) window.__range = { shoot, reload, rack, setOrbit, step, pause: v => { paused = v }, start, inspect, vis, aim: v => { aiming = v }, state: () => ({ state, ammo, chamber, locked, score, shots, hits, loose: loose.length, vis: { ...vis }, shown: [1, 2, 3].map(i => +(bones['round_' + i].scale.x > .5)).join('') + '/' + +(bones.round_chamber.scale.x > .5), clip: act?.name, slide: bones.slide?.position.toArray(), mag: bones.magazine?.position.toArray(), aimK }), look: (y, p) => { yaw = y; pitch = p }, slow: v => setSpeed(v), play }

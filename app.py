@@ -82,9 +82,10 @@ def create_app(test_config: dict | None = None):
     from routes.kindred_pay import kindred_pay_bp
     from routes.pwa import pwa_bp
     from routes.customer import customer_bp
+    from routes.testing_ground import testing_ground_bp
     from routes.hub import HubHost, hub_bp, hub_url
 
-    for bp in (pwa_bp, customer_bp, public_bp, auth_bp, news_bp, admin_bp, portal_bp, reviews_public_bp, site_api_bp, lab_bp, store_bp, kindred_pay_bp, hub_bp):
+    for bp in (pwa_bp, customer_bp, public_bp, auth_bp, news_bp, admin_bp, portal_bp, reviews_public_bp, site_api_bp, lab_bp, store_bp, kindred_pay_bp, testing_ground_bp, hub_bp):
         app.register_blueprint(bp)
     app.jinja_env.globals["hub_url"] = hub_url
     from utils.review_platforms import logo_for
