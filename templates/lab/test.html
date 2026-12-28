@@ -3,7 +3,7 @@
 {% block meta %}<meta name="description" content="{{ about.why }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/lab.css') }}">{% endblock %}
 {% block content %}
 <section class="lab lab--page"><div class="wrap">
-  <a class="read__back" href="{{ url_for('lab.index') }}">← The Lab</a>
+  <a class="read__back" id="back" href="{{ url_for('lab.model', slug=cards[0].model.slug) }}#results">← All results</a>
   <header class="lab-top"><span class="lt__icon" aria-hidden="true">{{ t.icon }}</span><div><h1>{{ t.question }}</h1><p>{{ about.why }}</p></div></header>
   {% if cards | length > 1 %}<div class="chips" role="group" aria-label="Model">{% for c in cards %}<button type="button" data-model="{{ c.model.slug }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ c.model.display_name }}</button>{% endfor %}</div>{% endif %}
   {% for c in cards %}<section class="report" id="{{ c.model.slug }}" {% if not loop.first %}hidden{% endif %}>
@@ -24,7 +24,7 @@
 (function () {
   var $ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function press(all, on) { all.forEach(function (b) { b.setAttribute("aria-pressed", b === on); }); }
-  function model(id) { var b = $("[data-model]").filter(function (x) { return x.dataset.model === id; })[0]; if (!b) return; press($("[data-model]"), b); $(".report").forEach(function (r) { r.hidden = r.id !== id; }); }
+  function model(id) { var b = $("[data-model]").filter(function (x) { return x.dataset.model === id; })[0]; if (!b) return; press($("[data-model]"), b); $(".report").forEach(function (r) { r.hidden = r.id !== id; }); document.getElementById("back").href = "/lab/models/" + id + "#results"; }
   $("[data-model]").forEach(function (b) { b.addEventListener("click", function () { model(b.dataset.model); history.replaceState(null, "", "#" + b.dataset.model); }); });
   model(decodeURIComponent(location.hash.slice(1)));
   $("[data-show]").forEach(function (b) { b.addEventListener("click", function () { var box = b.closest(".report"); press($("[data-show]", box), b); $(".qa", box).forEach(function (q) { q.hidden = b.dataset.show && !q.classList.contains("qa--" + b.dataset.show); }); }); });

@@ -9,6 +9,22 @@
 </div></section>
 <section class="lab"><div class="wrap">
 {% if not models %}<p class="empty">New tests are running. Results will show here.</p>{% else %}
+  {% for x in models %}<section class="lab-one" id="{{ x.model.slug }}" data-title="{{ x.model.display_name }}" {% if x is not sameas chosen %}hidden{% endif %}>
+    <article class="lm">
+      <header>{{ ring(x.score) }}<div><h2>{{ x.model.display_name }}</h2><p>by {{ x.model.maintainer }}</p></div></header>
+      <p>{{ x.model.blurb }}</p>
+      <ul>{% if x.times %}<li><b>{{ '%.0f' % x.times }}× faster</b> than you can read</li>{% endif %}<li><b>{{ x.right }} of {{ x.total }}</b> checks right</li><li><b>{{ x.best | length }}</b> perfect test{{ '' if x.best | length == 1 else 's' }}</li>{% if not x.model.supports_vision %}<li>Can't see pictures</li>{% endif %}</ul>
+      <a class="btn lm__go" href="#results" data-results>View results</a>
+      <details class="lab-fold"><summary>All the numbers</summary>{{ nums(x) }}<p>Tested {{ x.when | ukdate }}. <a href="{{ x.model.source_url }}" target="_blank" rel="noopener">Where to get it ↗</a></p></details>
+    </article>
+    <dialog class="lab-results" aria-label="{{ x.model.display_name }}'s results"><header>{{ ring(x.score, true) }}<h2>{{ x.model.display_name }}</h2><button type="button" class="lab-x" data-close aria-label="Close">×</button></header>
+    <div class="lab-bar"><h2>The tests</h2><div class="chips" role="group" aria-label="Show tests about"><button type="button" aria-pressed="true" data-g="">All</button>{% for g in groups %}<button type="button" aria-pressed="false" data-g="{{ g }}">{{ g }}</button>{% endfor %}</div></div>
+    <div class="lab-tests">{% for c in x.cards %}{% set to = url_for('lab.test', slug=c.slug) ~ '#' ~ c.model.slug %}
+      <article class="lt" data-group="{{ c.group }}"><span class="lt__icon" aria-hidden="true">{{ c.icon }}</span><h3><a href="{{ to }}">{{ c.question }}</a></h3>
+        <div class="lrows">{{ row(c, c.model.display_name, to) }}</div>
+        {% if c.run.prompt.kind == 'html' %}<a class="lt__go" href="{{ to }}">Play it</a>{% elif c.run.prompt.kind == 'svg' %}<a class="lt__go" href="{{ to }}">See the drawings</a>{% endif %}</article>{% endfor %}</div></dialog>
+  </section>{% endfor %}
+  <noscript><style>.lab-results{display:block;position:static}.lm__go,.lab-x{display:none}</style></noscript>
   <div class="lab-find"><h2>Pick a model</h2>
     <label class="lab-pick"><span class="sr">Search models</span><input type="search" id="find" placeholder="Name or maker"></label>
     <div class="chips chips--sm" role="group" aria-label="Show models"><button type="button" aria-pressed="true" data-f="">All</button><button type="button" aria-pressed="false" data-f="sees">Sees pictures</button><button type="button" aria-pressed="false" data-f="small">Under 10 GB</button></div>
@@ -17,20 +33,6 @@
       data-score="{{ x.score or 0 }}" data-speed="{{ x.wps or 0 }}" data-size="{{ x.gb }}" data-name="{{ (x.model.display_name ~ ' ' ~ x.model.maintainer) | lower }}" data-kinds="{{ 'sees' if x.model.supports_vision }} {{ 'small' if x.gb < 10 }}">
       {{ ring(x.score, true) }}<span><b>{{ x.model.display_name }}</b><small>{{ x.model.maintainer }}</small><small>{{ '%.0f' % x.wps if x.wps else '–' }} words a second · {{ '%.0f' % x.gb }} GB{% if x.model.supports_vision %} · sees pictures{% endif %}</small></span></a>{% endfor %}</nav>
   <p class="lab-none" id="none" hidden>No model matches that.</p>
-
-  {% for x in models %}<section class="lab-one" id="{{ x.model.slug }}" data-title="{{ x.model.display_name }}" {% if x is not sameas chosen %}hidden{% endif %}>
-    <article class="lm">
-      <header>{{ ring(x.score) }}<div><h2>{{ x.model.display_name }}</h2><p>by {{ x.model.maintainer }}</p></div></header>
-      <p>{{ x.model.blurb }}</p>
-      <ul>{% if x.times %}<li><b>{{ '%.0f' % x.times }}× faster</b> than you can read</li>{% endif %}<li><b>{{ x.right }} of {{ x.total }}</b> checks right</li><li><b>{{ x.best | length }}</b> perfect test{{ '' if x.best | length == 1 else 's' }}</li>{% if not x.model.supports_vision %}<li>Can't see pictures</li>{% endif %}</ul>
-      <details class="lab-fold"><summary>All the numbers</summary>{{ nums(x) }}<p>Tested {{ x.when | ukdate }}. <a href="{{ x.model.source_url }}" target="_blank" rel="noopener">Where to get it ↗</a></p></details>
-    </article>
-    <div class="lab-bar"><h2>The tests</h2><div class="chips" role="group" aria-label="Show tests about"><button type="button" aria-pressed="true" data-g="">All</button>{% for g in groups %}<button type="button" aria-pressed="false" data-g="{{ g }}">{{ g }}</button>{% endfor %}</div></div>
-    <div class="lab-tests">{% for c in x.cards %}{% set to = url_for('lab.test', slug=c.slug) ~ '#' ~ c.model.slug %}
-      <article class="lt" data-group="{{ c.group }}"><span class="lt__icon" aria-hidden="true">{{ c.icon }}</span><h3><a href="{{ to }}">{{ c.question }}</a></h3>
-        <div class="lrows">{{ row(c, c.model.display_name, to) }}</div>
-        {% if c.run.prompt.kind == 'html' %}<a class="lt__go" href="{{ to }}">Play it</a>{% elif c.run.prompt.kind == 'svg' %}<a class="lt__go" href="{{ to }}">See the drawings</a>{% endif %}</article>{% endfor %}</div>
-  </section>{% endfor %}
 {% endif %}
   <div class="lab-folds">{{ words() }}
   <details class="lab-fold"><summary>How we test</summary><div class="lab-text"><p>Every model gets the same questions once, with its maker's recommended settings. A program marks the answers, so there's no favouritism. We publish every answer, right or wrong.</p><p>The score out of 100 is the average of the marked tests, each counting the same. These are small tests, so treat a few points' difference as a tie.</p><p>Our PC: RTX 4070 Ti Super graphics card (16 GB), Ryzen 7 9800X3D, 32 GB memory.</p></div></details></div>
@@ -46,6 +48,7 @@
     $(".lt").forEach(function (t) { t.hidden = !!b.dataset.g && t.dataset.group !== b.dataset.g; });
   }); });
   if (!tiles.length) return;
+  function current() { return $(".tile[aria-current]")[0].dataset.m; }
   function show(slug) {
     var one = document.getElementById(slug);
     if (!one) return;
@@ -60,10 +63,24 @@
     var one = show(t.dataset.m);
     if (t.pathname !== location.pathname) history.pushState({ m: t.dataset.m }, "", t.href);
     var top = one.getBoundingClientRect().top;
-    if (top > innerHeight * .75 || top < 0) one.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (top < 70 || top > innerHeight * .6) one.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }); });
-  history.replaceState({ m: $(".tile[aria-current]")[0].dataset.m }, "");
-  addEventListener("popstate", function (e) { if (e.state && e.state.m) show(e.state.m); });
+  /* results open over the page. #results in the address means going back from a test lands on them again */
+  function match() {
+    $(".lab-results[open]").forEach(function (d) { d.close(); });
+    if (location.hash === "#results") document.querySelector(".lab-one:not([hidden]) .lab-results").showModal();
+  }
+  $("[data-results]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); history.pushState({ m: current(), opened: true }, "", "#results"); match(); }); });
+  $(".lab-results").forEach(function (d) {
+    d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+    d.addEventListener("close", function () {
+      if (location.hash !== "#results") return;
+      if (history.state && history.state.opened) history.back(); else history.replaceState({ m: current() }, "", location.pathname);
+    });
+  });
+  if (!history.state) history.replaceState({ m: current() }, "");
+  addEventListener("popstate", function (e) { if (e.state && e.state.m) show(e.state.m); match(); });
+  match();
   function filter() {
     var q = find.value.trim().toLowerCase(), n = 0;
     tiles.forEach(function (t) { t.hidden = t.dataset.name.indexOf(q) < 0 || !!kind && t.dataset.kinds.split(" ").indexOf(kind) < 0; n += !t.hidden; });

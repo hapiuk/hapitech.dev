@@ -123,6 +123,7 @@ def test_choosing_between_models(app, admin, results):  # noqa: F811
     assert "<title>Phi-4 mini tested" in one and re.search(r'data-m="phi-4-mini" aria-current="true"', one)
     assert re.search(r'id="qwen4-35b-a3b"[^>]*hidden', one) and not re.search(r'id="phi-4-mini"[^>]*hidden', one)
     assert c.get("/lab/models/nope").status_code == 404
+    assert page.count("View results") == 2 and page.index('class="lab-one"') < page.index('class="tile"')       # the panel, then the list
 
 
 def test_every_listed_model_can_be_started():
