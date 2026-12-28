@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), PROJECTS = resolve(HERE, '..')
 const READER = process.env.ASSET_READER || join(PROJECTS, 'verminfront/.dsh/asset-register/assets.js')
-const LIST = [{ id: 'verminfront', name: 'VerminFront', root: join(PROJECTS, 'verminfront') }, { id: 'kindred', name: 'Kindred', root: join(PROJECTS, 'digital-pet-clone-app') }]
+const LIST = [{ id: 'verminfront', name: 'VerminFront', root: join(PROJECTS, 'verminfront') }, { id: 'kindred', name: 'Kindred', root: join(PROJECTS, 'kindred-app') }]
 const REMOTE = 'hapitech-server', REMOTE_APP = '/opt/hapitech/apps/hapi/hapitech'
 const SEND = new Set(['image', 'audio', 'font']), MAX = 64 * 1024 * 1024
 const mode = process.argv[2]
