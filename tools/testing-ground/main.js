@@ -105,8 +105,9 @@ const fired = new Set(), EVENTS = {   // frame -> effect, the same frames the Un
 const sync = () => { vis.mag = ammo; vis.chamber = chamber; hud() }
 function events() { const e = EVENTS[act?.name]; if (!e) return; const f = act.time * FPS; for (const k in e) if (f >= +k && !fired.has(k)) { fired.add(k); e[k]() } }
 
-function shoot() {
-  if (state !== 'ready') return
+function shoot() {   // no fire-rate cap: a new shot cuts the last one's animation short
+  const firing = state === 'busy' && /^Fire/.test(act?.name); if (state !== 'ready' && !firing) return
+  if (firing && act.name !== 'Fire_Dry' && !fired.has('5')) EVENTS[act.name][5]()   // its casing still comes out
   if (!chamber) { SND.dry(); if (!locked) { state = 'busy'; play('Fire_Dry', idle) } kickV.y += .02; toast('Empty: reload first'); return }
   if (!orbit) shots++; const last = ammo === 0; if (last) { chamber = false; locked = true } else ammo--
   state = 'busy'; play(last ? 'Fire_Last' : 'Fire', idle); SND.shot(); sync(); if (orbit) return
