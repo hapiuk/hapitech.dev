@@ -15,7 +15,7 @@
   "key": "2026-12-store-prices",
   "title": "Check the store's prices and services before it opens",
   "url": "/admin/store?show=products",
-  "note": "I chose the prices, so check them. Press one to change it or hide it.\n\n- Business website with dashboard: £799, then £29.99 a month after the first year\n- Custom website: £449, and one-page website: £199, then £14.99 a month for hosting\n- Android app: £999\n- Support: minimum wage plus 35%, £17.16 an hour now\n- Private AI setup: £129, and AI training: £89\n- Model bundles: 99p each. PayPal keeps roughly a third of a 99p sale, so people buying a few at once is better for you.\n\nAlso check that your Meshy plan was a paid one when the models were made. Free-plan models need a credit to Meshy."
+  "note": "I chose the prices, so check them. Press one to change it or hide it.\n\n- Business website with dashboard: £799, then £29.99 a month after the first year\n- Custom website: £449, and one-page website: £199, then £14.99 a month for hosting\n- Android app: £999\n- Support: £18.75 an hour. A week is £703.13, two weeks £1,406.25, a month £2,812.50\n- Private AI setup: £129, and AI training: £89\n- Model bundles: £2.99, the ones with three models £1.99, and the animated rats £4.99\n\nAlso check that your Meshy plan was a paid one when the models were made. Free-plan models need a credit to Meshy."
  },
  {
   "key": "2026-12-kindred-mail",

@@ -1,14 +1,20 @@
-{% extends "site/base.html" %}{% from "store/_parts.html" import money, cover, add, bar, notices with context %}
+{% extends "site/base.html" %}{% from "store/_parts.html" import money, cover, add, bar, fab, notices with context %}
 {% block title %}{{ p.name }} | HapiTech Store{% endblock %}
 {% block meta %}<meta name="description" content="{{ p.summary }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
 {% block content %}
 <div class="wrap st st--page">{{ bar() }}{{ notices() }}<a class="st-back" href="{{ url_for('store.index') }}#{{ p.group }}">← Store</a>
 <div class="st-product{{ ' st-product--plain' if p.kind == 'service' }}">
-  {% if p.kind == 'bundle' %}{{ cover(p) }}{% endif %}
-  <div class="st-buy"><h1>{{ p.name }}</h1><p>{{ p.summary }}</p><p class="st-price">{{ money(p.pence) }}{% if p.max_qty %} <small>an hour</small>{% endif %}</p>
-    {% if in_basket %}<a class="btn btn--sm" href="{{ url_for('store.view_basket') }}">In your basket</a>{% else %}{{ add(p) }}{% endif %}
+  {% if p.kind == 'bundle' %}{% set at = 'media/store/' ~ p.slug ~ '/' %}<div class="st-gallery" data-gallery data-viewer="{{ url_for('static', filename='js/store3d.bundle.js') }}">
+    <div class="st-stage">{{ cover(p) }}<div class="st-3d" hidden></div><p class="st-stage__tip" aria-live="polite" hidden></p></div>
+    <div class="st-strip" hidden><button type="button" class="st-strip__go" data-by="-1" aria-label="Earlier models">‹</button>
+      <div class="st-thumbs" role="group" aria-label="Preview a model"><button type="button" class="st-thumb" aria-pressed="true"><img src="{{ url_for('static', filename='media/store/' ~ p.slug ~ '.webp') }}" alt="" draggable="false"><span>All</span></button>
+      {% for x in p['items'] %}<button type="button" class="st-thumb" aria-pressed="false" data-model="{{ url_for('static', filename=at ~ loop.index0 ~ '.glb') }}"><img src="{{ url_for('static', filename=at ~ loop.index0 ~ '.webp') }}" alt="" width="320" height="320" loading="lazy" draggable="false"><span>{{ x[0] }}</span></button>{% endfor %}</div>
+      <button type="button" class="st-strip__go" data-by="1" aria-label="More models">›</button></div></div>{% endif %}
+  <div class="st-buy"><h1>{{ p.name }}</h1><p>{{ p.summary }}</p><p class="st-price">{{ money(p.pence) }}{% if p.max_qty %} <small>an hour</small>{% endif %}</p>{% if vat_number %}<p class="st-small">Includes 20% VAT</p>{% endif %}
+    {% if in_basket %}<a class="btn btn--sm" href="{{ url_for('store.view_basket') }}" data-basket>In your basket</a>{% else %}{{ add(p) }}{% endif %}
     <h2>{{ "What's in the bundle" if p.kind == 'bundle' else "What's included" }}</h2>
     <ul class="st-list">{% for x in p.get('items') or [] %}<li>{{ x[0] }}</li>{% endfor %}{% if p.kind == 'service' %}{% for x in p.includes %}<li>{{ x }}</li>{% endfor %}{% endif %}</ul>
-    {% if p.kind == 'bundle' %}<dl class="st-facts"><dt>Files</dt><dd>One GLB per model, in a zip</dd><dt>Details</dt><dd>{{ p.includes | join('. ') }}</dd><dt>Use</dt><dd>Personal and paid projects. Don't resell the files themselves.</dd><dt>Made with</dt><dd>AI tools, then prepared by us for games</dd></dl>{% endif %}
+    {% if p.kind == 'bundle' %}<dl class="st-facts"><dt>Files</dt><dd>One GLB per model, in a zip</dd><dt>Details</dt><dd>{{ p.includes | join('. ') }}</dd><dt>Use</dt><dd>Personal and paid projects.</dd><dt>Made with</dt><dd>AI tools, then prepared by us for games</dd></dl>{% endif %}
     {% if p.after %}<p class="st-small">{{ p.after }}</p>{% endif %}</div></div></div>
+{{ fab() }}
 {% endblock %}

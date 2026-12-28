@@ -1,41 +1,100 @@
-# routes/admin/store.py — Store: orders to fulfil, and each product's name, price and whether it's on sale.
+# routes/admin/store.py — Store: jobs to accept or decline, downloads to acknowledge, customers, supporters, and each product's
+# name, price and whether it's on sale.
+import datetime as dt
 from decimal import Decimal, InvalidOperation
 
 from flask import abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user
 
 from models import db
-from models.store import ORDER_STATUSES, StoreOrder, StoreProduct
-from utils import paypal, store
+from models.store import StoreJob, StoreOrder, StoreProduct, Supporter
+from utils import buyers, paypal, store
 
 from . import admin_bp
 
-SHOWS = [("todo", "To do"), ("done", "Done"), ("all", "All"), ("products", "Products")]
-STATES = {"todo": ["new", "doing", "check"], "done": ["done", "refunded"]}
+SHOWS = [("todo", "To do"), ("doing", "In progress"), ("done", "Done"), ("customers", "Customers"), ("supporters", "Supporters"), ("products", "Products")]
 
 
 @admin_bp.route("/store")
 def store_orders():
     show = request.args.get("show", "todo")
     show = show if show in dict(SHOWS) else "todo"
-    counts = dict(db.session.query(StoreOrder.status, db.func.count()).group_by(StoreOrder.status).all())
-    ctx = dict(show=show, shows=SHOWS, counts={k: sum(counts.get(s, 0) for s in v) for k, v in STATES.items()}, paypal_on=paypal.ready(), live=paypal.mode() == "live", webhook_on=paypal.webhook_ready())
+    ctx = dict(show=show, shows=SHOWS, counts={k: store.showing(k).count() for k in ("todo", "doing")}, paypal_on=paypal.ready(), live=paypal.mode() == "live", webhook_on=paypal.webhook_ready())
     if show == "products":
         rows = store.products(everything=True)
         return render_template("admin/store/products.html", groups=[(label, [p for p in rows if p["group"] == k]) for k, label in store.catalogue()["groups"]], **ctx)
-    q = StoreOrder.query.filter(StoreOrder.status.in_(STATES[show])) if show in STATES else StoreOrder.query
-    import datetime as dt
-    return render_template("admin/store/orders.html", timedelta=dt.timedelta, rows=q.order_by(StoreOrder.id.desc()).limit(200).all(), **ctx)
+    if show == "supporters":
+        return render_template("admin/store/supporters.html", rows=Supporter.query.filter(Supporter.status != "pending").order_by(Supporter.id.desc()).all(), **ctx)
+    if show == "customers":
+        people = {}
+        for o in StoreOrder.query.filter(StoreOrder.status != "unpaid").order_by(StoreOrder.id.desc()):
+            p = people.setdefault(buyers.clean(o.email), dict(name=o.name, email=o.email, last=o, orders=0, pence=0, test=True))
+            p["orders"] += 1
+            p["pence"] += o.total_pence - o.refunded_pence
+            p["test"] = p["test"] and o.test
+        return render_template("admin/store/customers.html", people=list(people.values()), **ctx)
+    rows = store.showing(show).order_by(StoreOrder.id.desc()).limit(200).all()
+    return render_template("admin/store/orders.html", rows=rows, clashes=store.clashes([j for o in rows for j in o.jobs]), uk=store.uk, when=store.when, timedelta=dt.timedelta, **ctx)
+
+
+@admin_bp.route("/store/customers/<int:oid>")
+def store_customer(oid):
+    """Exactly what this customer sees on Your orders."""
+    from routes.store import account_page
+    return account_page((db.session.get(StoreOrder, oid) or abort(404)).email, viewing=True)
+
+
+def _back(show="todo"):
+    return redirect(url_for("admin.store_orders", show=show))
 
 
 @admin_bp.route("/store/orders/<int:oid>", methods=["POST"])
-def store_order_status(oid):
-    o = db.session.get(StoreOrder, oid) or abort(404)
-    to = request.form.get("status")
-    if o.status in ("new", "doing", "done", "check") and to in ("new", "doing", "done"):
-        o.status = to
+def store_order_action(oid):
+    o, do = db.session.get(StoreOrder, oid) or abort(404), request.form.get("do")
+    if do == "seen" and o.status == "paid" and not o.jobs:
+        o.seen_at = o.seen_at or dt.datetime.utcnow()
         db.session.commit()
-        flash(f"{o.ref}: {dict(ORDER_STATUSES)[to].lower()}.", "ok")
-    return redirect(request.form.get("back") if request.form.get("back") == url_for("admin.store_orders", show="all") else url_for("admin.store_orders"))
+    elif do == "ok" and o.status == "check":
+        o.status = "paid"
+        db.session.commit()
+        flash(f"{o.ref}: payment accepted.", "ok")
+    elif do == "refund" and o.status == "check":
+        try:
+            store.refund_all(o)
+            flash(f"{o.ref}: refunded in full.", "ok")
+        except paypal.PayPalError as exc:
+            flash(str(exc), "err")
+    return _back()
+
+
+@admin_bp.route("/store/jobs/<int:jid>", methods=["POST"])
+def store_job_action(jid):
+    j, do = db.session.get(StoreJob, jid) or abort(404), request.form.get("do")
+    if do == "accept":
+        t = store.accept(j, current_user.id)
+        if t:
+            flash(f"Accepted. It's in Tasks as {t.ref}, and {j.order.name} has been emailed.", "ok")
+            return redirect(url_for("admin.task", tid=t.id))
+    elif do == "decline":
+        was = j.status
+        try:
+            store.decline(j, (request.form.get("reason") or "").strip())
+            flash(f"{j.order.ref}: £{j.pence / 100:,.2f} refunded, and {j.order.name} has been emailed.", "ok")
+        except paypal.PayPalError as exc:
+            flash(str(exc), "err")
+        return _back("doing" if was == "accepted" else "todo")
+    elif do == "task" and j.status == "accepted":
+        t = store.add_task(j, current_user.id)
+        db.session.commit()
+        return redirect(url_for("admin.task", tid=t.id))
+    elif do == "done" and j.status == "accepted":
+        j.status = "done"
+        if j.task:
+            j.task.set_status("done")
+        db.session.commit()
+        flash(f"{j.name}: done.", "ok")
+        return _back("doing")
+    return _back()
 
 
 @admin_bp.route("/store/products/<slug>", methods=["GET", "POST"])

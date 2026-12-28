@@ -46,7 +46,7 @@
         <a href="/#about">About</a>
         <a href="/lab">AI Lab</a>
         <a href="/news">AI news</a>
-        {% if store_open() %}<a href="/store">Store</a>{% endif %}
+        {% if store_open() %}<a href="/store">Store</a>{% if nav_basket %}<a class="nav__basket" href="/store?basket=1" aria-label="Basket, {{ nav_basket }} item{{ '' if nav_basket == 1 else 's' }}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.600a2 2 0 0 1-2-1.8zM8 9l3-5M16 9l-3-5"/></svg><b>{{ nav_basket }}</b></a>{% endif %}{% endif %}
         {% if current_user.is_authenticated %}
         <a href="{{ current_user.home_url }}" class="nav__login">{{ 'Dashboard' if current_user.is_admin else 'My dashboard' }}</a>
         {% else %}

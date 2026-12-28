@@ -718,3 +718,6 @@ a.cred{cursor:pointer}
 .pic-viewer__btn:hover,.pic-viewer__close:hover{background:rgba(255,255,255,.22)}
 .pic-viewer__count{position:absolute;bottom:14px;left:0;right:0;text-align:center;margin:0;font-size:.9rem;opacity:.8}
 @media (max-width:600px){.pic-viewer__btn{display:none}}
+/* what's in the store basket, beside Store in the menu */
+.nav__links .nav__basket{display:inline-flex;align-items:center;gap:4px;margin-left:-16px;color:var(--acc)}.nav__basket svg{width:18px;height:18px}.nav__basket b{font-size:.78rem}
+@media (max-width:1080px){.nav__links .nav__basket{margin-left:0}}

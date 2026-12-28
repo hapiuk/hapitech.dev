@@ -9,6 +9,7 @@
   <select name="for" data-autosubmit aria-label="Show tasks for">
     <option value="">Everything</option>
     <option value="infra" {{ 'selected' if tag == 'infra' }}>HapiTech infra</option>
+    <option value="store" {{ 'selected' if tag == 'store' }}>Store</option>
     {% for p in projects %}<option value="project:{{ p.slug }}" {{ 'selected' if tag == 'project:' ~ p.slug }}>{{ p.name }}</option>{% endfor %}
     {% for a in accounts if a.kind == 'client' %}<option value="{{ a.slug }}" {{ 'selected' if tag == a.slug }}>{{ a.name }}</option>{% endfor %}
   </select>

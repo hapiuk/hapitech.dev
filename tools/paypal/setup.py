@@ -48,6 +48,9 @@ def main(mode):
     got = {e.get("name") for e in hook.get("event_types", [])}
     if "*" not in got and NEED - got:
         sys.exit("But the webhook is missing: " + ", ".join(sorted(NEED - got)) + "\nTick them in the app, then run this again. Nothing was changed.")
+    more = {"BILLING.SUBSCRIPTION.ACTIVATED", "BILLING.SUBSCRIPTION.CANCELLED", "BILLING.SUBSCRIPTION.SUSPENDED", "BILLING.SUBSCRIPTION.EXPIRED", "PAYMENT.SALE.COMPLETED", "PAYMENT.SALE.REFUNDED"}
+    if "*" not in got and more - got:
+        print("Optional: tick these too, so monthly support updates at once instead of once a day: " + ", ".join(sorted(more - got)))
     print("Found your webhook, with the right events.")
     with open(ENV, "r+") as f:                 # same file, so its owner and permissions stay as they are
         new = save(f.read(), {"PAYPAL_CLIENT_ID": cid, "PAYPAL_SECRET": secret, "PAYPAL_WEBHOOK_ID": hook["id"], "PAYPAL_MODE": mode})

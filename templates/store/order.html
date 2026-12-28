@@ -1,14 +1,18 @@
-{% extends "site/base.html" %}{% from "store/_parts.html" import money, notices with context %}
+{% extends "site/base.html" %}{% from "store/_parts.html" import money, notices, job_chip, viewing_bar, bar, fab with context %}
 {% block title %}Order {{ o.ref }} | HapiTech{% endblock %}
 {% block meta %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
 {% block content %}
-<div class="wrap st st--page st--narrow">{{ notices() }}<p class="kicker">Order {{ o.ref }}{% if o.test %} · test{% endif %}</p>
-<h1>{{ {'unpaid': 'Not paid yet', 'refunded': 'Refunded', 'check': "We're checking your payment"}.get(o.status, 'Thank you' if o.status != 'done' or not o.services else 'All done') }}</h1>
+<div class="wrap st st--page st--narrow">{% if viewing %}{{ viewing_bar(o.name, url_for('admin.store_orders')) }}{% endif %}{{ notices() }}{% if mine %}<a class="st-back" href="{{ url_for('store.account') if not viewing else url_for('admin.store_customer', oid=o.id) }}">← Your orders</a>{% endif %}
+<p class="kicker">Order {{ o.ref }}{% if o.test %} · test{% endif %}</p>
+<h1>{{ {'unpaid': 'Not paid yet', 'refunded': 'Refunded', 'check': "We're checking your payment"}.get(o.status, 'Thank you') }}</h1>
 {% if o.status == 'unpaid' %}<p>If you've paid, this page updates once PayPal confirms it. Refresh it in a minute.</p>
-{% elif o.status == 'check' %}<p>Your payment went through, and we need to look at it. We'll email {{ o.email }}.</p>
-{% elif o.status in ('new', 'doing') and o.services %}<p>We'll email {{ o.email }} within 2 working days to arrange the work.</p>{% endif %}
-{% if o.can_download %}<h2>Your downloads</h2><ul class="st-lines">{% for x in o.bundles %}<li><span>{{ x.name }}</span><a class="btn btn--sm" href="{{ url_for('store.download', token=o.token, slug=x.slug) }}">Download</a></li>{% endfor %}</ul><p class="st-small">Keep the link in your email to download them again.</p>{% endif %}
-<h2>What you ordered</h2><ul class="st-lines">{% for x in o.lines %}<li><span>{{ x.name }}{% if x.qty > 1 %} × {{ x.qty }}{% endif %}</span><b>{{ money(x.pence) }}</b></li>{% endfor %}<li class="st-total"><span>Total</span><b>{{ money(o.total_pence) }}</b></li></ul>
-{% for x in o.services if x.answers %}<h2>{{ x.name }}</h2><dl class="st-facts">{% for q, a in x.answers %}<dt>{{ q }}</dt><dd>{{ a }}</dd>{% endfor %}</dl>{% endfor %}
+{% elif o.status == 'check' %}<p>Your payment went through, and we need to look at it. We'll email {{ o.email }}.</p>{% endif %}
+{% if o.can_download %}<h2>Your downloads</h2><ul class="st-lines">{% for x in o.bundles %}<li><span>{{ x.name }}</span><a class="btn btn--sm" href="{{ url_for('store.download', token=o.token, slug=x.slug) }}">Download</a></li>{% endfor %}</ul><p class="st-small">We've emailed {{ o.email }} a link, so you can download them again.</p>{% endif %}
+{% for j in o.jobs %}<section class="st-job"><header><h2>{{ j.name }}</h2>{{ job_chip(j) }}</header>
+  {% if j.status == 'new' and o.status == 'paid' %}<p>We'll email you within 2 working days. If we can't take it on, you'll get your money back.</p>{% elif j.status == 'declined' %}<p>{{ money(j.pence) }} refunded.{% if j.reason %} {{ j.reason }}{% endif %}</p>{% endif %}
+  <dl class="st-facts">{% if j.start %}<dt>Starts</dt><dd>{{ when(j.start) }}</dd>{% endif %}{% for q, a in j.line.answers %}<dt>{{ q }}</dt><dd>{{ a }}</dd>{% endfor %}</dl></section>{% endfor %}
+<h2>{{ 'What you ordered' if o.status == 'unpaid' else 'Receipt' }}</h2><ul class="st-lines">{% for x in o.lines %}<li><span>{{ x.name }}{% if x.qty > 1 %} × {{ x.qty }}{% endif %}</span><b>{{ money(x.pence) }}</b></li>{% endfor %}{% if o.refunded_pence %}<li><span>Refunded</span><b>−{{ money(o.refunded_pence) }}</b></li>{% endif %}<li class="st-total"><span>Total</span><b>{{ money(o.total_pence - o.refunded_pence) }}</b></li></ul>
+{% if o.vat_number %}<p class="st-small">Includes {{ money(o.vat_pence) }} VAT at 20%. VAT number {{ o.vat_number }}.</p>{% endif %}
+{% if o.paid_at %}<p class="st-small">Paid {{ o.paid_at | ukdate }} with PayPal, {{ o.capture_id }}.</p>{% endif %}
 </div>
 {% endblock %}

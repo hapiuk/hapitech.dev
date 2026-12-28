@@ -22,7 +22,7 @@ ORDER_STATES = {"review": ["Review"], "unpaid": ["Awaiting payment"], "accepted"
 def money_chart(rows, n=6):
     """Bars for templates/admin/_chart.html. Months where refunds beat income are drawn as zero and listed in the table."""
     months = ledger.months(rows, n)
-    sources = [s for s in ("HapiTech", "Store", "Kindred", "VerminFront") if any(m.get(s) for _, m in months)]
+    sources = [s for s in ("HapiTech", "Store", "Supporters", "Kindred", "VerminFront") if any(m.get(s) for _, m in months)]
     sources += sorted({s for _, m in months for s in m} - set(sources))
     top = max([sum(max(v, 0) for v in m.values()) for _, m in months] + [0])
     step = next((s for s in (1000, 2500, 5000, 10000, 15000, 20000, 25000, 50000, 100000, 250000, 500000, 1000000) if s * 4 >= top), top or 1)

@@ -31,8 +31,8 @@ def admin_counts():
                                                Lead.archived_at.is_(None)).count() or None)
     from models.projects import PaypalPayment, ShopOrder
     counts["orders"] = ShopOrder.query.filter_by(status="Review").count() or None
-    from models.store import StoreOrder
-    counts["store"] = StoreOrder.query.filter(StoreOrder.status.in_(["new", "check"])).count() or None
+    from utils.store import showing
+    counts["store"] = showing("todo").count() or None
     counts["money"] = PaypalPayment.query.filter_by(status="check").count() or None
     return counts
 

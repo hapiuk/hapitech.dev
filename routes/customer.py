@@ -119,6 +119,9 @@ def paypal_webhook():
             from utils import store
             result = store.webhook(event)
         if result == "ignored":
+            from utils import supporters
+            result = supporters.webhook(event)
+        if result == "ignored":
             from routes.kindred_pay import webhook
             result = webhook(event)
         return jsonify({"ok": True, "result": result})

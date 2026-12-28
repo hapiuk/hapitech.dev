@@ -1,0 +1,14 @@
+{% extends "site/base.html" %}{% from "store/_parts.html" import money, notices, job_chip, viewing_bar, bar, fab with context %}
+{% block title %}Support us | HapiTech{% endblock %}
+{% block meta %}<meta name="description" content="Optional support for HapiTech: £4.99 a month towards servers and updates."><link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
+{% block content %}
+<div class="wrap st st--page st--narrow">{{ bar() }}{{ notices() }}<a class="st-back" href="{{ url_for('store.index') }}">← Store</a>
+<h1>Support what we make</h1>
+<p class="st-lede">Updates to our apps, including Kindred, are free. If you'd like to help, £4.99 a month goes towards our servers and gives us time to make more updates.</p>
+<ul class="st-list"><li>It's optional. Nothing is locked if you don't</li><li>Cancel whenever you like, here or in PayPal</li></ul>
+<p class="st-price">£4.99 <small>a month until you cancel</small></p>
+<form method="post" class="form st-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form__row"><label class="field"><span>Name</span><input name="name" required maxlength="120" autocomplete="name" value="{{ f.name or '' }}"></label>
+  <label class="field"><span>Email</span><input name="email" type="email" required maxlength="240" autocomplete="email" value="{{ f.email or '' }}"></label></div>
+  {% if can_pay %}<button class="btn">Subscribe for £4.99 a month</button><p class="st-small">PayPal takes the payment each month. See our <a href="/terms#store" target="_blank">terms</a>. HapiTech isn't a charity, so Gift Aid doesn't apply.</p>{% else %}<p class="st-note">PayPal isn't connected yet.</p>{% endif %}</form></div>
+{{ fab() }}
+{% endblock %}

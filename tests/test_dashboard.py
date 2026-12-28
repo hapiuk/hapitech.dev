@@ -522,12 +522,12 @@ def test_kindred_pays_through_hapitech(app, admin, monkeypatch):  # noqa: F811
     url, oid = "/api/v1/kindred/pay/", "a" * 16
     assert c.get(url + "config", headers=key).status_code == 404                # off until the key is set
     monkeypatch.setenv("KINDRED_DASHBOARD_KEY", "k" * 40)
-    assert c.get(url + "config", headers=key).json == {"clientId": None, "mode": "sandbox"}
+    assert c.get(url + "config", headers=key).json == {"clientId": None, "mode": "sandbox", "support": None}
     assert c.post(url + "create", json={"id": oid, "pence": 1999}, headers=key).status_code == 503
     fake = FakePayPal(monkeypatch)
     for bad in ({}, {"Authorization": "Bearer nope"}, {"Authorization": "Bearer " + "k" * 41}):
         assert c.get(url + "config", headers=bad).status_code == c.post(url + "refund", json={"capture": "CAP123"}, headers=bad).status_code == 404
-    assert c.get(url + "config", headers=key).json == {"clientId": "id", "mode": "live"}
+    assert c.get(url + "config", headers=key).json == {"clientId": "id", "mode": "live", "support": "https://hapitech.test/store/support"}
     owner = {"PPORDER1": oid, "INVOICE1": "invoice:3", "CAPKIN": oid, "CAPSTORE": "store:1"}
 
     def call(method, path, body=None, request_id=None):

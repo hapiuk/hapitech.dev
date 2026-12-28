@@ -25,6 +25,7 @@ class Task(TimestampMixin, db.Model):
     url = db.Column(db.String(300))                                                     # the page to open
     ext_key = db.Column(db.String(80), unique=True, index=True)                         # set by `flask add-tasks`, so nothing is added twice
     project_id = db.Column(db.Integer, db.ForeignKey("projects.id", ondelete="SET NULL"), index=True)
+    store_job_id = db.Column(db.Integer, db.ForeignKey("store_jobs.id", ondelete="SET NULL"), unique=True)     # a job bought in the store
     remind_on = db.Column(db.Date)
     reminded_at = db.Column(db.DateTime)               # reminder email sent for the current remind_on
     done_at = db.Column(db.DateTime)
@@ -33,6 +34,7 @@ class Task(TimestampMixin, db.Model):
     project = db.relationship("Project")
     change_request = db.relationship("ChangeRequest")
     lead = db.relationship("Lead", backref=db.backref("tasks", cascade="all"))              # deleting the job deletes its task (it holds the same customer details)
+    store_job = db.relationship("StoreJob", back_populates="task")
     notes = db.relationship("TaskNote", lazy=True, cascade="all, delete-orphan", order_by="TaskNote.created_at")
 
     @property
@@ -45,7 +47,7 @@ class Task(TimestampMixin, db.Model):
 
     @property
     def tag(self):
-        return self.account.name if self.account else self.project.name if self.project else INFRA
+        return self.account.name if self.account else self.project.name if self.project else "Store" if self.store_job_id else INFRA
 
     @property
     def status_label(self):
@@ -75,6 +77,8 @@ class Task(TimestampMixin, db.Model):
         self.done_at = dt.datetime.utcnow() if status == "done" else None
         if status == "done" and self.change_request and self.change_request.status != "done":
             self.change_request.status = "done"            # finishing the task closes the client's request
+        if self.store_job and self.store_job.status in ("accepted", "done"):         # and so does a job from the store
+            self.store_job.status = "done" if status == "done" else "accepted"
         if self.lead:                                       # the HapiTech job it came from follows along
             if status == "done" and self.lead.status in ("new", "quoted", "accepted", "booked"):
                 self.lead.status, self.lead.done_at = "done", self.done_at

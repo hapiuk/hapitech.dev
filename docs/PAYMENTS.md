@@ -43,7 +43,7 @@ Kindred takes the order. Its payments go through HapiTech, so one PayPal app, on
 
 One PayPal app covers the store, HapiTech invoices and Kindred. **Never put its keys in the code, in chat or in email.**
 
-1. At developer.paypal.com → Apps & Credentials → **Sandbox**, create an app. Add a webhook to `https://hapitech.dev/api/v1/paypal/webhook` with `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED` and `PAYMENT.CAPTURE.REFUNDED`.
+1. At developer.paypal.com → Apps & Credentials → **Sandbox**, create an app. Add a webhook to `https://hapitech.dev/api/v1/paypal/webhook` with `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED` and `PAYMENT.CAPTURE.REFUNDED`. For monthly support, also tick the `BILLING.SUBSCRIPTION` activated, cancelled, suspended and expired events, and `PAYMENT.SALE.COMPLETED` and `PAYMENT.SALE.REFUNDED`.
 2. Run `tools/paypal/setup.sh`. It asks for the Client ID and Secret, checks them with PayPal and saves them on the server.
 3. Run `tools/paypal/switch-on.sh` once. It updates Kindred, gives both sides the same key and restarts both.
 4. Test with a sandbox buyer (developer.paypal.com → Testing Tools → Sandbox accounts).

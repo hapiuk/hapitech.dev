@@ -94,12 +94,12 @@ def home():
     from routes.admin.projects import project_list, project_stats
     cash = money_context()
     from models.projects import ShopOrder
-    from models.store import StoreOrder
+    from utils.store import showing
     from utils.review_collect import pages
     from .addon import signed_version
     return render_template("admin/home.html", addon_signed=signed_version(), collect=[p for p in pages() if p["stale"]], chart=money_chart(cash["rows"]), month_total=cash["month_total"], unpaid=cash["unpaid"],
                            unpaid_total=cash["unpaid_total"], to_check=cash["to_check"],
-                           store_waiting=StoreOrder.query.filter(StoreOrder.status.in_(["new", "check"])).count(),
+                           store_waiting=showing("todo").count(),
                            orders_waiting=ShopOrder.query.filter_by(status="Review").count(),
                            projects=[(p, project_stats(p)) for p in project_list() if p.status != "paused"], tasks_top=tasks_top, tasks_open=open_q.count(), biz=biz,
                            tasks_due=any(t.due for t in tasks_top),

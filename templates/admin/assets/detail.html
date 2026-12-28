@@ -11,6 +11,7 @@
   {% if a.prompts %}<section class="card"><div class="card__head"><h2>Prompts</h2></div>{% for p in a.prompts %}<details class="prompt"><summary>{{ p.label or 'Prompt' }}</summary><button type="button" class="btn btn--ghost btn--sm" data-copy-next>Copy</button><pre>{{ p.text }}</pre></details>{% endfor %}</section>{% endif %}
   {% if a.notes %}<section class="card"><div class="card__head"><h2>Notes</h2></div><ul class="notes">{% for n in a.notes %}<li>{{ n }}</li>{% endfor %}</ul></section>{% endif %}
 </div><div>
+  <section class="card{{ ' card--warn' if a.my_note }}"><div class="card__head"><h2>Your note</h2></div><form method="post" action="{{ url_for('admin.asset_note', aid=a.id) }}" class="stack"><label class="field"><textarea name="note" rows="3" maxlength="2000" aria-label="Your note">{{ a.my_note or '' }}</textarea></label><div><button class="btn btn--sm">Save</button></div></form></section>
   <section class="card"><div class="card__head"><h2>Used in</h2></div><form method="post" action="{{ url_for('admin.asset_assign', aid=a.id) }}" class="stack">
     {% for p in projects %}<label class="check"><input type="checkbox" name="project" value="{{ p.id }}" {{ 'checked' if p in a.projects }} {{ 'disabled' if p.id == a.home_id }}> <i class="dot" style="--p:{{ p.colour }}"></i>{{ p.name }}{% if p.id == a.home_id %} <small class="muted">made for this</small>{% endif %}</label>{% endfor %}
     <div><button class="btn btn--sm">Save</button></div></form></section>

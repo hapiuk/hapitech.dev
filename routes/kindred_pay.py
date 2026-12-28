@@ -7,9 +7,10 @@ import re
 import secrets
 import threading
 
-from flask import Blueprint, abort, jsonify, request
+from flask import Blueprint, abort, jsonify, request, url_for
 
 from utils import paypal
+from utils.links import public_url
 
 kindred_pay_bp = Blueprint("kindred_pay", __name__, url_prefix="/api/v1/kindred/pay")
 ORDER = re.compile(r"[0-9a-f]{16}")
@@ -31,7 +32,8 @@ def guard():
 
 @kindred_pay_bp.route("/config")
 def config():
-    return jsonify({"clientId": os.environ["PAYPAL_CLIENT_ID"].strip() if paypal.ready() else None, "mode": paypal.mode()})
+    return jsonify({"clientId": os.environ["PAYPAL_CLIENT_ID"].strip() if paypal.ready() else None, "mode": paypal.mode(),
+                    "support": public_url(url_for("store.support")) if paypal.ready() else None})
 
 
 def _ref(name, rule):

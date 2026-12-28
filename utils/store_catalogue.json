@@ -1,16 +1,16 @@
 {
  "groups": [
   [
+   "models",
+   "3D model bundles"
+  ],
+  [
    "web",
    "Websites and apps"
   ],
   [
    "help",
    "IT support and AI"
-  ],
-  [
-   "models",
-   "3D model bundles"
   ]
  ],
  "products": [
@@ -256,13 +256,14 @@
     [
      "start",
      "When would you like to start?",
-     "date",
+     "when",
      1,
      ""
     ]
    ],
    "hours": 1,
-   "max_qty": 8
+   "max_qty": 8,
+   "length": 1
   },
   {
    "slug": "support-week",
@@ -314,7 +315,7 @@
     [
      "start",
      "When would you like to start?",
-     "date",
+     "when",
      1,
      ""
     ]
@@ -371,7 +372,7 @@
     [
      "start",
      "When would you like to start?",
-     "date",
+     "when",
      1,
      ""
     ]
@@ -428,7 +429,7 @@
     [
      "start",
      "When would you like to start?",
-     "date",
+     "when",
      1,
      ""
     ]
@@ -443,6 +444,7 @@
    "summary": "An AI assistant on your own computer. Your documents stay on it.",
    "includes": [
     "We check what your computer can run",
+    "Takes half a day to a full day",
     "Set up and tested with you, remotely",
     "30 minutes showing you how to use it",
     "No monthly fee"
@@ -468,10 +470,18 @@
      "tel",
      0,
      ""
+    ],
+    [
+     "start",
+     "When would you like it done?",
+     "when",
+     1,
+     ""
     ]
    ],
    "price": 12900,
-   "after": "If your computer can't run it well, you get a full refund."
+   "after": "If your computer can't run it well, you get a full refund.",
+   "length": 7.5
   },
   {
    "slug": "ai-training",
@@ -480,22 +490,22 @@
    "name": "AI training session",
    "summary": "What AI does well, where it falls short and how to use it in your work.",
    "includes": [
-    "90 minutes online, for up to 6 people",
+    "One to one, 90 minutes online",
     "Built around your own work",
     "A short list of ideas to try afterwards"
    ],
    "ask": [
     [
      "business",
-     "Business name",
+     "Business or job",
      "text",
      1,
      ""
     ],
     [
-     "people",
-     "How many people?",
-     "text",
+     "used",
+     "How much have you used AI?",
+     "choice:Not yet|A little|Most weeks",
      1,
      ""
     ],
@@ -508,13 +518,14 @@
     ],
     [
      "start",
-     "Preferred date",
-     "date",
+     "When would you like to start?",
+     "when",
      1,
      ""
     ]
    ],
-   "price": 8900
+   "price": 8900,
+   "length": 1.5
   },
   {
    "slug": "rat-station-crew",
@@ -522,7 +533,7 @@
    "kind": "bundle",
    "name": "Rat Station Crew",
    "summary": "Six uniformed rats to run a wartime airfield.",
-   "price": 99,
+   "price": 499,
    "items": [
     [
      "Sentry",
@@ -567,7 +578,7 @@
    "kind": "bundle",
    "name": "Rat Pilots",
    "summary": "Four rat aircrew in 1940s flying gear.",
-   "price": 99,
+   "price": 499,
    "items": [
     [
      "British pilot",
@@ -602,7 +613,7 @@
    "kind": "bundle",
    "name": "Airfield Buildings",
    "summary": "The heart of a 1940s air station.",
-   "price": 99,
+   "price": 299,
    "items": [
     [
      "Hangar",
@@ -640,7 +651,7 @@
    "kind": "bundle",
    "name": "Airfield Supply Yard",
    "summary": "Everything that keeps an air station running.",
-   "price": 99,
+   "price": 299,
    "items": [
     [
      "Supply depot",
@@ -683,7 +694,7 @@
    "kind": "bundle",
    "name": "Base Defences",
    "summary": "Guns, cover and a searchlight for guarding a base.",
-   "price": 99,
+   "price": 299,
    "items": [
     [
      "Gun pit",
@@ -726,7 +737,7 @@
    "kind": "bundle",
    "name": "Airfield Props",
    "summary": "Small details that make an airfield feel lived in.",
-   "price": 99,
+   "price": 299,
    "items": [
     [
      "Fuel truck",
@@ -774,7 +785,7 @@
    "kind": "bundle",
    "name": "Radar Towers",
    "summary": "Three early radar stations for hills and coastlines.",
-   "price": 99,
+   "price": 199,
    "items": [
     [
      "Transmitter mast",
@@ -802,7 +813,7 @@
    "kind": "bundle",
    "name": "Landmarks and Harbour",
    "summary": "Big shapes for a skyline and a working harbour.",
-   "price": 99,
+   "price": 299,
    "items": [
     [
      "Village church",
@@ -840,7 +851,7 @@
    "kind": "bundle",
    "name": "Country and Military Vehicles",
    "summary": "Five vehicles for 1940s lanes and bases.",
-   "price": 99,
+   "price": 299,
    "items": [
     [
      "Army truck",
@@ -878,7 +889,7 @@
    "kind": "bundle",
    "name": "Tintable Village",
    "summary": "A row of English village buildings in neutral grey.",
-   "price": 99,
+   "price": 299,
    "items": [
     [
      "Cottage",
@@ -921,7 +932,7 @@
    "kind": "bundle",
    "name": "Tintable Town and Industry",
    "summary": "City and trackside pieces in neutral grey.",
-   "price": 99,
+   "price": 299,
    "items": [
     [
      "City block",
@@ -954,7 +965,7 @@
    "kind": "bundle",
    "name": "Tintable Airfield",
    "summary": "Lighter airfield buildings for filling out a map.",
-   "price": 99,
+   "price": 299,
    "items": [
     [
      "Hangar",
@@ -992,7 +1003,7 @@
    "kind": "bundle",
    "name": "Tintable 1940s Traffic",
    "summary": "Six vehicles to fill a wartime road.",
-   "price": 99,
+   "price": 299,
    "items": [
     [
      "Saloon car",
@@ -1035,7 +1046,7 @@
    "kind": "bundle",
    "name": "Tintable French Traffic",
    "summary": "Three French-style vehicles from the 1930s and 40s.",
-   "price": 99,
+   "price": 199,
    "items": [
     [
      "Saloon car",
@@ -1058,108 +1069,12 @@
    ]
   },
   {
-   "slug": "woodland-foliage",
-   "group": "models",
-   "kind": "bundle",
-   "name": "Woodland Foliage",
-   "summary": "Soft, low-poly trees and plants for a gentle forest.",
-   "price": 99,
-   "items": [
-    [
-     "Round tree",
-     "kindred:soft_canopy_foliage",
-     "forest_tree_a.glb"
-    ],
-    [
-     "Tall tree",
-     "kindred:soft_canopy_foliage",
-     "forest_tree_b.glb"
-    ],
-    [
-     "Spreading tree",
-     "kindred:soft_canopy_foliage",
-     "forest_tree_c.glb"
-    ],
-    [
-     "Pine",
-     "kindred:plot_woodland_accents",
-     "woodland_pine.glb"
-    ],
-    [
-     "Fern",
-     "kindred:plot_woodland_accents",
-     "woodland_fern.glb"
-    ],
-    [
-     "Foxglove",
-     "kindred:plot_woodland_accents",
-     "woodland_spire.glb"
-    ],
-    [
-     "Mossy stone",
-     "kindred:plot_woodland_accents",
-     "woodland_stone.glb"
-    ]
-   ],
-   "includes": [
-    "Low poly, coloured without textures"
-   ]
-  },
-  {
-   "slug": "cottage-garden",
-   "group": "models",
-   "kind": "bundle",
-   "name": "Cottage Garden",
-   "summary": "Flowers, hedges and a cherry tree in bloom.",
-   "price": 99,
-   "items": [
-    [
-     "Cream flower",
-     "kindred:forest_trees_and_wildflowers",
-     "flower_cream.glb"
-    ],
-    [
-     "Gold flower",
-     "kindred:forest_trees_and_wildflowers",
-     "flower_gold.glb"
-    ],
-    [
-     "Lilac flower",
-     "kindred:forest_trees_and_wildflowers",
-     "flower_lilac.glb"
-    ],
-    [
-     "Pink flower",
-     "kindred:forest_trees_and_wildflowers",
-     "flower_pink.glb"
-    ],
-    [
-     "Hedge",
-     "kindred:soft_canopy_foliage",
-     "garden_bush.glb"
-    ],
-    [
-     "Flowering hedge",
-     "kindred:soft_canopy_foliage",
-     "garden_bush_flower.glb"
-    ],
-    [
-     "Cherry tree",
-     "kindred:blossom_hollow_payoff",
-     "blossom_tree.glb"
-    ]
-   ],
-   "includes": [
-    "Low poly, coloured without textures"
-   ]
-  },
-  {
    "slug": "retro-living-room",
    "group": "models",
    "kind": "bundle",
    "name": "Retro Living Room",
    "summary": "A cosy mid-century room in five pieces.",
-   "price": 99,
+   "price": 299,
    "items": [
     [
      "Sofa",
@@ -1197,7 +1112,7 @@
    "kind": "bundle",
    "name": "Cat Corner",
    "summary": "Three things every cat expects.",
-   "price": 99,
+   "price": 199,
    "items": [
     [
      "Cat tree",
@@ -1225,7 +1140,7 @@
    "kind": "bundle",
    "name": "Cottage Extras",
    "summary": "A bath, a sink and somewhere to sit.",
-   "price": 99,
+   "price": 199,
    "items": [
     [
      "Roll-top bath",

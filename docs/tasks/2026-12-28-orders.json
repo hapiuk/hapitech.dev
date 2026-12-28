@@ -1,0 +1,21 @@
+[
+ {
+  "key": "2026-12-check-orders",
+  "title": "Check: store orders from both sides",
+  "check": true,
+  "url": "/admin/store",
+  "note": "All in test mode, so no real money moves.\n\n- Buy a rat bundle. Turn a rat around in the preview first, and watch it idle.\n- Book an hour of support at an odd time in another time zone.\n- In Store, accept one job. It should open as a task and the customer gets an email.\n- Decline another. The refund should show in your PayPal sandbox.\n- Press Got it on a download-only order.\n- Open the link in your receipt email in a private window. It should ask for a code.\n- Store, Customers: open someone to see their page."
+ },
+ {
+  "key": "2026-12-support-events",
+  "title": "Tick six more events on the PayPal webhook",
+  "url": "https://developer.paypal.com/dashboard/applications/sandbox",
+  "note": "Without these, monthly support still works but your dashboard only hears about payments and cancellations once a day.\n\nOpen the HapiTech app, edit its webhook and tick:\n- Billing subscription activated, cancelled, suspended and expired\n- Payment sale completed and refunded\n\nDo the same on the Live app when you make it."
+ },
+ {
+  "key": "2026-12-kindred-support",
+  "title": "Add the optional support line to Kindred's checkout",
+  "project": "kindred",
+  "note": "On your PC, in the hapitech-dash folder, run tools/paypal/kindred-support.sh. It asks for your server password.\n\nIt adds \"All updates are free\" and a link to the £4.99 a month support on the payment step. It only changes those sentences, and puts the old files back if Kindred doesn't restart."
+ }
+]

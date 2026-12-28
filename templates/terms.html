@@ -40,10 +40,11 @@
 
       <section id="store">
         <h2>6. The store</h2>
-        <p>Your order is agreed when we email you to confirm it. Prices are in pounds and are the full amount you pay. PayPal takes the payment.</p>
+        <p>Your order is agreed when we email you to confirm it. Prices are in pounds and are the full amount you pay{% if store_vat() %}, including 20% VAT (VAT number {{ store_vat() }}){% endif %}. PayPal takes the payment.</p>
         <ul>
-          <li><strong>3D models.</strong> You can use them in personal and paid projects and change them. You can't resell or share the files themselves. They're digital downloads, so once you've asked for yours straight away and it's been made available, you can't cancel because you've changed your mind.</li>
-          <li><strong>Websites, apps, support and training.</strong> You can cancel within 14 days of ordering for a full refund: just email us. If you asked us to start during those 14 days, we keep a fair amount for the work done before you cancelled. We agree dates and details with you before we start.</li>
+          <li><strong>3D models.</strong> You can use, change and share them however you like, including in things you sell. They're digital downloads delivered straight away, which you agree to when you order, so they can't be cancelled or refunded once delivered.</li>
+          <li><strong>Websites, apps, support and training.</strong> You can cancel within 14 days of ordering for a full refund: just email us. If you asked us to start during those 14 days, we keep a fair amount for the work done before you cancelled. We confirm by email when we accept your order. If we can't take it on, we refund you in full.</li>
+          <li><strong>Monthly support.</strong> £4.99 a month until you cancel. It's optional and unlocks nothing. Cancel whenever you like in Your orders or in PayPal, and you won't be charged again. You can also cancel within 14 days of joining for a full refund.</li>
           <li><strong>If something's wrong.</strong> Tell us and we'll put it right or refund you. None of this affects your legal rights.</li>
         </ul>
       </section>

@@ -1,0 +1,15 @@
+{% extends "site/base.html" %}{% from "store/_parts.html" import money, notices, job_chip, viewing_bar, bar, fab with context %}
+{% block title %}Your orders | HapiTech{% endblock %}
+{% block meta %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
+{% block content %}
+<div class="wrap st st--page">{% if viewing %}{{ viewing_bar(orders[0].name if orders else address, url_for('admin.store_orders', show='customers')) }}{% endif %}{{ notices() }}
+<header class="st-me"><h1>Your orders</h1><p>{{ address }}</p>{% if not viewing %}<form method="post" action="{{ url_for('store.leave') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Sign out</button></form>{% endif %}</header>
+{% if downloads %}<section class="st-group"><h2>Your downloads</h2><div class="st-grid st-grid--own">{% for o, x in downloads %}<article class="st-card"><img class="st-cover" src="{{ url_for('static', filename='media/store/' ~ x.slug ~ '.webp') }}" alt="" width="960" height="600" loading="lazy">
+  <div class="st-card__in"><h3>{{ x.name }}</h3><p>Bought {{ o.paid_at | ukdate }}</p><a class="btn btn--sm" href="{{ url_for('store.download', token=o.token, slug=x.slug) }}">Download</a></div></article>{% endfor %}</div></section>{% endif %}
+{% if jobs %}<section class="st-group"><h2>Your bookings and projects</h2>{% for j in jobs %}<article class="st-job"><header><h3><a href="{{ url_for('store.order', token=j.order.token) }}">{{ j.name }}</a></h3>{{ job_chip(j) }}</header><p>{% if j.start and j.status in ('new', 'accepted') %}Starts {{ when(j.start) }}{% else %}Ordered {{ j.order.paid_at | ukdate }}{% endif %}</p></article>{% endfor %}</section>{% endif %}
+{% if supporting %}<section class="st-group"><h2>Your support</h2>{% for s in supporting %}<article class="st-job"><header><h3>£4.99 a month</h3><span class="st-chip st-chip--{{ 'accepted' if s.status == 'active' else 'declined' }}">{{ s.status_label }}</span></header>
+  {% if s.status in ('active', 'suspended') %}<p>Thank you. It's optional, and you can stop whenever you like.</p>{% if not viewing %}<form method="post" action="{{ url_for('store.support_cancel', sid=s.id) }}" class="st-again"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Cancel my subscription</button></form>{% endif %}{% elif s.ended_at %}<p>Ended {{ s.ended_at | ukdate }}. You won't be charged again.</p>{% endif %}</article>{% endfor %}</section>{% endif %}
+{% if orders %}<section class="st-group"><h2>Receipts</h2><ul class="st-lines">{% for o in orders %}<li><span><a href="{{ url_for('store.order', token=o.token) }}">{{ o.ref }}</a> · {{ o.lines | map(attribute='name') | join(', ') }}<small>{{ (o.paid_at or o.created_at) | ukdate }}{% if o.refunded_pence %} · {{ money(o.refunded_pence) }} refunded{% endif %}{% if o.test %} · test{% endif %}</small></span><b>{{ money(o.total_pence) }}</b></li>{% endfor %}</ul></section>
+{% elif not supporting %}<p>There are no orders for this email. If you used a different one, sign out and try that.</p>{% endif %}
+</div>
+{% endblock %}

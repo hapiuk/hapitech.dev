@@ -1,0 +1,7 @@
+{% extends "site/base.html" %}{% from "store/_parts.html" import money, notices, job_chip, viewing_bar, bar, fab with context %}
+{% block title %}Thank you | HapiTech{% endblock %}
+{% block meta %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
+{% block content %}
+<div class="wrap st st--page st--narrow">{{ notices() }}{% if s.status == 'active' %}<h1>Thank you, {{ s.name.split()[0] }}</h1><p class="st-lede">Your support helps keep things running and pays for more updates. You can cancel whenever you like from <a href="{{ url_for('store.account') }}">Your orders</a>.</p>
+{% else %}<h1>Almost there</h1><p class="st-lede">PayPal hasn't confirmed your subscription yet. Refresh this page in a minute.</p>{% endif %}</div>
+{% endblock %}

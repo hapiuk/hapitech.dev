@@ -72,7 +72,9 @@ def filtered(show="open", tag="", q=""):
     elif show in ("waiting", "done", "invoiced", "paid"):
         query = query.filter(Task.status == ("waiting" if show == "waiting" else "done"))
     if tag == "infra":
-        query = query.filter(Task.account_id.is_(None), Task.project_id.is_(None))
+        query = query.filter(Task.account_id.is_(None), Task.project_id.is_(None), Task.store_job_id.is_(None))
+    elif tag == "store":
+        query = query.filter(Task.store_job_id.isnot(None))
     elif tag.startswith("project:"):
         p = _project_from(tag)
         query = query.filter(Task.project_id == (p.id if p else -1))

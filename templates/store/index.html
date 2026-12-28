@@ -1,17 +1,42 @@
-{% extends "site/base.html" %}{% from "store/_parts.html" import money, cover, add, bar, notices with context %}
+{% extends "site/base.html" %}{% from "store/_parts.html" import money, cover, add, bar, fab, notices with context %}
 {% block title %}Store | HapiTech{% endblock %}
 {% block meta %}<meta name="description" content="Websites, Android apps, IT support and 3D model bundles from HapiTech, at fixed prices."><link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
 {% block content %}
 <section class="page-head page-head--tight"><div class="wrap"><p class="kicker">Store</p><h1>Fixed prices, made by us.</h1>
-  <nav class="st-jump" aria-label="Store sections">{% for k, label, rows in groups if rows %}<a href="#{{ k }}">{{ label }}</a>{% endfor %}<a class="st-basket" href="{{ url_for('store.view_basket') }}">Basket{% if basket_n %} ({{ basket_n }}){% endif %}</a></nav></div></section>
+  <nav class="st-jump" aria-label="Store sections"><div class="st-tabs" data-tabs>{% for k, label, rows in groups if rows %}<a href="#{{ k }}">{{ label }}</a>{% endfor %}</div><a class="st-jump__me" href="{{ url_for('store.account') }}">Your orders</a></nav></div></section>
 <div class="wrap st">{{ bar() }}{{ notices() }}
 {% for k, label, rows in groups if rows %}<section class="st-group" id="{{ k }}"><h2>{{ label }}</h2>
-  {% if k == 'models' %}<p class="st-lede">Game-ready GLB files for Blender, Unity, Unreal, Godot and the web. {{ money(99) }} a bundle, and you can use them in projects you sell.</p>{% endif %}
+  {% if k == 'models' %}<p class="st-lede">Game-ready GLB files for Blender, Unity, Unreal, Godot and the web. From {{ money(rows | map(attribute='pence') | min) }} a bundle, and you can use them in projects you sell.</p>{% endif %}
   <div class="st-grid{{ ' st-grid--models' if k == 'models' }}">{% for p in rows %}
     <article class="st-card">{% if p.kind == 'bundle' %}{{ cover(p) }}{% endif %}<div class="st-card__in">
       <h3><a href="{{ url_for('store.product', slug=p.slug) }}">{{ p.name }}</a></h3><p>{{ p.summary }}</p>
       {% if p.kind == 'service' %}<ul>{% for x in p.includes[:3] %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
       <div class="st-card__foot"><strong>{{ money(p.pence) }}{% if p.max_qty %} <small>an hour</small>{% endif %}</strong><span>{% if p.kind == 'bundle' %}{{ p['items'] | length }} models{% endif %}</span></div></div></article>{% endfor %}</div></section>{% endfor %}
+<script>/* one section at a time; without scripts they simply follow each other */
+(function () {
+  var box = document.querySelector("[data-tabs]"), tabs = [].slice.call(box.querySelectorAll("a")), panels = tabs.map(function (t) { return document.getElementById(t.hash.slice(1)); });
+  if (tabs.length < 2) return;
+  box.setAttribute("role", "tablist"); document.querySelector(".st").classList.add("has-tabs");
+  function open(i, focus) {
+    tabs.forEach(function (t, n) { t.setAttribute("aria-selected", String(n === i)); t.tabIndex = n === i ? 0 : -1; panels[n].hidden = n !== i; });
+    if (focus) tabs[i].focus();
+  }
+  function fromHash() { open(Math.max(0, tabs.findIndex(function (t) { return t.hash === location.hash; }))); }
+  tabs.forEach(function (t, i) {
+    t.setAttribute("role", "tab"); t.id = "tab-" + t.hash.slice(1); t.setAttribute("aria-controls", panels[i].id);
+    panels[i].setAttribute("role", "tabpanel"); panels[i].setAttribute("aria-labelledby", t.id);
+    function go(n) { open(n, true); history.replaceState(null, "", tabs[n].hash); }
+    t.onclick = function (e) { e.preventDefault(); go(i); };
+    t.onkeydown = function (e) {
+      var by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (by) { e.preventDefault(); go((i + by + tabs.length) % tabs.length); } else if (e.key === " ") { e.preventDefault(); go(i); }
+    };
+  });
+  addEventListener("hashchange", fromHash); fromHash();
+  if (location.hash) requestAnimationFrame(function () { scrollTo(0, 0); });
+})();</script>
 {% if not groups | selectattr(2) | list %}<p>Nothing is on sale right now.</p>{% endif %}
-<p class="st-lede">Need something different? <a href="/#contact">Tell us what you're after</a> and we'll send you a quote.</p></div>
+<p class="st-lede">Need something different? <a href="/#contact">Tell us what you're after</a> and we'll send you a quote.</p>
+<p class="st-lede">Like what we make? <a href="{{ url_for('store.support') }}">Support us for £4.99 a month</a>. It's optional.</p></div>
+{{ fab() }}
 {% endblock %}

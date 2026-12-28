@@ -1,0 +1,9 @@
+{% extends "app/base.html" %}
+{% from "app/_macros.html" import empty with context %}
+{% block title %}Supporters{% endblock %}
+{% block content %}{% include "admin/store/_tabs.html" %}
+{% if rows %}<section class="card">{% for s in rows %}<div class="job-row"><strong>{{ s.name }}</strong><span class="badge badge--{{ {'active': 'ok', 'suspended': 'warn'}.get(s.status, '') }}">{{ s.status_label }}</span>
+  <span class="job-row__meta"><a href="mailto:{{ s.email }}">{{ s.email }}</a><span>since {{ (s.started_at or s.created_at) | ukdate }}</span><span>{{ s.payments | length }} payment{{ '' if s.payments | length == 1 else 's' }}, {{ (s.payments | sum(attribute='pence') / 100) | gbp(true) }}</span>{% if s.test %}<span class="badge">Test, no real money</span>{% endif %}
+  {% if s.status in ('active', 'suspended') %}<form method="post" action="{{ url_for('store.support_cancel', sid=s.id) }}"><button class="linkish small" data-confirm="Stop {{ s.name }}'s £4.99 a month?">Cancel it</button></form>{% endif %}</span></div>{% endfor %}</section>
+{% else %}<section class="card">{{ empty('No supporters yet', 'People can join from Support us in the store.') }}</section>{% endif %}
+{% endblock %}

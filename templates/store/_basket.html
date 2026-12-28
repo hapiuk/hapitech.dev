@@ -1,0 +1,23 @@
+{% from "store/_parts.html" import money with context %}
+{% macro picker(n, label) %}<fieldset class="st-when" data-when><legend>{{ label }}</legend>
+  <div class="st-when__plain"><label class="field"><span>Day</span><input type="date" name="{{ n }}.day" min="{{ first_day }}" max="{{ last_day }}" required value="{{ f[n ~ '.day'] or '' }}"></label>
+  <label class="field"><span>Time</span><input type="time" name="{{ n }}.time" step="1800" required value="{{ f[n ~ '.time'] or '' }}"></label>
+  <label class="field"><span>Time zone</span><select name="{{ n }}.tz" data-tz="{{ f[n ~ '.tz'] or '' }}">{% for z in zones %}<option {{ 'selected' if z == (f[n ~ '.tz'] or 'Europe/London') }}>{{ z }}</option>{% endfor %}</select></label></div></fieldset>{% endmacro %}
+<div data-count="{{ lines | length }}" class="st-basket"><h1>Your basket</h1>{% if error %}<p class="st-note st-note--err" role="alert">{{ error }}</p>{% endif %}
+{% if not lines %}<p>It's empty.</p>{% else %}
+<ul class="st-lines">{% for x in lines %}<li><span><a href="{{ url_for('store.product', slug=x.slug) }}">{{ x.name }}</a>{% if x.qty > 1 %} × {{ x.qty }}{% endif %}</span><b>{{ money(x.line_pence) }}</b>
+  <form method="post" action="{{ url_for('store.remove') }}" data-remove><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="slug" value="{{ x.slug }}"><button aria-label="Remove {{ x.name }}">Remove</button></form></li>{% endfor %}
+  <li class="st-total"><span>Total</span><b>{{ money(total) }}</b></li></ul>
+<form method="post" action="{{ url_for('store.view_basket') }}" class="form st-form" data-checkout><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="total" value="{{ total }}">
+  <h2>Your details</h2><div class="form__row"><label class="field"><span>Name</span><input name="name" required maxlength="120" autocomplete="name" value="{{ f.name or '' }}"></label>
+    <label class="field"><span>Email</span><input name="email" type="email" required maxlength="255" autocomplete="email" value="{{ f.email or '' }}"></label></div>
+  {% for x in services %}<h2>{{ x.name }}</h2>{% for key, label, kind, needed, hint in x.ask %}{% set n = x.slug ~ '.' ~ key %}
+    {% if kind == 'when' %}{{ picker(n, label) }}{% else %}<label class="field"><span>{{ label }}{% if not needed %} <em>optional</em>{% endif %}</span>
+    {% if kind == 'area' %}<textarea name="{{ n }}" maxlength="2000" rows="3" placeholder="{{ hint }}" {{ 'required' if needed }}>{{ f[n] or '' }}</textarea>
+    {% elif kind.startswith('choice:') %}<select name="{{ n }}" {{ 'required' if needed }}><option value="">Choose one</option>{% for o in kind[7:].split('|') %}<option {{ 'selected' if f[n] == o }}>{{ o }}</option>{% endfor %}</select>
+    {% else %}<input name="{{ n }}" type="{{ kind }}" maxlength="300" placeholder="{{ hint }}" value="{{ f[n] or '' }}" {{ 'required' if needed }}>{% endif %}</label>{% endif %}{% endfor %}{% endfor %}
+  {% if bundles %}<label class="st-tick"><input type="checkbox" name="download_ok" value="1" required {{ 'checked' if f.download_ok }}> <span>Deliver my download straight away. I understand it can't be cancelled or refunded once it's delivered.</span></label>{% endif %}
+  {% if services %}<label class="st-tick"><input type="checkbox" name="start_now" value="1" {{ 'checked' if f.start_now }}> <span>Please start before the 14-day cancellation period ends. If I cancel after you've started, I'll pay for the work done so far. <em>Only needed if your time is within the next 14 days</em></span></label>{% endif %}
+  <label class="st-tick"><input type="checkbox" name="terms_ok" value="1" required {{ 'checked' if f.terms_ok }}> <span>I agree to the <a href="/terms#store" target="_blank">terms</a>. We use your details to deliver this order: see <a href="/privacy" target="_blank">privacy</a>.</span></label>
+  {% if can_pay %}<button class="btn">Pay {{ money(total) }} with PayPal</button><p class="st-small">PayPal takes the payment, by card or PayPal balance. We never see your card details.</p>{% else %}<p class="st-note">PayPal isn't connected yet, so this can't be paid for.</p>{% endif %}
+</form>{% endif %}</div>

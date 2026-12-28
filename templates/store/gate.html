@@ -1,0 +1,13 @@
+{% extends "site/base.html" %}{% from "store/_parts.html" import money, notices, job_chip, viewing_bar, bar, fab with context %}
+{% block title %}Your orders | HapiTech{% endblock %}
+{% block meta %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
+{% block content %}
+<div class="wrap st st--page st--gate"><h1>{{ 'Open order ' ~ o.ref if o else 'Your orders' }}</h1>{{ notices() }}
+{% if sent %}<p>{% if o %}We've emailed a 6-digit code to {{ hint }}.{% else %}If {{ address }} has any orders, a 6-digit code is on its way.{% endif %} It works for 10 minutes.</p>
+<form method="post" action="{{ url_for('store.code') }}" class="form st-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if o %}<input type="hidden" name="order" value="{{ o.token }}">{% endif %}
+  <label class="field"><span>Code</span><input class="st-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus></label><button class="btn">Open {{ 'my order' if o else 'my orders' }}</button></form>
+<form method="post" action="{{ url_for('store.code') }}" class="st-again"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if o %}<input type="hidden" name="order" value="{{ o.token }}">{% else %}<input type="hidden" name="email" value="{{ address }}">{% endif %}<button>Send another code</button>{% if not o %} <a href="{{ url_for('store.account') }}">Use a different email</a>{% endif %}</form>
+{% else %}<p>{{ "To keep your order private, we'll email a code to " ~ hint ~ '.' if o else "Enter the email you ordered with and we'll send you a code. There's no password." }}</p>
+<form method="post" action="{{ url_for('store.code') }}" class="form st-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if o %}<input type="hidden" name="order" value="{{ o.token }}">{% else %}<label class="field"><span>Email</span><input name="email" type="email" required maxlength="240" autocomplete="email" autofocus></label>{% endif %}<button class="btn">Email me a code</button></form>{% endif %}
+</div>
+{% endblock %}

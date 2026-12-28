@@ -12,5 +12,5 @@ from .reviews import Review, ReviewReply, ReviewRequest, ReviewSource  # noqa: E
 from .bench import BenchModel, BenchPrompt, BenchRun, BenchResult  # noqa: E402,F401
 from .work import Lead, Quote, Invoice, RepeatReminder  # noqa: E402,F401
 from .tasks import Task, TaskNote  # noqa: E402,F401
-from .store import StoreOrder, StoreProduct  # noqa: E402,F401
+from .store import StoreJob, StoreOrder, StoreProduct, Supporter, SupporterPayment  # noqa: E402,F401
 from .projects import Asset, PaypalPayment, Project, RigEdit, ShopOrder  # noqa: E402,F401

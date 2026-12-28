@@ -7,7 +7,7 @@ import datetime as dt
 
 from models.core import Payment
 from models.projects import PaypalPayment, ShopOrder
-from models.store import StoreOrder
+from models.store import StoreOrder, Supporter, SupporterPayment
 from models.work import Invoice
 from utils.hapitech_account import get as hapitech
 
@@ -48,10 +48,15 @@ def entries(since=None):
         if o.refunded_at:
             add(o.refunded_at.date(), -o.paid_pence, what=f"Refund · {o.title}", **base)
     for o in StoreOrder.query.filter(StoreOrder.capture_id.isnot(None), StoreOrder.test.is_(False)):
-        base = dict(who=o.name, source="Store", method="PayPal", ref=o.capture_id, url=url_for("admin.store_orders", show="all") + f"#o{o.id}")
+        base = dict(who=o.name, source="Store", method="PayPal", ref=o.capture_id, url=url_for("admin.store_orders", show="done") + f"#o{o.id}")
         add(o.paid_at.date(), o.total_pence, what=f"{o.ref} · {', '.join(x['name'] for x in o.lines)}", **base)
         if o.refunded_at:
-            add(o.refunded_at.date(), -o.total_pence, what=f"Refund · {o.ref}", **base)
+            add(o.refunded_at.date(), -o.refunded_pence, what=f"Refund · {o.ref}", **base)
+    for p in SupporterPayment.query.join(Supporter).filter(Supporter.test.is_(False)):
+        base = dict(who=p.supporter.name, source="Supporters", method="PayPal", ref=p.paypal_id, url=url_for("admin.store_orders", show="supporters"))
+        add(p.paid_at.date(), p.pence, what="Monthly support", **base)
+        if p.refunded_at:
+            add(p.refunded_at.date(), -p.pence, what="Refund · monthly support", **base)
     out.sort(key=lambda e: e["day"], reverse=True)
     return out
 

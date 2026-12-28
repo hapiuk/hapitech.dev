@@ -173,6 +173,15 @@ def asset_assign(aid):
     return redirect(url_for("admin.asset", aid=a.id))
 
 
+@admin_bp.route("/assets/<int:aid>/note", methods=["POST"])
+def asset_note(aid):
+    a = _asset(aid)
+    a.my_note = (request.form.get("note") or "").strip()[:2000] or None
+    db.session.commit()
+    flash("Note saved.", "ok")
+    return redirect(url_for("admin.asset", aid=a.id))
+
+
 @admin_bp.route("/assets/<int:aid>/file/<int:n>")
 def asset_file(aid, n):
     files = _asset(aid).files

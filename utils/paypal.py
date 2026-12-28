@@ -119,6 +119,15 @@ def capture(order_id):
         return _capture_info(call("GET", path))
 
 
+def refund(capture_id, pence, request_id):
+    """Give back part or all of a payment. The same request_id never refunds twice. Returns PayPal's refund ID."""
+    res = call("POST", "/v2/payments/captures/" + quote(capture_id, safe="") + "/refund",
+               {"amount": {"currency_code": "GBP", "value": f"{pence // 100}.{pence % 100:02d}"}}, request_id=request_id)
+    if res.get("status") not in ("COMPLETED", "PENDING"):
+        raise PayPalError("PayPal didn't complete the refund.", res.get("status") or "")
+    return res.get("id")
+
+
 def webhook_genuine(headers, event):
     """Ask PayPal whether it really sent this webhook."""
     res = call("POST", "/v1/notifications/verify-webhook-signature", {

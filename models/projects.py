@@ -73,6 +73,7 @@ class Asset(TimestampMixin, db.Model):
     summary = db.Column(db.Text)
     tags_json = db.Column(db.Text)
     notes_json = db.Column(db.Text)
+    my_note = db.Column(db.Text)                        # written in the dashboard; a register push never touches it
     prompts_json = db.Column(db.Text)                    # [{label, text}]
     files_json = db.Column(db.Text)                      # [{label, path, kind, mime, size, store}]; store = file on this server
     thumb = db.Column(db.Integer)                        # index into files

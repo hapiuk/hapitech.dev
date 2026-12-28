@@ -1,6 +1,8 @@
 // Makes what the store sells: one zip per bundle (plain GLB files + LICENCE.txt) in instance/store, and its picture in static/media/store.
 //   node tools/store/pack.mjs             needs instance/asset-push/manifest.json and instance/assets (tools/assets/push.mjs makes them)
 //   node tools/store/pack.mjs --server    also sends the zips to the server
+//   node tools/store/pack.mjs --views     only the previews people turn around in the store: static/media/store/<bundle>/<n>.glb and .webp.
+//                                         They are lighter copies (fewer triangles, small textures, Idle only), never the files we sell.
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -10,18 +12,15 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), P = p => join(HERE, p)
 const need = createRequire(process.env.GLTF_MODULES || resolve(HERE, '../digital-pet-clone-app/package.json'))     // gltf-transform, meshoptimizer and sharp live there
-const { NodeIO } = need('@gltf-transform/core'), { ALL_EXTENSIONS } = need('@gltf-transform/extensions'), { textureCompress, dequantize } = need('@gltf-transform/functions')
-const { MeshoptDecoder } = need('meshoptimizer'), sharp = need('sharp')
-await MeshoptDecoder.ready
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
+const { NodeIO } = need('@gltf-transform/core'), { ALL_EXTENSIONS } = need('@gltf-transform/extensions'), { textureCompress, dequantize, meshopt, prune, simplify, weld } = need('@gltf-transform/functions')
+const { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } = need('meshoptimizer'), sharp = need('sharp')
+await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready])
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder })
 
 const LICENCE = `HapiTech model bundle: licence
 
-You can use these models in personal and commercial projects, including games,
-apps, videos and prints you sell. You can change them however you like.
-
-You can't resell or share the model files themselves, changed or not, on their
-own or as part of another asset pack.
+You can use, change and share these models however you like, including in games,
+apps, videos and prints you sell.
 
 The models were made with the help of AI tools and prepared for games by HapiTech.
 Questions: https://hapitech.dev
@@ -35,6 +34,13 @@ async function plain(src, out) {                     // no compression or WebP t
   if (!used.some(n => /meshopt|quantization|webp/i.test(n))) return copyFileSync(src, out)
   await doc.transform(dequantize(), textureCompress({ encoder: sharp, targetFormat: 'png' }))
   for (const e of doc.getRoot().listExtensionsUsed()) if (/meshopt|quantization|webp/i.test(e.extensionName)) e.dispose()
+  await io.write(out, doc)
+}
+async function view(src, out) {
+  const doc = await io.read(src), anims = doc.getRoot().listAnimations()
+  for (const a of anims) if (a.getName() !== 'Idle') { a.listChannels().forEach(c => c.dispose()); a.listSamplers().forEach(x => x.dispose()); a.dispose() }
+  await doc.transform(dequantize(), weld(), simplify({ simplifier: MeshoptSimplifier, ratio: .6, error: .004 }), prune({ keepLeaves: true }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 72 }), meshopt({ encoder: MeshoptEncoder, level: 'high' }))
   await io.write(out, doc)
 }
 async function picture(stores, out) {                // the models side by side, in one or two rows
@@ -55,8 +61,14 @@ for (const p of products.filter(p => p.kind === 'bundle')) {
     for (const [name, id, file] of p.items) {
       const f = byId.get(id)?.files.find(f => f.store?.endsWith('.glb') && f.path.split('/').pop() === file)
       if (!f) throw new Error(`${p.slug}: ${id} has no ${file}`)
-      stores.push(f.store); await plain(P('instance/assets/' + f.store), join(root, name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.glb'))
+      stores.push(f.store); if (!process.argv.includes('--views')) await plain(P('instance/assets/' + f.store), join(root, name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.glb'))
     }
+    rmSync(P(`static/media/store/${p.slug}`), { recursive: true, force: true }); mkdirSync(P(`static/media/store/${p.slug}`))
+    for (const [n, f] of stores.entries()) {
+      await view(P('instance/assets/' + f), P(`static/media/store/${p.slug}/${n}.glb`))
+      await sharp(P(`instance/assets/${f.replace(/glb$/, 'webp')}`)).resize(320, 320, { fit: 'inside' }).webp({ quality: 80 }).toFile(P(`static/media/store/${p.slug}/${n}.webp`))
+    }
+    if (process.argv.includes('--views')) { console.log('ok', p.slug); continue }
     writeFileSync(join(root, 'LICENCE.txt'), LICENCE)
     rmSync(zip, { force: true }); execFileSync('python3', ['-m', 'zipfile', '-c', zip, p.slug], { cwd: dir })
     await picture(stores, P(`static/media/store/${p.slug}.webp`)); console.log('ok', p.slug, stores.length, 'models')

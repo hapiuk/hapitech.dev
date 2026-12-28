@@ -1,0 +1,8 @@
+{% extends "app/base.html" %}
+{% from "app/_macros.html" import empty with context %}
+{% block title %}Store customers{% endblock %}
+{% block content %}{% include "admin/store/_tabs.html" %}
+{% if people %}<section class="card">{% for p in people %}<a class="job-row" href="{{ url_for('admin.store_customer', oid=p.last.id) }}"><strong>{{ p.name }}</strong><b>{{ (p.pence / 100) | gbp(true) }}</b>
+  <span class="job-row__meta"><span>{{ p.email }}</span><span>{{ p.orders }} order{{ '' if p.orders == 1 else 's' }}</span><span>last {{ (p.last.paid_at or p.last.created_at) | ukdate }}</span>{% if p.test %}<span class="badge">Test</span>{% endif %}<span>See their page</span></span></a>{% endfor %}</section>
+{% else %}<section class="card">{{ empty('No customers yet') }}</section>{% endif %}
+{% endblock %}
