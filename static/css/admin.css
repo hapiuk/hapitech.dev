@@ -113,6 +113,7 @@ form:has(.tile input:checked) .bulk{display:flex}
 
 /* rig studio */
 .studio{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;height:calc(100dvh - 150px);min-height:480px}
+.studio__play .check[hidden]{display:none}
 .studio.is-preview{grid-template-columns:minmax(0,1fr)}
 .studio__view{position:relative;display:flex;flex-direction:column;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);overflow:hidden;min-height:0}
 .studio__canvas{flex:1;min-height:0}

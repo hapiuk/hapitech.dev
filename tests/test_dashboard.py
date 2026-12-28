@@ -263,6 +263,15 @@ def test_asset_register(app, register, tmp_path):  # noqa: F811
     assert "Fuel" not in register.get("/admin/assets?kind=icons").get_data(as_text=True)
 
 
+def test_one_tile_when_a_model_is_marked_use_this_one(app, register):  # noqa: F811
+    from utils.assets import load
+    files = [dict(label=label, path=f"{n}.glb", kind="model", size=5, store=str(n) * 32 + ".glb") for n, label in enumerate(("Source", "Finished (use this one)", "Base"))]
+    with app.app_context():
+        load({"version": 1, "projects": ["verminfront"], "assets": [dict(id="verminfront:minka", project="verminfront", name="Minka", category="characters", status="complete", files=files)]})
+    page = register.get("/admin/assets?q=minka").get_data(as_text=True)
+    assert page.count("/rig/1") and "/rig/0" not in page and "/rig/2" not in page
+
+
 def test_asset_files_are_private(app, register):  # noqa: F811
     r = register.get("/admin/assets/1/file/1", headers={"Range": "bytes=0-3"})
     assert r.status_code == 206 and r.data == b"glTF" and "private" in r.headers["Cache-Control"]

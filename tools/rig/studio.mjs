@@ -47,11 +47,11 @@ function pick(ev) {
 function frame() {
   const dt = clock.getDelta()
   if (!model) return
-  if (!rig) { mixer?.update(playing ? dt : 0); controls.update(); renderer.render(scene, camera); return }      // plain preview
   if (mixer) {
     mixer.update(playing ? dt * Number($('[data-speed]').value) : 0)
     if (action) { const d = action.getClip().duration || 1; if (document.activeElement !== $('[data-time]') || playing) $('[data-time]').value = action.time / d; $('[data-clock]').textContent = `${action.time.toFixed(2)}s / ${d.toFixed(2)}s` }
   }
+  if (!rig) { controls.update(); renderer.render(scene, camera); return }      // plain preview
   // the bend being tried out, on top of the animation; taken off again after drawing
   const b = selected && bones.get(selected), was = b && b.quaternion.clone()
   if (b) b.quaternion.multiply(bendQ())
@@ -79,12 +79,20 @@ const editable = bytes => {
   const d = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   if (bytes.length < 20 || d.getUint32(0, true) !== 0x46546c67) throw new Error('This isn\'t a .glb model.')
   const j = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + d.getUint32(12, true))))
-  return !!(j.skins?.length === 1 && j.animations?.length)
+  const squashed = (j.extensionsRequired || []).some(e => /draco|meshopt|quantization/i.test(e))      // an in-game copy: look, don't edit
+  return !!(!squashed && j.skins?.length === 1 && j.animations?.length)
 }
 async function preview() {
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(original.buffer, '')
   model = gltf.scene; scene.add(model); frameUp()
-  if (gltf.animations.length) { mixer = new THREE.AnimationMixer(model); mixer.clipAction(gltf.animations[0]).play() }
+  if (!gltf.animations.length) return
+  model.traverse(n => { n.frustumCulled = false })
+  mixer = new THREE.AnimationMixer(model); model.userData.clips = gltf.animations
+  const names = gltf.animations.map(c => c.name)
+  $('[data-clip]').replaceChildren(...names.map(n => el('option', { value: n, textContent: n })))
+  clipName = names.includes('walk') ? 'walk' : names[0]; $('[data-clip]').value = clipName
+  $('[data-bones]').closest('label').hidden = true; $('[data-play]').hidden = false
+  start()
 }
 
 function forget(o) { o.traverse(n => { n.geometry?.dispose(); for (const m of [n.material].flat().filter(Boolean)) { for (const t of Object.values(m)) if (t?.isTexture) t.dispose(); m.dispose() } }); scene.remove(o) }
@@ -118,7 +126,7 @@ async function show(first) {
 
 function start(time = 0) {
   mixer.stopAllAction(); action = null
-  const i = rig.clips.findIndex(c => c.name === clipName)
+  const i = model.userData.clips.findIndex(c => c.name === clipName)
   if (i >= 0) { action = mixer.clipAction(model.userData.clips[i]); action.play(); action.time = Math.min(time, action.getClip().duration) }
 }
 function play(on) { playing = on; $('[data-toggle]').textContent = on ? 'Pause' : 'Play' }
@@ -219,7 +227,7 @@ function download() {
 }
 
 $('[data-toggle]').onclick = () => play(!playing)
-$('[data-clip]').onchange = ev => { clipName = ev.target.value; start(); panel() }
+$('[data-clip]').onchange = ev => { clipName = ev.target.value; start(); if (rig) panel() }
 $('[data-time]').oninput = ev => { play(false); if (action) action.time = Number(ev.target.value) * action.getClip().duration }
 $('[data-bones]').onchange = ev => { if (dots) dots.visible = lines.visible = ev.target.checked }
 document.querySelector('[data-go]')?.addEventListener('change', ev => { location.href = ev.target.value })

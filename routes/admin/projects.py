@@ -121,6 +121,7 @@ def gallery(rows):
     out, seen = {k: [] for k, _ in KINDS}, set()
     for a in rows:
         page, models = url_for("admin.asset", aid=a.id), a.models
+        models = [m for m in models if "use this one" in (m[1].get("label") or "").lower()][:1] or models    # its other files are on its own page
         for n, f in models:
             if f["store"] in seen:
                 continue
