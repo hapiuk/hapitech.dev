@@ -86,6 +86,10 @@ def run_all(app, force=False) -> dict:
                 out["errors"] += 1
                 print(f"[TASK task-reminders] {exc}")
 
+        # store checkouts nobody paid for
+        from utils.store import tidy
+        out["store_tidied"] = tidy(now)
+
         # Kindred's orders (no-op until it's connected)
         from utils.kindred import sync as kindred_sync
         out["kindred"] = kindred_sync()

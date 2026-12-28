@@ -8,7 +8,6 @@ from flask_login import current_user
 from werkzeug.security import generate_password_hash
 
 from models import db
-from models.bench import BenchRun
 from models.core import (JOB_STATUSES, JOB_TYPES, Account, AddOn, ChangeRequest, Job, Note, Payment,
                          Subscription, User, slugify)
 from models.reviews import Review, ReviewRequest
@@ -60,7 +59,6 @@ def home():
     active_jobs = Job.query.filter(Job.status.in_(["booked", "in_progress"])).order_by(Job.due_date).all()
     new_reviews = Review.query.filter(Review.reviewed_at >= dt.datetime.combine(month_start, dt.time())).count()
     open_requests = ReviewRequest.query.filter(ReviewRequest.completed_at.is_(None)).count()
-    latest_run = BenchRun.query.order_by(BenchRun.created_at.desc()).first()
     clients = Account.query.filter(Account.kind == "client", Account.status != "archived").order_by(Account.name).all()
     changes = ChangeRequest.query.filter(ChangeRequest.status != "done").order_by(ChangeRequest.created_at.desc()).limit(5).all()
     # your own business (HapiTech's Jobs): new enquiries, quotes out, invoices waiting to be paid
@@ -96,15 +94,18 @@ def home():
     from routes.admin.projects import project_list, project_stats
     cash = money_context()
     from models.projects import ShopOrder
+    from models.store import StoreOrder
     from utils.review_collect import pages
-    return render_template("admin/home.html", collect=[p for p in pages() if p["stale"]], chart=money_chart(cash["rows"]), month_total=cash["month_total"], unpaid=cash["unpaid"],
+    from .addon import signed_version
+    return render_template("admin/home.html", addon_signed=signed_version(), collect=[p for p in pages() if p["stale"]], chart=money_chart(cash["rows"]), month_total=cash["month_total"], unpaid=cash["unpaid"],
                            unpaid_total=cash["unpaid_total"], to_check=cash["to_check"],
+                           store_waiting=StoreOrder.query.filter(StoreOrder.status.in_(["new", "check"])).count(),
                            orders_waiting=ShopOrder.query.filter_by(status="Review").count(),
                            projects=[(p, project_stats(p)) for p in project_list() if p.status != "paused"], tasks_top=tasks_top, tasks_open=open_q.count(), biz=biz,
                            tasks_due=any(t.due for t in tasks_top),
                            mrr=mrr, overdue=overdue, due_soon=due_soon,
                            unpaid_jobs=unpaid_jobs, active_jobs=active_jobs, new_reviews=new_reviews,
-                           open_requests=open_requests, latest_run=latest_run, clients=clients, changes=changes,
+                           open_requests=open_requests, clients=clients, changes=changes,
                            today=today, greeting=("Morning" if dt.datetime.now().hour < 12 else
                                                   "Afternoon" if dt.datetime.now().hour < 18 else "Evening"))
 
@@ -242,12 +243,11 @@ def client(slug):
     if tab == "tasks":
         from routes.admin.tasks import filtered
         client_tasks = filtered("all", a.slug).all()
-    scan, scan_pages = None, []
+    scan_pages = []
     if tab == "reviews":
-        from routes.admin.reviews import scan_context
         from utils.review_collect import pages
-        scan, scan_pages = scan_context(), pages(only=a)
-    return render_template("admin/client.html", scan=scan, scan_pages=scan_pages, a=a, tab=tab, reviews=reviews, stats=stats, requests_sent=requests_sent,
+        scan_pages = pages(only=a)
+    return render_template("admin/client.html", scan_pages=scan_pages, a=a, tab=tab, reviews=reviews, stats=stats, requests_sent=requests_sent,
                            open_tasks=open_tasks, tab_counts=tab_counts, recent_requests=recent_requests,
                            client_requests=client_requests, tasks=cr_tasks, hl=None, client_tasks=client_tasks, rshow=rshow,
                            job_types=JOB_TYPES, job_statuses=JOB_STATUSES, today=dt.date.today(), new_key=new_key,

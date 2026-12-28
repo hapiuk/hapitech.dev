@@ -5,12 +5,10 @@
 <form method="post" class="writer" id="writer" data-preview="{{ url_for('admin.updates_preview') }}">
   <input type="hidden" name="kind" value="message">
   <div class="card stack">
-    <fieldset class="to"><legend>To</legend>
-      {% if clients|length > 1 %}<label class="check"><input type="checkbox" data-all> All clients</label>{% endif %}
-      {% for c, email in clients %}<label class="check"><input type="checkbox" name="to" value="{{ c.slug }}" {{ 'checked' if c.slug in to }} {{ 'disabled' if not email }}> <span>{{ c.name }} <small class="muted">{{ email or 'no email address' }}</small></span></label>{% else %}<p class="muted">No clients yet.</p>{% endfor %}
-      {% if past %}<details {{ 'open' if past_to }}><summary>Other people who've asked for work ({{ past|length }})</summary>{% for email, name in past %}<label class="check"><input type="checkbox" name="past" value="{{ email }}" {{ 'checked' if email in past_to }}> <span>{{ name }} <small class="muted">{{ email }}</small></span></label>{% endfor %}</details>{% endif %}
-      <details {{ 'open' if other[1] }}><summary>Someone else</summary><div class="form-grid"><label class="field"><span>First name</span><input name="other_name" maxlength="120" value="{{ other[0] }}"></label><label class="field"><span>Email</span><input name="other_email" type="email" value="{{ other[1] }}"></label></div></details>
-    </fieldset>
+    <div class="field people" data-people="{{ url_for('admin.updates_people') }}"><label for="who">To</label>
+      <div class="people__box"><span class="people__chips">{% for p in picked %}<span class="person"><input type="hidden" name="to" value="{{ p.v }}">{{ p.name }}<button type="button" aria-label="Remove {{ p.name }}">×</button></span>{% endfor %}</span>
+        <input id="who" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="whoList" aria-autocomplete="list" placeholder="Search customers, or type an email address"></div>
+      <ul class="people__list" id="whoList" role="listbox" hidden></ul></div>
     <label class="field js-only"><span>Start from</span><select data-starter><option value="">A blank message</option>{% for s in starters %}<option value="{{ loop.index0 }}">{{ s.label }}</option>{% endfor %}</select></label>
     <label class="field"><span>Subject</span><input name="subject" maxlength="150" value="{{ draft.title }}" required></label>
     <label class="field"><span>Message</span><textarea name="body" rows="14" required>{{ draft.body }}</textarea>
@@ -23,8 +21,7 @@
 {% endblock %}
 {% block scripts %}<script>
 (function () {
-  var f = document.getElementById("writer"), starters = JSON.parse(document.getElementById("starters").textContent), pick = f.querySelector("[data-starter]"), all = f.querySelector("[data-all]"), send = f.querySelector("[data-send]"), wait, turn = 0, used = "";
-  var clients = function () { return Array.prototype.slice.call(f.querySelectorAll('[name=to]:not(:disabled)')); };
+  var f = document.getElementById("writer"), starters = JSON.parse(document.getElementById("starters").textContent), pick = f.querySelector("[data-starter]"), send = f.querySelector("[data-send]"), wait, turn = 0, used = "";
   function preview() {
     var mine = ++turn;
     fetch(f.dataset.preview, { method: "POST", body: new FormData(f), credentials: "same-origin", headers: { "X-CSRF-Token": "{{ csrf_token() }}" } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
@@ -36,14 +33,58 @@
       if (!d.count) send.removeAttribute("data-confirm");
     }).catch(function () { f.querySelector("[data-who]").textContent = "The preview isn't available just now."; });
   }
-  function tick() { if (all) all.checked = clients().every(function (c) { return c.checked; }); }
-  if (all) all.addEventListener("change", function () { clients().forEach(function (c) { c.checked = all.checked; }); });
   pick.addEventListener("change", function () {
     var s = starters[pick.value] || { subject: "", body: "" };
     if (f.body.value.trim() && f.body.value !== used && !confirm("Replace what you've written?")) { pick.value = ""; return; }
     f.subject.value = s.subject; f.body.value = used = s.body;
   });
-  f.addEventListener("input", function () { tick(); clearTimeout(wait); wait = setTimeout(preview, 350); });
-  tick(); preview();
+  f.addEventListener("input", function () { clearTimeout(wait); wait = setTimeout(preview, 350); });
+  preview();
+
+  /* the To box: type to search, Enter or click to add, Backspace to take the last one off */
+  var box = f.querySelector("[data-people]"), chips = box.querySelector(".people__chips"), input = document.getElementById("who"), list = document.getElementById("whoList"), rows = [], at = 0, ask = 0;
+  var EMAIL = /^([^<>]{1,120}<\s*)?[^@\s,;<>"]+@[^@\s,;<>"]+\.[^@\s,;<>"]+>?$/;
+  function has(v) { return [].some.call(chips.querySelectorAll("[name=to]"), function (h) { return h.value.toLowerCase() === v.toLowerCase(); }); }
+  function add(p) {
+    if (has(p.v)) return;
+    var c = document.createElement("span"), h = document.createElement("input"), x = document.createElement("button");
+    c.className = "person"; h.type = "hidden"; h.name = "to"; h.value = p.v; x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remove " + p.name);
+    c.append(h, p.name, x); chips.append(c);
+  }
+  function changed() { f.dispatchEvent(new Event("input")); }
+  function close() { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); }
+  function mark() { [].forEach.call(list.children, function (li, i) { li.setAttribute("aria-selected", i === at); if (i === at) { input.setAttribute("aria-activedescendant", li.id); li.scrollIntoView({ block: "nearest" }); } }); }
+  function look() {
+    var q = input.value.trim(), mine = ++ask;
+    fetch(box.dataset.people + "?q=" + encodeURIComponent(q), { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) {
+      if (mine !== ask || document.activeElement !== input) return;
+      rows = d.people.filter(function (p) { return !has(p.v); });
+      if (!q && d.clients > 1) rows.unshift({ all: true, name: "All clients", email: d.clients + " people" });
+      if (EMAIL.test(q) && !rows.some(function (p) { return p.email === q.toLowerCase(); })) rows.push({ v: q, name: q, email: "Add this address" });
+      list.replaceChildren.apply(list, rows.map(function (p, i) {
+        var li = document.createElement("li"), s = document.createElement("small"); li.id = "who-" + i; li.setAttribute("role", "option");
+        s.textContent = p.email ? p.email + (p.kind && p.kind !== "Client" ? " · " + p.kind : "") : "No email address"; if (!p.email) li.setAttribute("aria-disabled", "true");
+        li.append(p.name, s); li.addEventListener("mousedown", function (e) { e.preventDefault(); choose(i); }); return li;
+      }));
+      at = 0; list.hidden = !rows.length; input.setAttribute("aria-expanded", !!rows.length); mark();
+    }).catch(close);
+  }
+  function choose(i) {
+    var p = rows[i]; if (!p || !p.email) return;
+    input.value = ""; close();
+    if (!p.all) { add(p); changed(); return look(); }
+    fetch(box.dataset.people + "?all=1", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) { d.people.forEach(add); changed(); });
+  }
+  input.addEventListener("focus", look);
+  input.addEventListener("input", function (e) { e.stopPropagation(); look(); });
+  input.addEventListener("blur", function () { var q = input.value.trim(); if (EMAIL.test(q)) { add({ v: q, name: q }); input.value = ""; changed(); } close(); });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (rows.length) { at = (at + (e.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length; mark(); } }
+    else if (e.key === "Enter" || (e.key === "," && EMAIL.test(input.value.trim()))) { e.preventDefault(); if (!list.hidden) choose(at); }
+    else if (e.key === "Escape") close();
+    else if (e.key === "Backspace" && !input.value && chips.lastElementChild) { chips.lastElementChild.remove(); changed(); }
+  });
+  chips.addEventListener("click", function (e) { if (e.target.closest("button")) { e.target.closest(".person").remove(); changed(); input.focus(); } });
+  f.addEventListener("submit", function (e) { if (input.value.trim()) { e.preventDefault(); e.stopImmediatePropagation(); input.focus(); look(); } }, true);
 })();
 </script>{% endblock %}

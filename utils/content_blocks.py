@@ -30,6 +30,12 @@ def ensure_blocks(account, site_dir) -> int:
         b.type, b.label, b.group = d["type"], d["label"], d.get("group", "General")
         b.help, b.max_length, b.sort = d.get("help"), d.get("max_length"), d.get("sort", i)
         b.default_value = default
+    if account.kind == "internal":                 # our own pages: forget texts that have left the page, unless Aaron changed them
+        from models.content import ContentBlockVersion
+        on_page = {d["key"] for d in definitions_for(account, site_dir)}
+        for b in ContentBlock.query.filter_by(account_id=account.id).all() if on_page else []:
+            if b.key not in on_page and b.value == b.default_value and not ContentBlockVersion.query.filter_by(block_id=b.id).first():
+                db.session.delete(b)
     db.session.flush()
     return created
 

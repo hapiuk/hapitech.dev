@@ -45,7 +45,7 @@
     });
     links.addEventListener("click", function (e) { if (e.target.closest("a")) closeMenu(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
-    window.addEventListener("resize", function () { if (window.innerWidth > 900) closeMenu(); });
+    window.addEventListener("resize", function () { if (window.innerWidth > 1080) closeMenu(); });
   }
 
   /* ---------- reveal on scroll ---------- */

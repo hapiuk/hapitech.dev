@@ -8,7 +8,7 @@
 import datetime as dt
 
 DONATE_KEY = "donate_url"          # (old single link, no longer used)
-SUPPORT_KEYS = ("support_paypal", "support_revolut")
+SUPPORT_KEYS = ("support_paypal",)
 UPCOMING_DAYS = 31
 
 
@@ -112,8 +112,8 @@ def _setting(key):
 
 
 def support_options():
-    """Ways to support HapiTech, from Admin → Settings. PayPal: an email address (or a PayPal.me / PayPal link);
-    Revolut: a checkout link. Returns [] when none are set."""
+    """Ways to support HapiTech, from Admin → Settings: a PayPal email address, or a PayPal.me / PayPal link.
+    Returns [] when it isn't set."""
     from urllib.parse import quote
     out = []
     pp = _setting("support_paypal")
@@ -126,9 +126,6 @@ def support_options():
             me = "paypal.me/" in pp.lower()
             out.append({"key": "paypal", "label": "PayPal", "sub": "Card or PayPal", "url": pp.rstrip("/"),
                         "amount_param": "/{n}GBP" if me else ""})
-    rv = _setting("support_revolut")
-    if rv.startswith("https://"):
-        out.append({"key": "revolut", "label": "Revolut", "sub": "Card, Apple Pay or Google Pay", "url": rv, "amount_param": ""})
     return out
 
 

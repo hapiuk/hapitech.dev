@@ -1,0 +1,11 @@
+{% extends "app/base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<div class="page-top"><div><p class="crumbs"><a href="{{ url_for('admin.store_orders', show='products') }}">Store</a></p><h1>{{ p.name }}</h1></div></div>
+<form method="post" class="card stack" style="max-width:640px">{% set f = request.form %}
+  <label class="field"><span>Name</span><input name="name" maxlength="120" required value="{{ f.name or row.name }}"></label>
+  <label class="field"><span>Description</span><textarea name="summary" rows="3" maxlength="300" required>{{ f.summary or row.summary }}</textarea></label>
+  <label class="field"><span>Price{% if p.hours %} <small>leave blank to use minimum wage plus 35%, for {{ '%g' | format(p.hours) }} hour{{ '' if p.hours == 1 else 's' }}: {{ (p.pence / 100) | gbp(true) if p.auto_price }}</small>{% endif %}</span><input name="price" inputmode="decimal" value="{{ f.price if f else ('%.2f' | format(row.price_pence / 100) if row.price_pence is not none else '') }}" {{ 'required' if not p.hours }}></label>
+  <label class="check"><input type="checkbox" name="on_sale" value="1" {{ 'checked' if (f.on_sale if f else row.on_sale) }}> <span>Show it in the store</span></label>
+  <div><button class="btn btn--sm">Save</button></div></form>
+{% endblock %}

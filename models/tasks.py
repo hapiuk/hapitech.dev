@@ -21,13 +21,18 @@ class Task(TimestampMixin, db.Model):
     change_request_id = db.Column(db.Integer, db.ForeignKey("change_requests.id"), index=True)
     lead_id = db.Column(db.Integer, db.ForeignKey("leads.id"), index=True)              # a HapiTech job it came from
     shared = db.Column(db.Boolean, nullable=False, default=False)                       # the client can see + comment
+    is_check = db.Column(db.Boolean, nullable=False, default=False)                     # "have a look at this" after a change
+    url = db.Column(db.String(300))                                                     # the page to open
+    ext_key = db.Column(db.String(80), unique=True, index=True)                         # set by `flask add-tasks`, so nothing is added twice
+    project_id = db.Column(db.Integer, db.ForeignKey("projects.id", ondelete="SET NULL"), index=True)
     remind_on = db.Column(db.Date)
     reminded_at = db.Column(db.DateTime)               # reminder email sent for the current remind_on
     done_at = db.Column(db.DateTime)
     created_by = db.Column(db.Integer, db.ForeignKey("users.id"))
     account = db.relationship("Account")
+    project = db.relationship("Project")
     change_request = db.relationship("ChangeRequest")
-    lead = db.relationship("Lead")
+    lead = db.relationship("Lead", backref=db.backref("tasks", cascade="all"))              # deleting the job deletes its task (it holds the same customer details)
     notes = db.relationship("TaskNote", lazy=True, cascade="all, delete-orphan", order_by="TaskNote.created_at")
 
     @property
@@ -40,7 +45,7 @@ class Task(TimestampMixin, db.Model):
 
     @property
     def tag(self):
-        return self.account.name if self.account else INFRA
+        return self.account.name if self.account else self.project.name if self.project else INFRA
 
     @property
     def status_label(self):
@@ -102,6 +107,24 @@ class TaskNote(db.Model):
 def open_for(account_id):
     return (Task.query.filter(Task.account_id == account_id, Task.status != "done")
             .order_by(Task.remind_on.asc().nullslast(), Task.created_at.desc()).all())
+
+
+def add_from_list(rows):
+    """Add to-dos and checks from [{key, title, note, check, project, url, remind_on}]. A key is only ever added once,
+    so a task Aaron has finished or deleted from view doesn't come back. Returns the number added."""
+    from .projects import Project
+    n = 0
+    for x in reversed(rows):                  # the list shows newest first, so this keeps the file's order
+        if Task.query.filter_by(ext_key=x["key"]).first():
+            continue
+        p = Project.query.filter_by(slug=x["project"]).first() if x.get("project") else None
+        t = Task(title=x["title"][:200], ext_key=x["key"], is_check=bool(x.get("check")), url=x.get("url"), project=p)
+        t.set_remind_on(dt.date.fromisoformat(x["remind_on"]) if x.get("remind_on") else None)
+        if x.get("note"):
+            t.notes.append(TaskNote(author_kind="claude", body=x["note"]))
+        db.session.add(t)
+        n += 1
+    return n
 
 
 def due_count():

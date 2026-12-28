@@ -1,0 +1,14 @@
+[
+ {
+  "id": "qwen4-35b-a3b",
+  "name": "Qwen4 35B",
+  "maker": "Alibaba",
+  "released": "2026-12",
+  "size_gb": 32.0,
+  "file": "unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS",
+  "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+  "vision": true,
+  "tools": true,
+  "blurb": "A large free model that keeps part of itself in ordinary memory, so it can run on a 16 GB graphics card."
+ }
+]

@@ -1,0 +1,81 @@
+{
+ "slug": "memory",
+ "version": 1,
+ "order": 6,
+ "icon": "🐘",
+ "group": "Thinking",
+ "name": "Remember a long story",
+ "question": "Can it find one line in a very long document?",
+ "why": "You might give an AI a whole contract or manual. It should still find the one line that matters.",
+ "marked": "A made-up diary of about 20,000 words hides five facts. Each must be found exactly.",
+ "template": "{document}\n\n---\nUsing only the diary above: {question}\n\nFinish with one line in this form:\nAnswer: <your answer>",
+ "items": [
+  {
+   "label": "Near the start",
+   "vars": {
+    "question": "what is the code for the garden shed?"
+   },
+   "generate": "diary",
+   "check": {
+    "type": "text",
+    "any": [
+     "7319"
+    ]
+   }
+  },
+  {
+   "label": "A quarter in",
+   "vars": {
+    "question": "what name did the neighbours give their boat?"
+   },
+   "generate": "diary",
+   "check": {
+    "type": "text",
+    "any": [
+     "silver heron",
+     "the silver heron"
+    ]
+   }
+  },
+  {
+   "label": "Halfway",
+   "vars": {
+    "question": "which town did Aunt Rosa move to?"
+   },
+   "generate": "diary",
+   "check": {
+    "type": "text",
+    "any": [
+     "tenby"
+    ]
+   }
+  },
+  {
+   "label": "Three quarters in",
+   "vars": {
+    "question": "how many jars of plum jam were made?"
+   },
+   "generate": "diary",
+   "check": {
+    "type": "text",
+    "any": [
+     "23"
+    ]
+   }
+  },
+  {
+   "label": "Near the end",
+   "vars": {
+    "question": "what colour was the front door painted?"
+   },
+   "generate": "diary",
+   "check": {
+    "type": "text",
+    "any": [
+     "dark green"
+    ]
+   }
+  }
+ ],
+ "max_tokens": 4000
+}

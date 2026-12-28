@@ -441,10 +441,11 @@ def settings():
                 flash("Add your sort code and account number to show bank transfer on invoices.", "err")
             a.pay_bank = bool(f.get("pay_bank")) and a.has_bank
             a.pay_note = (f.get("pay_note") or "").strip()[:300] or None
-            from utils.pay_links import clean
+            from utils.pay_links import PROVIDERS, clean
             try:
-                a.pay_link_kind, a.pay_link = (clean(f.get("pay_link_kind"), f.get("pay_link")) if f.get("pay_link_on")
-                                               else (None, None))
+                if PROVIDERS:                    # with none on offer there's no box on the page, so leave what's saved alone
+                    a.pay_link_kind, a.pay_link = (clean(f.get("pay_link_kind"), f.get("pay_link")) if f.get("pay_link_on")
+                                                   else (None, None))
             except ValueError as e:
                 db.session.rollback()
                 flash(str(e), "err")
@@ -566,7 +567,7 @@ def support_pick():
 
     from models.core import Note
     d = request.get_json(silent=True) or {}
-    method = {"paypal": "PayPal", "revolut": "Revolut"}.get(d.get("method"), "")
+    method = {"paypal": "PayPal"}.get(d.get("method"), "")
     if not method:
         return jsonify({"ok": False}), 400
     try:

@@ -5,12 +5,11 @@
 {% set tone = {'Review':'warn','Accepted':'acc','Delivered':'ok','Refunded':'err','Cancelled':''} %}
 <div class="page-top"><div><h1>Kindred orders</h1><p>{% if not ready %}Not connected yet.{% elif when %}Updated {{ when | ago }}.{% else %}Waiting for the first update.{% endif %}</p></div>
   {% if ready %}<form method="post" action="{{ url_for('admin.orders_refresh') }}"><button class="btn btn--ghost btn--sm">Update now</button></form>{% endif %}</div>
-{% if not ready %}<section class="card card--warn"><h2>Connect Kindred</h2><p>Kindred keeps taking its own payments. To see and answer its orders here, both sites need the same key. The steps are in docs/PAYMENTS.md.</p></section>
-{% elif error %}<p class="flash flash--err" role="status">{{ error }} These are the orders from the last update.</p>{% endif %}
+{% if ready and error %}<p class="flash flash--err" role="status">{{ error }} These are the orders from the last update.</p>{% endif %}
 <nav class="pills" aria-label="Show">{% for k, label in shows %}<a href="{{ url_for('admin.orders', show=k) }}" {{ 'aria-current=page' if show == k }}>{{ label }} <em>{{ counts[k] }}</em></a>{% endfor %}</nav>
 {% for o in rows %}
 <article class="card order{{ ' card--warn' if o.needs_review }}" id="o{{ o.id }}">
-  <div class="order__main"><h2>{{ o.title }} <span class="badge badge--{{ tone.get(o.status, '') }}">{{ o.status }}</span></h2>
+  <div class="order__main"><h2>{{ o.title }} <span class="badge badge--{{ tone.get(o.status, '') }}">{{ o.status }}</span>{% if o.test %} <span class="badge">Test, no real money</span>{% endif %}</h2>
     <p>{{ o.kind or 'Order' }} for {{ o.customer or 'unknown' }}</p>
     <p class="small muted">Ordered {{ o.ordered_at | ukdate('%-d %b %Y, %H:%M') }}{% if o.paid_at %} · paid {{ o.paid_at | ukdate }}{% endif %}{% if o.refunded_at %} · refunded {{ o.refunded_at | ukdate }}{% endif %}{% if o.voucher %} · voucher {{ o.voucher }}{% endif %}{% if o.paypal_ref %} · PayPal {{ o.paypal_ref }}{% endif %}</p></div>
   <p class="order__price">{% if o.paid_pence is not none %}{{ (o.paid_pence / 100) | gbp(true) }}<small>paid</small>{% elif o.price_pence is not none %}{{ (o.price_pence / 100) | gbp(true) }}<small>not paid</small>{% else %}No price yet{% endif %}</p>

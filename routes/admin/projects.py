@@ -1,12 +1,12 @@
 # routes/admin/projects.py — Projects, the Asset Register and the Rig studio. Admin-only, like everything under /admin.
 import json
+import os
 import re
 
 from flask import Response, abort, flash, jsonify, redirect, render_template, request, send_from_directory, url_for
 
 from models import db
-from models.projects import ASSET_STATUSES, PROJECT_STATUSES, Asset, Project, RigEdit, asset_projects
-from models.projects import ShopOrder
+from models.projects import ASSET_STATUSES, PROJECT_STATUSES, Asset, Project, RigEdit, ShopOrder
 from utils import ledger
 from utils.assets import folder
 
@@ -58,7 +58,16 @@ def project_edit(slug=None):
         else:
             p.name, p.url, p.colour, p.status = name, url or None, colour, f["status"]
             p.summary = (f.get("summary") or "").strip()[:300] or None
-            p.next_step = (f.get("next_step") or "").strip() or None
+            p.next_step, p.tag, p.on_site = (f.get("next_step") or "").strip() or None, (f.get("tag") or "").strip()[:80] or None, bool(f.get("on_site"))
+            up = request.files.get("picture")
+            if up and up.filename:
+                from utils.hapitech_account import get as own
+                from utils.uploads import UploadError, save_image
+                try:
+                    p.picture = save_image(up, own(), prefix="project")[0]
+                except UploadError as exc:
+                    flash(str(exc), "err")
+                    return render_template("admin/projects/edit.html", p=p, statuses=PROJECT_STATUSES)
             db.session.add(p)
             db.session.commit()
             flash("Saved.", "ok")
@@ -70,42 +79,79 @@ def project_edit(slug=None):
 def project(slug):
     p = Project.query.filter_by(slug=slug).first() or abort(404)
     live = p.assets.filter(Asset.retired_at.is_(None))
-    cats = live.with_entities(Asset.category, db.func.count()).group_by(Asset.category).order_by(Asset.category).all()
-    recent = live.order_by(None).filter(Asset.thumb.isnot(None)).order_by(Asset.sort).limit(8).all()
-    shared = live.filter(Asset.home_id != p.id).count()
+    made = gallery(live.order_by(None).order_by(Asset.sort).all())
+    recent = (made["models"] or made["art"] or made["icons"])[:8]
+    from models.tasks import Task
+    todo = Task.query.filter(Task.project_id == p.id, Task.status != "done").order_by(Task.created_at.desc()).all()
     rows = [r for r in ledger.entries() if r["source"] == p.name]
     orders = ShopOrder.query.filter_by(project_id=p.id).order_by(ShopOrder.ordered_at.desc()).limit(6).all()
-    return render_template("admin/projects/detail.html", p=p, s=project_stats(p), cats=cats, recent=recent, shared=shared,
+    return render_template("admin/projects/detail.html", p=p, s=project_stats(p), made=[(k, label, len(made[k])) for k, label in KINDS if made[k]], recent=recent, todo=todo,
                            orders=orders, earned=ledger.total(rows))
 
 
 # ---------------------------------------------------------------- the Asset Register
 
+KINDS = [("models", "3D models"), ("icons", "Icons"), ("art", "Artwork")]
+
+
+def _preview(store):
+    """The picture tools/assets/previews.mjs drew of a model, if there is one."""
+    name = store.rsplit(".", 1)[0] + ".webp"
+    return name if os.path.exists(os.path.join(folder(), name)) else None
+
+
+def _picture(a, n):
+    return url_for("admin.asset_file", aid=a.id, n=n)
+
+
+FILE_LABEL = re.compile(r"(rigged|runtime|source|base|optimi[sz]ed|game) .*(model|glb|clips)|^(model|glb)\b", re.I)
+
+
+def _title(name, label):
+    """(title, small print) for one of several models: a label like "Rigged base model" describes the file, not the thing."""
+    short = re.sub(r"\s*\([^)]*\)$", "", name)
+    if label and not FILE_LABEL.search(label):
+        return label, short
+    return short, re.sub(r"\s*\([^)]*\)$", "", label or "")
+
+
+def gallery(rows):
+    """{kind: [tile]} for things that have actually been made: every model with its picture, icons, and artwork
+    (reference and turnaround pictures of a model are on that model's own page)."""
+    out, seen = {k: [] for k, _ in KINDS}, set()
+    for a in rows:
+        page, models = url_for("admin.asset", aid=a.id), a.models
+        for n, f in models:
+            if f["store"] in seen:
+                continue
+            seen.add(f["store"])
+            pic = url_for("admin.asset_preview", aid=a.id, n=n) if _preview(f["store"]) else _picture(a, a.thumb_index) if a.thumb_index is not None else None
+            name, small = _title(a.name, f.get("label")) if len(models) > 1 else (a.name, a.group)
+            out["models"].append({"a": a, "pic": pic, "page": page, "href": url_for("admin.rig", aid=a.id, n=n), "name": name, "sub": small})
+        if not models and a.thumb_index is not None:
+            icon, name = a.category == "icons" or re.search(r"\bicons?\b", a.name, re.I), re.sub(r"\s+\d{2,4}$", "", a.name)
+            if icon and (a.home_id, name) in seen:                # the same icon saved at other sizes
+                continue
+            seen.add((a.home_id, name))
+            out["icons" if icon else "art"].append({"a": a, "pic": _picture(a, a.thumb_index), "page": page, "href": page, "name": name if icon else a.name, "sub": a.group})
+    return out
+
+
 @admin_bp.route("/assets")
 def assets():
-    a = request.args
-    every = project_list()
-    q = Asset.query.filter(Asset.retired_at.isnot(None) if a.get("show") == "retired" else Asset.retired_at.is_(None))
+    a, every = request.args, project_list()
+    q = Asset.query.filter(Asset.retired_at.is_(None))
     picked = next((p for p in every if p.slug == a.get("project")), None)
     if picked:
         q = q.filter(Asset.projects.any(Project.id == picked.id))
-    if a.get("project") == "shared":
-        q = q.filter(db.select(db.func.count()).select_from(asset_projects).where(asset_projects.c.asset_id == Asset.id).scalar_subquery() > 1)
-    cats = [c for c, in q.with_entities(Asset.category).distinct().order_by(Asset.category)]
-    if a.get("category"):
-        q = q.filter(Asset.category == a["category"])
-    if a.get("status") in dict(ASSET_STATUSES):
-        q = q.filter(Asset.status == a["status"])
-    if a.get("models"):
-        q = q.filter(Asset.files_json.like("%.glb%"))
     for word in (a.get("q") or "").lower().split()[:6]:
         q = q.filter(Asset.search.contains(word, autoescape=True))
-    total = q.count()
-    page = max(1, a.get("page", 1, type=int))
-    rows = q.order_by(Asset.home_id, Asset.sort).offset((page - 1) * PER_PAGE).limit(PER_PAGE).all()
-    keep = {k: v for k, v in a.items() if v and k in ("q", "project", "category", "status", "models", "show")}
-    return render_template("admin/assets/list.html", rows=rows, total=total, page=page, pages=max(1, -(-total // PER_PAGE)), projects=every,
-                           picked=picked, cats=cats, statuses=ASSET_STATUSES, keep=keep, args=a)
+    found = gallery(q.order_by(Asset.home_id, Asset.sort).all())
+    kind = a.get("kind") if a.get("kind") in found else next((k for k, _ in KINDS if found[k]), "models")
+    tiles, page = found[kind], max(1, a.get("page", 1, type=int))
+    keep = {k: v for k, v in a.items() if v and k in ("q", "project", "kind")}
+    return render_template("admin/assets/list.html", tiles=tiles[(page - 1) * PER_PAGE:page * PER_PAGE], page=page, pages=max(1, -(-len(tiles) // PER_PAGE)), kinds=KINDS,
+                           counts={k: len(v) for k, v in found.items()}, kind=kind, projects=[p for p in every if p.assets.first()], keep=keep, args=a)
 
 
 def _asset(aid):
@@ -127,27 +173,6 @@ def asset_assign(aid):
     return redirect(url_for("admin.asset", aid=a.id))
 
 
-@admin_bp.route("/assets/assign", methods=["POST"])
-def assets_assign():
-    p = db.session.get(Project, request.form.get("to", 0, type=int))
-    rows = Asset.query.filter(Asset.id.in_(request.form.getlist("asset", type=int)[:PER_PAGE])).all()
-    back = {k: v for k, v in request.args.items() if k in ("q", "project", "category", "status", "models", "show", "page")}
-    if not p or not rows:
-        flash("Tick some assets and choose a project first.", "err")
-    elif request.form.get("do") == "remove":
-        n = [a for a in rows if p in a.projects and a.home_id != p.id]
-        for a in n:
-            a.projects.remove(p)
-        flash(f"{len(n)} removed from {p.name}." + (" Assets made for a project always stay in it." if len(n) < len(rows) else ""), "ok")
-    else:
-        n = [a for a in rows if p not in a.projects]
-        for a in n:
-            a.projects.append(p)
-        flash(f"{len(n)} added to {p.name}.", "ok")
-    db.session.commit()
-    return redirect(url_for("admin.assets", **back))
-
-
 @admin_bp.route("/assets/<int:aid>/file/<int:n>")
 def asset_file(aid, n):
     files = _asset(aid).files
@@ -162,14 +187,22 @@ def asset_file(aid, n):
     return resp
 
 
+@admin_bp.route("/assets/<int:aid>/preview/<int:n>")
+def asset_preview(aid, n):
+    name = _preview((dict(_asset(aid).models).get(n) or abort(404))["store"]) or abort(404)
+    resp = send_from_directory(folder(), name, max_age=60 * 60 * 24 * 30)
+    resp.headers["Cache-Control"] = "private, max-age=2592000"
+    return resp
+
+
 # ---------------------------------------------------------------- Rig studio
 
 @admin_bp.route("/rigs")
 def rigs():
     q = Asset.query.filter(Asset.retired_at.is_(None), Asset.files_json.like("%.glb%"))
-    rows = [a for a in q.order_by(Asset.home_id, Asset.sort) if a.models]
-    rows.sort(key=lambda a: a.category != "characters")                  # the ones most likely to have a skeleton first
-    return render_template("admin/assets/rigs.html", rows=rows, saved=RigEdit.query.order_by(RigEdit.updated_at.desc()).limit(20).all())
+    tiles = gallery(q.order_by(Asset.home_id, Asset.sort).all())["models"]
+    tiles.sort(key=lambda t: t["a"].category != "characters")            # the ones most likely to have a skeleton first
+    return render_template("admin/assets/rigs.html", tiles=tiles, saved=RigEdit.query.order_by(RigEdit.updated_at.desc()).limit(20).all())
 
 
 @admin_bp.route("/assets/<int:aid>/rig/<int:n>")

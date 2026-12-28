@@ -1,0 +1,115 @@
+{
+ "slug": "maths",
+ "version": 1,
+ "order": 3,
+ "icon": "🧮",
+ "group": "Thinking",
+ "name": "Everyday maths",
+ "question": "Can you trust its sums?",
+ "why": "AI writes words, not sums, so this is worth checking before you rely on it.",
+ "marked": "The final answer must be exactly right.",
+ "template": "{question}\n\nFinish with one line in this form:\nAnswer: <your answer>",
+ "items": [
+  {
+   "label": "Splitting a bill",
+   "vars": {
+    "question": "Five friends share a £86.40 meal and add a 12.5% tip. How much does each person pay, in pounds?"
+   },
+   "check": {
+    "type": "number",
+    "value": 19.44
+   }
+  },
+  {
+   "label": "Paint",
+   "vars": {
+    "question": "A room is 5 m by 4 m and 2.5 m high. One door is 2 m by 0.8 m and one window is 1.5 m by 1.2 m. How many square metres of wall need painting?"
+   },
+   "check": {
+    "type": "number",
+    "value": 41.6
+   }
+  },
+  {
+   "label": "Discounts",
+   "vars": {
+    "question": "A £240 coat is reduced by 25%, then by a further 10% off the sale price. What is the final price in pounds?"
+   },
+   "check": {
+    "type": "number",
+    "value": 162
+   }
+  },
+  {
+   "label": "Train time",
+   "vars": {
+    "question": "A train leaves at 22:47 and takes 3 hours 38 minutes. How many minutes after midnight does it arrive?"
+   },
+   "check": {
+    "type": "number",
+    "value": 145
+   }
+  },
+  {
+   "label": "Best value",
+   "vars": {
+    "question": "Shop A sells 750 g of coffee for £9.00. Shop B sells 1.2 kg for £13.80. How many pence cheaper per 100 g is the cheaper shop?"
+   },
+   "check": {
+    "type": "number",
+    "value": 5
+   }
+  },
+  {
+   "label": "Fuel",
+   "vars": {
+    "question": "A car does 45 miles per gallon. Fuel is £1.40 a litre and a gallon is 4.546 litres. What does a 180-mile trip cost in pounds, to the nearest penny?"
+   },
+   "check": {
+    "type": "number",
+    "value": 25.46
+   }
+  },
+  {
+   "label": "Recipe",
+   "vars": {
+    "question": "A recipe for 6 people uses 450 g of flour. You have 1 kg. What is the largest whole number of people you can serve?"
+   },
+   "check": {
+    "type": "number",
+    "value": 13
+   }
+  },
+  {
+   "label": "Savings",
+   "vars": {
+    "question": "You save £50 in January and £15 more each month than the month before. How much have you saved in total by the end of December, in pounds?"
+   },
+   "check": {
+    "type": "number",
+    "value": 1590
+   }
+  },
+  {
+   "label": "Averages",
+   "vars": {
+    "question": "The average of five numbers is 18. Four of them are 12, 25, 17 and 20. What is the fifth number?"
+   },
+   "check": {
+    "type": "number",
+    "value": 16
+   }
+  },
+  {
+   "label": "Fence posts",
+   "vars": {
+    "question": "A straight fence is 36 m long with a post every 3 m, including both ends. How many posts are there?"
+   },
+   "check": {
+    "type": "number",
+    "value": 13
+   }
+  }
+ ],
+ "max_tokens": 8000
+}

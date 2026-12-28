@@ -1,0 +1,21 @@
+{% extends "app/base.html" %}
+{% from "app/_macros.html" import empty with context %}
+{% block title %}Store{% endblock %}
+{% block content %}{% set tone = {'new': 'warn', 'doing': 'acc', 'done': 'ok', 'check': 'err', 'refunded': 'err'} %}
+{% include "admin/store/_tabs.html" %}
+{% for o in rows %}
+<article class="card so{{ ' card--warn' if o.status in ('new', 'check') }}" id="o{{ o.id }}">
+  <div class="card__head"><h2><span class="ref">{{ o.ref }}</span> {{ o.lines | map(attribute='name') | join(', ') }}</h2><span class="so__price">{{ (o.total_pence / 100) | gbp(true) }}</span></div>
+  <p class="so__meta"><span class="badge badge--{{ tone.get(o.status, '') }}">{{ o.status_label }}</span><span class="badge">{{ o.kind_label }}</span>{% if o.test %}<span class="badge">Test, no real money</span>{% endif %}<span class="small muted">{{ (o.paid_at or o.created_at) | ukdate('%-d %b %Y, %H:%M') }}</span></p>
+  <p>{{ o.name }} · <a href="mailto:{{ o.email }}">{{ o.email }}</a></p>
+  {% if o.note %}<p class="small"><b>{{ o.note }}</b></p>{% endif %}
+  {% for x in o.services %}<div class="so__job"><h3>{{ x.name }}{% if x.qty > 1 %} × {{ x.qty }}{% endif %}</h3><dl>{% for q, a in x.answers %}<dt>{{ q }}</dt><dd>{{ a }}</dd>{% else %}<dt>No details given</dt><dd></dd>{% endfor %}</dl></div>{% endfor %}
+  {% if o.services and o.paid_at %}<p class="small muted">{{ 'They asked you to start straight away.' if o.start_now else 'Their 14 days to cancel end on ' ~ ((o.paid_at + timedelta(days=14)) | ukdate) ~ '. Start after that.' }}</p>{% endif %}
+  {% if o.bundles and o.can_download %}<p class="small muted">{{ o.bundles | length }} bundle{{ '' if o.bundles | length == 1 else 's' }}: sent automatically, downloaded {{ o.downloads }} time{{ '' if o.downloads == 1 else 's' }}.</p>{% endif %}
+  <div class="form-actions">{% if o.status in ('new', 'doing', 'check') or (o.services and o.status == 'done') %}<form method="post" action="{{ url_for('admin.store_order_status', oid=o.id) }}" class="row"><input type="hidden" name="back" value="{{ url_for('admin.store_orders', show=show) }}">
+    {% if o.status in ('new', 'check') and o.services %}<button class="btn btn--sm" name="status" value="doing">Start</button>{% endif %}{% if o.status != 'done' %}<button class="btn {{ 'btn--ghost' if o.status != 'doing' }} btn--sm" name="status" value="done">Done</button>{% else %}<button class="btn btn--ghost btn--sm" name="status" value="doing">Reopen</button>{% endif %}</form>{% endif %}
+    {% if o.status != 'unpaid' %}<a class="btn btn--ghost btn--sm" href="{{ url_for('store.order', token=o.token) }}" target="_blank" rel="noopener">What they see ↗</a>{% endif %}
+    {% if o.capture_id %}<span class="small muted">PayPal {{ o.capture_id }}</span>{% endif %}</div>
+</article>
+{% else %}<section class="card">{{ empty('Nothing to do' if show == 'todo' else 'No orders yet') }}</section>{% endfor %}
+{% endblock %}

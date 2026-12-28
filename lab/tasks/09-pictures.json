@@ -1,0 +1,99 @@
+{
+ "slug": "pictures",
+ "version": 1,
+ "order": 9,
+ "icon": "👀",
+ "group": "Seeing",
+ "name": "Read a picture",
+ "question": "Can it understand what it sees?",
+ "why": "Useful for receipts, signs and charts. Not every AI can see, and those that can't skip this one.",
+ "marked": "We drew the pictures ourselves, so we know the right answers.",
+ "template": "{question}\n\nFinish with one line in this form:\nAnswer: <your answer>",
+ "items": [
+  {
+   "label": "Receipt",
+   "vars": {
+    "question": "What is the total on this receipt, in pounds?"
+   },
+   "image": "receipt",
+   "check": {
+    "type": "text",
+    "any": [
+     "14.35",
+     "£14.35"
+    ]
+   }
+  },
+  {
+   "label": "Clock",
+   "vars": {
+    "question": "What time does this clock show? Use H:MM."
+   },
+   "image": "clock",
+   "check": {
+    "type": "text",
+    "any": [
+     "4:40",
+     "04:40",
+     "16:40"
+    ]
+   }
+  },
+  {
+   "label": "Counting",
+   "vars": {
+    "question": "How many red circles are there? Give a number."
+   },
+   "image": "shapes",
+   "check": {
+    "type": "text",
+    "any": [
+     "7",
+     "seven"
+    ]
+   }
+  },
+  {
+   "label": "Bar chart",
+   "vars": {
+    "question": "Which month had the lowest sales?"
+   },
+   "image": "chart",
+   "check": {
+    "type": "text",
+    "any": [
+     "march",
+     "mar"
+    ]
+   }
+  },
+  {
+   "label": "Sign",
+   "vars": {
+    "question": "It is Sunday at 11:00. Can I park here for free? Answer yes or no."
+   },
+   "image": "sign",
+   "check": {
+    "type": "text",
+    "any": [
+     "yes"
+    ]
+   }
+  },
+  {
+   "label": "Directions",
+   "vars": {
+    "question": "Start at the green square and follow the arrows. Which letter do you reach?"
+   },
+   "image": "route",
+   "check": {
+    "type": "text",
+    "any": [
+     "d"
+    ]
+   }
+  }
+ ],
+ "max_tokens": 6000,
+ "needs": "vision"
+}

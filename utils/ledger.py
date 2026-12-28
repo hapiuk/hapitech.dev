@@ -1,11 +1,13 @@
-# utils/ledger.py — every pound in or out, from all three places money is recorded, each counted once:
+# utils/ledger.py — every pound in or out, from all four places money is recorded, each counted once:
 #   1. HapiTech invoices marked paid       (by hand, or by PayPal)
 #   2. payments recorded on a client       (Payment; "invoice" ones are copies of 1, so they're skipped)
 #   3. orders from a project's own shop    (Kindred)
+#   4. orders from the HapiTech store      (test payments are left out)
 import datetime as dt
 
 from models.core import Payment
 from models.projects import PaypalPayment, ShopOrder
+from models.store import StoreOrder
 from models.work import Invoice
 from utils.hapitech_account import get as hapitech
 
@@ -39,12 +41,17 @@ def entries(since=None):
         what = p.job.title if p.job else p.subscription.title if p.subscription else "Payment"
         add(p.paid_at, round(float(p.amount_gbp or 0) * 100), what=what, who=p.account.name, source="HapiTech",
             method=(p.method or "other").capitalize(), ref=p.ref or "", url=url_for("admin.client", slug=p.account.slug, tab="money"))
-    for o in ShopOrder.query.filter(ShopOrder.paid_pence > 0):
+    for o in ShopOrder.query.filter(ShopOrder.paid_pence > 0, ShopOrder.test.is_(False)):
         base = dict(who=o.customer, source=o.project.name, method="PayPal" if o.paypal_ref else "Marked paid", ref=o.paypal_ref or o.external_id,
                     url=url_for("admin.orders") + f"#o{o.id}")
         add(o.paid_at.date() if o.paid_at else None, o.paid_pence, what=f"{o.kind or 'Order'} · {o.title}", **base)
         if o.refunded_at:
             add(o.refunded_at.date(), -o.paid_pence, what=f"Refund · {o.title}", **base)
+    for o in StoreOrder.query.filter(StoreOrder.capture_id.isnot(None), StoreOrder.test.is_(False)):
+        base = dict(who=o.name, source="Store", method="PayPal", ref=o.capture_id, url=url_for("admin.store_orders", show="all") + f"#o{o.id}")
+        add(o.paid_at.date(), o.total_pence, what=f"{o.ref} · {', '.join(x['name'] for x in o.lines)}", **base)
+        if o.refunded_at:
+            add(o.refunded_at.date(), -o.total_pence, what=f"Refund · {o.ref}", **base)
     out.sort(key=lambda e: e["day"], reverse=True)
     return out
 

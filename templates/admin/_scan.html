@@ -1,34 +1,12 @@
-{# "Scan" buttons: copy the collect script and open the page to run it on. scan = routes/admin/reviews.py scan_context() #}
+{# "Scan" buttons. With the HapiTech add-on, one press opens the page and collects; without it, they lead to the install page. #}
 {% macro scan_button(p) -%}
 <a class="btn btn--sm" href="{{ p.url }}" target="_blank" rel="noopener" data-scan="{{ p.source }}">Scan {{ p.label }}</a>
 {%- endmacro %}
-
-{% macro scan_help(scan) -%}
-<div class="scan" id="scan">
-  <p class="small" data-scan-msg role="status" hidden></p>
-  <ol class="notes small">
-    <li>Press Scan. The page opens in a new tab and the script is copied.</li>
-    <li>On Google, open the <b>Reviews</b> tab and sort by <b>Newest</b>. On Facebook, be logged in.</li>
-    <li>Click your <a class="btn btn--sm" href="{{ scan.bookmarklet }}" data-bookmark>HapiTech: collect reviews</a> bookmark (drag it to your bookmarks bar once). No bookmark? Press F12, choose Console, paste and press Enter.</li>
-    <li>Wait for "Done", then press <b>Send to HapiTech</b>. You'll see what's new before it's saved.</li>
-  </ol>
-  {% for key, label in [('google', 'Google'), ('facebook', 'Facebook')] %}<details class="prompt"><summary>{{ label }} script</summary>
-    <button type="button" class="btn btn--ghost btn--sm" data-copy="#script-{{ key }}">Copy</button>
-    <textarea id="script-{{ key }}" class="scan__code" rows="8" readonly aria-label="{{ label }} script">{{ scan.scripts[key] }}</textarea></details>{% endfor %}
-</div>
+{% macro scan_script() -%}
 <script>
-(function () {
-  var msg = document.querySelector("[data-scan-msg]");
-  document.querySelectorAll("[data-bookmark]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); alert("Drag this to your bookmarks bar, then click it on a Google or Facebook reviews page."); }); });
-  document.querySelectorAll("[data-scan]").forEach(function (b) {
-    b.addEventListener("click", function () {              // the link itself opens the page; this only copies the script
-      var name = b.dataset.scan === "google" ? "Google" : "Facebook", say = function (t) { msg.textContent = t; msg.hidden = false; };
-      var code = document.getElementById("script-" + b.dataset.scan).value;
-      if (!navigator.clipboard) return say("Copy the " + name + " script below if you need it.");
-      navigator.clipboard.writeText(code).then(function () { say(name + " script copied. Use your bookmark, or paste it in the console."); },
-        function () { say("Your browser didn't allow the copy. Use the bookmark, or copy the " + name + " script below."); });
-    });
-  });
-})();
+document.addEventListener("click", function (e) {
+  var a = e.target.closest("a[data-scan]");
+  if (a && !document.documentElement.dataset.htAddon) { e.preventDefault(); location.href = "{{ url_for('admin.addon') }}"; }
+});
 </script>
 {%- endmacro %}

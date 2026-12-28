@@ -91,6 +91,7 @@
     return m ? { recommend_pct: +m[1], count: +m[2].replace(/,/g, "") } : {};
   }
 
+  htStatus("collecting reviews. Keep this tab open.");
   console.log("%cHapiTech: collecting Facebook reviews… keep this tab open.", "font-weight:bold");
   const top = summary();
   let still = 0, last = -1;
@@ -99,7 +100,7 @@
     await sleep(600); grab();
     window.scrollBy(0, Math.round(window.innerHeight * 0.6));
     await sleep(1400);
-    if (posts.size === last) still++; else { still = 0; last = posts.size; console.log(`… ${posts.size} reviews so far`); }
+    if (posts.size === last) still++; else { still = 0; last = posts.size; console.log(`… ${posts.size} reviews so far`); htStatus(`${posts.size} reviews so far. Keep this tab open.`); }
   }
   clickAll(/^See more$/i); await sleep(900); grab();
   XMLHttpRequest.prototype.open = xo; XMLHttpRequest.prototype.send = xs; window.fetch = fo;
@@ -110,7 +111,20 @@
   htFinish(out, `${page}-facebook-reviews-${out.copied_at.slice(0, 10)}.json`);
   console.log(`%cDone: ${posts.size} reviews${sum.count ? " (Facebook says " + sum.count + ")" : ""}`, "font-weight:bold;color:green");
 
+/* a small panel that says how it's going */
+function htStatus(text, end) {
+  let p = document.getElementById("ht-status");
+  if (!text) { if (p) p.remove(); return; }
+  if (!p) {
+    p = document.createElement("div"); p.id = "ht-status";
+    p.style.cssText = "position:fixed;z-index:2147483647;right:16px;bottom:16px;max-width:320px;padding:14px 18px;border-radius:14px;background:#16181d;color:#fff;font:600 14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.45)";
+    document.body.appendChild(p);
+  }
+  p.textContent = "HapiTech: " + text;
+  if (end) setTimeout(() => p.remove(), 12000);
+}
 function htFinish(out, filename) {
+  htStatus("");
   const base = (window.__HT_BASE || "").replace(/\/$/, "");
   const save = () => {
     const blob = new Blob([JSON.stringify(out)], { type: "application/json" });

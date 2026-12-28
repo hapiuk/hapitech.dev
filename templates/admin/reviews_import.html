@@ -1,14 +1,13 @@
 {% extends "app/base.html" %}
-{% from "admin/_scan.html" import scan_button, scan_help %}
+{% from "admin/_scan.html" import scan_button, scan_script %}
 {% block title %}Collect reviews{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="{{ url_for('admin.reviews') }}">Reviews</a> / Collect</p>
-<div class="page-top"><div><h1>Collect reviews</h1><p>From your clients' Google and Facebook pages. Running it again only adds what's new.</p></div></div>
+<div class="page-top"><div><h1>Collect reviews</h1><p>From your clients' Google and Facebook pages. Running it again only adds what's new.</p></div><a class="btn btn--ghost btn--sm needs-addon" href="{{ url_for('admin.addon') }}">Install add-on</a></div>
 <section class="card card--flush" style="margin-bottom:16px"><div class="table-wrap"><table class="table"><thead><tr><th>Client</th><th>Last scan</th><th></th></tr></thead><tbody>
 {% for p in pages %}<tr><td><a href="{{ url_for('admin.client', slug=p.account.slug, tab='reviews') }}">{{ p.account.name }}</a></td><td>{{ p.last | ukdate if p.last else 'Never' }}{% if p.new %} <span class="badge badge--warn">Count changed</span>{% elif p.stale %} <span class="badge badge--warn">Due</span>{% endif %}</td><td class="num">{{ scan_button(p) }}</td></tr>
 {% else %}<tr><td colspan="3" class="muted">Add a Google Maps or Facebook address to a client first.</td></tr>{% endfor %}</tbody></table></div></section>
-<section class="card" style="margin-bottom:16px"><div class="card__head"><h2>How to scan</h2></div>{{ scan_help(scan) }}
-  <p class="small muted" style="margin-top:12px">{% if counting %}Google review counts are checked twice a day{% if counted[0] %}, last {{ counted[0] | ago }}{% endif %}.{% if counted[1] %} <b>{{ counted[1] }}</b>{% endif %}{% else %}The twice-daily count check is off until a Google Places key is added (docs/GOOGLE_AND_SOCIAL.md).{% endif %}</p></section>
+{{ scan_script() }}{% if counting %}<p class="small muted" style="margin-bottom:16px">Google review counts are checked twice a day{% if counted[0] %}, last {{ counted[0] | ago }}{% endif %}.{% if counted[1] %} <b>{{ counted[1] }}</b>{% endif %}</p>{% endif %}
 {% if error %}<p class="flash flash--err">{{ error }}</p>{% endif %}
 {% if result %}
 <section class="card card--accent" style="margin-bottom:12px">

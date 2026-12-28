@@ -1,0 +1,105 @@
+[
+ {
+  "key": "2026-12-addon-sign",
+  "title": "Get the review add-on signed for Firefox",
+  "url": "/admin/addon",
+  "note": "Firefox only installs add-ons that Mozilla has signed. It's free and you do it once.\n\n1. Open this page and press Download the add-on.\n2. Open Mozilla's upload page (linked there), log in or make an account, and upload the file. Choose \"On your own\" if it asks how you'll share it.\n3. When it passes, download the signed .xpi and add it on this page.\n\nAfter that, Install add-on on the Overview works in one click."
+ },
+ {
+  "key": "2026-12-paypal-keys",
+  "title": "Test PayPal in the store and Kindred, then go live",
+  "url": "https://developer.paypal.com/dashboard/applications/sandbox",
+  "note": "Your sandbox keys are saved. One PayPal app now covers the store, invoices and Kindred.\n\n1. On your PC, run tools/paypal/switch-on.sh once (in the hapitech-dash folder).\n2. Get a pretend buyer: developer.paypal.com, Testing Tools, Sandbox accounts, the Personal one.\n3. Signed in here, buy a bundle and an hour of support in the store. Both should appear in Store.\n4. Sign in to Kindred as the owner and place an order. You'll get the normal £19.99 checkout while it's in test mode. It should appear in Kindred orders. Decline it to test the refund.\n5. When it all works, make the same app and webhook under Live in PayPal, then run tools/paypal/setup.sh live.\n\nUntil step 5, Kindred customers can order but can't pay. Never paste the keys into chat, email or a task."
+ },
+ {
+  "key": "2026-12-store-prices",
+  "title": "Check the store's prices and services before it opens",
+  "url": "/admin/store?show=products",
+  "note": "I chose the prices, so check them. Press one to change it or hide it.\n\n- Business website with dashboard: £799, then £29.99 a month after the first year\n- Custom website: £449, and one-page website: £199, then £14.99 a month for hosting\n- Android app: £999\n- Support: minimum wage plus 35%, £17.16 an hour now\n- Private AI setup: £129, and AI training: £89\n- Model bundles: 99p each. PayPal keeps roughly a third of a 99p sale, so people buying a few at once is better for you.\n\nAlso check that your Meshy plan was a paid one when the models were made. Free-plan models need a credit to Meshy."
+ },
+ {
+  "key": "2026-12-kindred-mail",
+  "title": "Check that Kindred's order emails reach you",
+  "project": "kindred",
+  "note": "Kindred sends order emails to a + address at hapitech.dev. You said + addresses don't work for you. Send a test to it. If it doesn't arrive, choose a normal address and tell Claude to change it."
+ },
+ {
+  "key": "2026-12-login-sender",
+  "title": "Give login codes their own sending address",
+  "note": "Codes sent from your own address to yourself can land in Sent instead of the inbox.\n\n1. Make a noreply@ mailbox (or alias) with your email host.\n2. On the server, set SMTP_FROM to it in /etc/hapitech/hapitech.env.\n3. Run: sudo systemctl restart hapitech\n4. Log out and back in to check the code arrives."
+ },
+ {
+  "key": "2026-12-places-key",
+  "title": "Decide: switch on the twice-daily Google review check?",
+  "note": "It's built but off. It only checks whether the number of Google reviews has changed, and it can't check Facebook.\n\nIt needs a Google Cloud project with billing and a Places API key. The steps are in docs/GOOGLE_AND_SOCIAL.md. If you'd rather not, mark this done. Scanning works without it."
+ },
+ {
+  "key": "2026-12-pixellab",
+  "title": "Add your Pixel Lab login key",
+  "note": "Pixel Lab was refusing requests when it was last checked, because it had no key. Add your key to its connection settings, then ask Claude to check it."
+ },
+ {
+  "key": "2026-12-verminfront-site",
+  "title": "verminfront.online doesn't open",
+  "project": "verminfront",
+  "url": "https://verminfront.online/",
+  "note": "The address points at your server, but the secure connection fails (checked 28 December). The site hasn't been set up on the server yet: it needs its own database user, which needs sudo.\n\nUntil it opens, hapitech.dev shows VerminFront as \"Being built\" with no link."
+ },
+ {
+  "key": "2026-12-check-home",
+  "title": "Check: Our work and the shorter home page",
+  "check": true,
+  "url": "https://hapitech.dev/#work",
+  "note": "- Press each floating window. Its details should show beside it.\n- Try it on your phone, where you swipe through them.\n- Read the shorter Services, AI and About text. You can change it in My website.\n- To add, hide or re-picture a project: Projects, open it, Edit."
+ },
+ {
+  "key": "2026-12-check-lab",
+  "title": "Check: the new AI Lab",
+  "check": true,
+  "url": "https://hapitech.dev/lab",
+  "note": "- Is it clear to someone new to AI?\n- Filter the tests by topic.\n- Open the game test and play the game Qwen4 made.\n- Open a wrong answer and see if the reason makes sense.\n- Copy a prompt."
+ },
+ {
+  "key": "2026-12-check-assets",
+  "title": "Check: Asset Register pictures",
+  "check": true,
+  "url": "/admin/assets",
+  "note": "- 3D models, Icons and Artwork, with only things that have been made.\n- Press a model: it should open in the Rig studio.\n- Art and files shows its reference and turnaround pictures."
+ },
+ {
+  "key": "2026-12-check-rig",
+  "title": "Check: rig a cat",
+  "check": true,
+  "project": "kindred",
+  "url": "/admin/rigs",
+  "note": "Open Minka, press Bendier spine, Paw joints and Smoother tail, then play an animation. Note anything that looks wrong: which clip, and roughly when."
+ },
+ {
+  "key": "2026-12-check-scan",
+  "title": "Check: scan one client's reviews",
+  "check": true,
+  "url": "/admin/clients/rolands-handyman?tab=reviews",
+  "note": "Do this after installing the add-on. It hasn't been tried on the real Google and Facebook pages while signed in, because only you can do that.\n\nPress Scan Google, wait for it to finish, then press Send to HapiTech. Check the number found against Google's own number. Then do the same for Facebook."
+ },
+ {
+  "key": "2026-12-check-contact",
+  "title": "Check: Contact customers",
+  "check": true,
+  "url": "/admin/updates",
+  "note": "Type part of a name in To, press Enter to add them, then use Send me a test. Nothing goes to a customer until you press Send."
+ },
+ {
+  "key": "2026-12-check-sidebar",
+  "title": "Check: closing sidebar sections",
+  "check": true,
+  "url": "/admin/",
+  "note": "Press a section's name to close or open it. It stays that way on this device. A dot shows on a closed section if something in it needs you."
+ },
+ {
+  "key": "2026-12-check-store",
+  "title": "Check: the store",
+  "check": true,
+  "url": "/store",
+  "note": "Only you can see it until PayPal is live.\n\n- Open a bundle and a service.\n- Put both in the basket and look at the questions it asks.\n- Is anything missing that you'd need to do the job?\n- Is there anything you don't want to offer? Hide it in Store, Products."
+ }
+]

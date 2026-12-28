@@ -15,19 +15,14 @@ def settings():
             from models import db
             from models.core import SystemState
             pp = (request.form.get("support_paypal") or "").strip()[:300]
-            rv = (request.form.get("support_revolut") or "").strip()[:300]
             if pp and not ("@" in pp or pp.startswith("https://")):
                 flash("PayPal: use your PayPal email address, or a link starting with https://", "err")
                 return redirect(url_for("admin.settings"))
-            if rv and not rv.startswith("https://"):
-                flash("Revolut: the link needs to start with https://", "err")
-                return redirect(url_for("admin.settings"))
-            for key, val in (("support_paypal", pp), ("support_revolut", rv)):
-                row = db.session.get(SystemState, key) or SystemState(key=key)
-                row.value = val
-                db.session.add(row)
+            row = db.session.get(SystemState, "support_paypal") or SystemState(key="support_paypal")
+            row.value = pp
+            db.session.add(row)
             db.session.commit()
-            flash("Support options saved." if (pp or rv) else "Support button hidden.", "ok")
+            flash("Saved." if pp else "Support button hidden.", "ok")
             return redirect(url_for("admin.settings"))
         if action == "test-email":
             try:
@@ -48,5 +43,4 @@ def settings():
     return render_template("admin/settings.html", feeds=FEEDS, news=news, per_source=per_source,
                            updated=humanise_age(news.get("fetched_at")),
                            mail_mode=current_app.config.get("MAIL_MODE"),
-                           support_paypal=__import__("utils.plan_value", fromlist=["x"])._setting("support_paypal"),
-                           support_revolut=__import__("utils.plan_value", fromlist=["x"])._setting("support_revolut"))
+                           support_paypal=__import__("utils.plan_value", fromlist=["x"])._setting("support_paypal"))

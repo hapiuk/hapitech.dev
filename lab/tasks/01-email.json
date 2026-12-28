@@ -1,0 +1,127 @@
+{
+ "slug": "email",
+ "version": 1,
+ "order": 1,
+ "icon": "✉️",
+ "group": "Everyday",
+ "name": "Write a tricky email",
+ "question": "Can it write an email you could actually send?",
+ "why": "Following small instructions exactly is what makes an AI useful day to day.",
+ "marked": "A program checks each email: the length, the things it had to mention and the words it was told to avoid.",
+ "template": "Write an email for me.\n\nSituation: {situation}\nIt must mention: {mention}\nKeep it under {max_words} words, not counting the subject line.\nDon't use these words: {avoid}\n\nReply with the email only, starting with a \"Subject:\" line.",
+ "items": [
+  {
+   "label": "Late delivery",
+   "vars": {
+    "situation": "My sofa was due last Friday and nobody has called me. I want a new date.",
+    "mention": "order 48213, Friday",
+    "max_words": 90,
+    "avoid": "disgusted, furious, unacceptable"
+   },
+   "check": {
+    "type": "email",
+    "must": [
+     "order 48213",
+     "Friday"
+    ],
+    "max_words": 90,
+    "avoid": [
+     "disgusted",
+     "furious",
+     "unacceptable"
+    ]
+   }
+  },
+  {
+   "label": "Ask for time off",
+   "vars": {
+    "situation": "I want to ask my manager Priya for two days off to move house.",
+    "mention": "Priya, 14 May, 15 May",
+    "max_words": 80,
+    "avoid": "desperate, sorry, unfortunately"
+   },
+   "check": {
+    "type": "email",
+    "must": [
+     "Priya",
+     "14 May",
+     "15 May"
+    ],
+    "max_words": 80,
+    "avoid": [
+     "desperate",
+     "sorry",
+     "unfortunately"
+    ]
+   }
+  },
+  {
+   "label": "Turn down an invitation",
+   "vars": {
+    "situation": "My friend Marcus has invited me to his birthday but I can't make it. I want to suggest lunch the week after.",
+    "mention": "Marcus, lunch",
+    "max_words": 70,
+    "avoid": "unfortunately, regret, busy"
+   },
+   "check": {
+    "type": "email",
+    "must": [
+     "Marcus",
+     "lunch"
+    ],
+    "max_words": 70,
+    "avoid": [
+     "unfortunately",
+     "regret",
+     "busy"
+    ]
+   }
+  },
+  {
+   "label": "Chase an invoice",
+   "vars": {
+    "situation": "A customer, Mrs Okafor, hasn't paid an invoice that was due two weeks ago. Keep it friendly.",
+    "mention": "Mrs Okafor, £340, INV-0072",
+    "max_words": 90,
+    "avoid": "legal, demand, immediately"
+   },
+   "check": {
+    "type": "email",
+    "must": [
+     "Mrs Okafor",
+     "£340",
+     "INV-0072"
+    ],
+    "max_words": 90,
+    "avoid": [
+     "legal",
+     "demand",
+     "immediately"
+    ]
+   }
+  },
+  {
+   "label": "Complain to the council",
+   "vars": {
+    "situation": "A streetlight outside my house has been broken for a month and the pavement is dark.",
+    "mention": "Linden Road, streetlight",
+    "max_words": 80,
+    "avoid": "ridiculous, useless, disgrace"
+   },
+   "check": {
+    "type": "email",
+    "must": [
+     "Linden Road",
+     "streetlight"
+    ],
+    "max_words": 80,
+    "avoid": [
+     "ridiculous",
+     "useless",
+     "disgrace"
+    ]
+   }
+  }
+ ],
+ "max_tokens": 6000
+}

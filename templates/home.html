@@ -1,6 +1,5 @@
-{# templates/home.html — public homepage (v5: websites + practical AI + IT support for small businesses).
-   In-house products (hapitech.report, hapitech.space, Local AI Benchmark, MOTH//LIGHT) are
-   intentionally not shown for now. Earlier homepages are in git history. #}
+{# templates/home.html — public homepage: websites, practical AI and IT support for small businesses.
+   "Our work" shows the client sites below plus every project with "Show it in Our work" ticked (Admin → Projects). #}
 {% extends "site/base.html" %}
 
 {% block title %}HapiTech: Websites, AI &amp; IT for small businesses{% endblock %}
@@ -77,7 +76,7 @@
           <p class="kicker">Services</p>
           <h2>{% if ed('services.heading1') %}{{ ed('services.heading1') | richtext }}{% else %}What we can help with.{% endif %}</h2>
         </div>
-        <p class="section__lede">{% if ed('services.text1') %}{{ ed('services.text1') | richtext }}{% else %}Websites, AI and IT support, all from the same person.{% endif %}</p>
+        <p class="section__lede">{% if ed('services.text1') %}{{ ed('services.text1') | richtext }}{% else %}All from the same person.{% endif %}</p>
       </header>
 
       <ul class="pillars">
@@ -86,7 +85,7 @@
             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg>
           </span>
           <h3>{% if ed('services.title1') %}{{ ed('services.title1') | richtext }}{% else %}Websites{% endif %}</h3>
-          <p>{% if ed('services.text2') %}{{ ed('services.text2') | richtext }}{% else %}Sites for trades and local businesses: your services, your photos, and quote requests sent to your inbox. Designed, built and hosted.{% endif %}</p>
+          <p>{% if ed('services.text2') %}{{ ed('services.text2') | richtext }}{% else %}Your services, your photos and quote requests sent to your inbox. Designed, built and hosted.{% endif %}</p>
           <a class="pillar__link" href="#work">See our work →</a>
         </li>
         <li class="pillar reveal">
@@ -94,7 +93,7 @@
             <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>
           </span>
           <h3>{% if ed('services.title2') %}{{ ed('services.title2') | richtext }}{% else %}Local AI setups{% endif %}</h3>
-          <p>{% if ed('services.text3') %}{{ ed('services.text3') | richtext }}{% else %}An AI assistant running on a computer in your office. Documents and customer details stay on it, and there are no per-seat subscriptions.{% endif %}</p>
+          <p>{% if ed('services.text3') %}{{ ed('services.text3') | richtext }}{% else %}An AI assistant on a computer in your office. Your documents stay on it.{% endif %}</p>
           <a class="pillar__link" href="#ai">How it works →</a>
         </li>
         <li class="pillar reveal">
@@ -102,7 +101,7 @@
             <svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.2M18 8l-5 8.2"/></svg>
           </span>
           <h3>{% if ed('services.title3') %}{{ ed('services.title3') | richtext }}{% else %}AI workflows{% endif %}</h3>
-          <p>{% if ed('services.text4') %}{{ ed('services.text4') | richtext }}{% else %}Hand repetitive admin, like sorting enquiries, drafting replies and pulling details from documents, to an AI workflow that checks with you before anything important goes out.{% endif %}</p>
+          <p>{% if ed('services.text4') %}{{ ed('services.text4') | richtext }}{% else %}Sorting enquiries, drafting replies, pulling details from documents. It checks with you before anything goes out.{% endif %}</p>
           <a class="pillar__link" href="#ai">Examples →</a>
         </li>
         <li class="pillar reveal">
@@ -110,7 +109,7 @@
             <svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/><path d="M21 7v6"/></svg>
           </span>
           <h3>{% if ed('services.title4') %}{{ ed('services.title4') | richtext }}{% else %}AI introductions{% endif %}</h3>
-          <p>{% if ed('services.text5') %}{{ ed('services.text5') | richtext }}{% else %}A session for you and your team: what AI does well, where it falls short, and which uses fit your business.{% endif %}</p>
+          <p>{% if ed('services.text5') %}{{ ed('services.text5') | richtext }}{% else %}A session for you and your team on what AI does well and where it falls short.{% endif %}</p>
           <a class="pillar__link" href="#ai">What's covered →</a>
         </li>
         <li class="pillar reveal">
@@ -118,7 +117,7 @@
             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
           </span>
           <h3>{% if ed('services.title5') %}{{ ed('services.title5') | richtext }}{% else %}IT support &amp; hardware{% endif %}</h3>
-          <p>{% if ed('services.text6') %}{{ ed('services.text6') | richtext }}{% else %}Computers, Windows, networks and Wi-Fi, printers, and setting up new kit. Hardware work done with electrical safety training.{% endif %}</p>
+          <p>{% if ed('services.text6') %}{{ ed('services.text6') | richtext }}{% else %}Computers, Windows, Wi-Fi, printers and setting up new kit.{% endif %}</p>
           <span class="pillar__tag">Small offices &amp; sole traders</span>
         </li>
         <li class="pillar reveal">
@@ -126,7 +125,7 @@
             <svg viewBox="0 0 24 24"><path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4z"/></svg>
           </span>
           <h3>{% if ed('services.title6') %}{{ ed('services.title6') | richtext }}{% else %}Looking after it{% endif %}</h3>
-          <p>{% if ed('services.text7') %}{{ ed('services.text7') | richtext }}{% else %}Hosting, domains and business email, backups and updates, and changes when you need them. You message the same person who set it up.{% endif %}</p>
+          <p>{% if ed('services.text7') %}{{ ed('services.text7') | richtext }}{% else %}Hosting, domains, business email, backups and changes when you need them.{% endif %}</p>
           <span class="pillar__tag">Ongoing</span>
         </li>
       </ul>
@@ -139,48 +138,45 @@
       <header class="section__head reveal">
         <p class="kicker">AI for small businesses</p>
         <h2>{% if ed('ai.heading1') %}{{ ed('ai.heading1') | richtext }}{% else %}Three ways to use AI.{% endif %}</h2>
-        <p class="section__lede">{% if ed('ai.text1') %}{{ ed('ai.text1') | richtext }}{% else %}Run it on your own hardware, use it to automate admin, or start with an introduction.{% endif %}</p>
+        <p class="section__lede">{% if ed('ai.text1') %}{{ ed('ai.text1') | richtext }}{% else %}On your own hardware, in your admin, or just an introduction.{% endif %}</p>
       </header>
 
       <div class="ai-grid">
         <article class="ai-card reveal">
           <p class="ai-card__label">Private</p>
           <h3>{% if ed('ai.title1') %}{{ ed('ai.title1') | richtext }}{% else %}Local AI setups{% endif %}</h3>
-          <p>{% if ed('ai.text2') %}{{ ed('ai.text2') | richtext }}{% else %}Open AI models running on your own computer or a small server in the office. Data stays on it, it works without the internet, and there's no monthly fee per user.{% endif %}</p>
+          <p>{% if ed('ai.text2') %}{{ ed('ai.text2') | richtext }}{% else %}AI on your own computer or a small office server. It works without the internet, with no monthly fee per user.{% endif %}</p>
           <ul>
             <li>Ask questions of your own price lists, manuals and policies</li>
             <li>Draft quotes, emails and job write-ups from rough notes</li>
             <li>Summarise long documents without uploading them anywhere</li>
-            <li>We pick the hardware, set it up and show you how to use it</li>
           </ul>
         </article>
         <article class="ai-card reveal">
           <p class="ai-card__label">Automation</p>
           <h3>{% if ed('ai.title2') %}{{ ed('ai.title2') | richtext }}{% else %}Agentic workflows{% endif %}</h3>
-          <p>{% if ed('ai.text3') %}{{ ed('ai.text3') | richtext }}{% else %}An agentic workflow is AI that can carry out several steps on its own, like reading, deciding, drafting and filing, with you approving anything that matters.{% endif %}</p>
+          <p>{% if ed('ai.text3') %}{{ ed('ai.text3') | richtext }}{% else %}AI that carries out several steps by itself, with you approving anything that matters.{% endif %}</p>
           <ul>
             <li>Sort website enquiries and draft a reply for you to check</li>
             <li>Pull details out of invoices or forms into a spreadsheet</li>
             <li>Turn job notes and photos into a tidy customer summary</li>
-            <li>Built around the tools you already use, kept simple to change</li>
           </ul>
         </article>
         <article class="ai-card reveal">
           <p class="ai-card__label">Getting started</p>
           <h3>{% if ed('ai.title3') %}{{ ed('ai.title3') | richtext }}{% else %}AI introductions{% endif %}</h3>
-          <p>{% if ed('ai.text4') %}{{ ed('ai.text4') | richtext }}{% else %}A session at your place or online for owners and staff, using your own day-to-day tasks as the examples.{% endif %}</p>
+          <p>{% if ed('ai.text4') %}{{ ed('ai.text4') | richtext }}{% else %}At your place or online, for owners and staff.{% endif %}</p>
           <ul>
             <li>What tools like ChatGPT, Claude and Gemini can and can't do</li>
             <li>Live examples using your own day-to-day tasks</li>
             <li>Simple rules for using AI safely with customer data</li>
-            <li>A short written list of ideas to try in your business</li>
           </ul>
         </article>
       </div>
 
       <p class="callout reveal">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-        <span>What's new in AI, from the labs' own feeds: <a href="/news">AI news</a>.</span>
+        <span>Wondering how good AI is on an ordinary PC? See it write emails, spot mistakes and build a game in our <a href="/lab">AI Lab</a>.</span>
       </p>
     </div>
   </section>
@@ -190,135 +186,31 @@
     <div class="wrap">
       <header class="section__head reveal">
         <p class="kicker">Our work</p>
-        <h2>{% if ed('work.heading1') %}{{ ed('work.heading1') | richtext }}{% else %}Sites we've built and look after.{% endif %}</h2>
-        <p class="section__lede">{% if ed('work.text1') %}{{ ed('work.text1') | richtext }}{% else %}Two client sites, built and hosted by us, and FarmSense, our own project.{% endif %}</p>
+        <h2>{% if ed('work.heading1') %}{{ ed('work.heading1') | richtext }}{% else %}Things we've made.{% endif %}</h2>
       </header>
 
-      <article class="case reveal">
-        <a class="case__shot" href="https://rolandshandyman.co.uk" target="_blank" rel="noopener" aria-label="Visit rolandshandyman.co.uk (opens in a new tab)">
-          <div class="shot__bar" aria-hidden="true"><span></span><span></span><span></span><p>rolandshandyman.co.uk</p></div>
-          <img src="{{ url_for('static', filename='media/work/rolands.webp') }}" alt="Roland's Handyman website homepage" width="1200" height="750" loading="lazy">
-        </a>
-        <div class="case__body">
-          <img class="case__logo" src="{{ url_for('static', filename='media/clients/rolandshandyman.png') }}" alt="" width="48" height="48" loading="lazy">
-          <h3>{% if ed('work.title1') %}{{ ed('work.title1') | richtext }}{% else %}Roland's Handyman{% endif %}</h3>
-          <p class="case__sector">{% if ed('work.text2') %}{{ ed('work.text2') | richtext }}{% else %}Handyman &amp; property maintenance{% endif %}</p>
-          <p>{% if ed('work.text3') %}{{ ed('work.text3') | richtext }}{% else %}A site that walks customers through each service (furniture assembly, wall mounting, minor plumbing and electrical) and ends in a quote request form.{% endif %}</p>
-          <ul class="case__list">
-            <li>Quote form that checks the customer's postcode and estimates any travel charge</li>
-            <li>Before-and-after and project galleries</li>
-            <li>Customer reviews and a service-area map</li>
-            <li>WhatsApp, Facebook and Instagram buttons</li>
-            <li>Branded enquiry emails from the business's own address</li>
-          </ul>
-          <a class="case__link" href="https://rolandshandyman.co.uk" target="_blank" rel="noopener">Visit the site <span aria-hidden="true">↗</span></a>
+      {% set shows = [
+        {'id': 'rolands', 'name': "Roland's Handyman", 'tag': 'Client website', 'bar': 'rolandshandyman.co.uk', 'url': 'https://rolandshandyman.co.uk', 'pic': url_for('static', filename='media/work/rolands.webp'), 'text': 'Handyman and property maintenance. The quote form checks the postcode and works out any travel charge.'},
+        {'id': 'rayg', 'name': 'Ray G Handyman Services', 'tag': 'Client website', 'bar': 'rayghandymanservice.co.uk', 'url': 'https://rayghandymanservice.co.uk', 'pic': url_for('static', filename='media/work/rayg.webp'), 'text': 'Home improvement and renovation, with a gallery of finished jobs and before-and-after photos.'}] %}
+      {% for p in projects if p.picture_url %}{% set _ = shows.append({'id': p.slug, 'name': p.name, 'tag': p.tag or 'Our own project', 'bar': p.name, 'url': p.public_url, 'pic': p.picture_url, 'text': p.summary, 'own': true, 'note': {'testing': 'In testing', 'building': 'Being built'}.get(p.status)}) %}{% endfor %}
+      <div class="show" data-show>
+        <div class="show__stage" data-calm>{% for x in shows %}
+          <button type="button" class="shot show__shot" aria-controls="show-{{ x.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+            <span class="shot__bar" aria-hidden="true"><span></span><span></span><span></span><b>{{ x.bar }}</b></span>
+            <img src="{{ x.pic }}" alt="{{ x.name }}" width="1200" height="750" loading="lazy"></button>{% endfor %}
         </div>
-      </article>
-
-      <article class="case case--flip reveal">
-        <a class="case__shot" href="https://rayghandymanservice.co.uk" target="_blank" rel="noopener" aria-label="Visit rayghandymanservice.co.uk (opens in a new tab)">
-          <div class="shot__bar" aria-hidden="true"><span></span><span></span><span></span><p>rayghandymanservice.co.uk</p></div>
-          <img src="{{ url_for('static', filename='media/work/rayg.webp') }}" alt="Ray G Handyman Services website homepage" width="1200" height="750" loading="lazy">
-        </a>
-        <div class="case__body">
-          <img class="case__logo" src="{{ url_for('static', filename='media/clients/rayg.png') }}" alt="" width="48" height="48" loading="lazy">
-          <h3>{% if ed('work.title2') %}{{ ed('work.title2') | richtext }}{% else %}Ray G Handyman Services{% endif %}</h3>
-          <p class="case__sector">{% if ed('work.text4') %}{{ ed('work.text4') | richtext }}{% else %}Home improvement &amp; renovation{% endif %}</p>
-          <p>{% if ed('work.text5') %}{{ ed('work.text5') | richtext }}{% else %}A full-screen site for a renovation business covering bathrooms, kitchens, carpentry, loft conversions, extensions and paving, with a gallery of finished jobs.{% endif %}</p>
-          <ul class="case__list">
-            <li>Full-screen photo header with a quote request button</li>
-            <li>Project gallery plus before-and-after comparisons</li>
-            <li>Customer reviews and an "About me" section</li>
-            <li>Quote form with postcode check and travel-cost estimate</li>
-            <li>Tap-to-call and WhatsApp for mobile visitors</li>
-          </ul>
-          <a class="case__link" href="https://rayghandymanservice.co.uk" target="_blank" rel="noopener">Visit the site <span aria-hidden="true">↗</span></a>
+        <div class="show__info" aria-live="polite">{% for x in shows %}
+          <article id="show-{{ x.id }}" class="show__item{{ ' is-on' if loop.first }}">
+            <p class="case__sector">{{ x.tag }}{% if x.note %} · {{ x.note }}{% endif %}</p>
+            <h3>{{ x.name }}</h3>
+            <p>{{ x.text or '' }}</p>
+            {% if x.url %}<a class="case__link" href="{{ x.url | replace('https://hapitech.dev/', '/') }}"{% if not x.url.startswith('https://hapitech.dev/') %} target="_blank" rel="noopener"{% endif %}>{{ 'See it' if x.own else 'Visit the site' }} <span aria-hidden="true">{{ '→' if x.url.startswith('https://hapitech.dev/') else '↗' }}</span></a>{% endif %}
+          </article>{% endfor %}
         </div>
-      </article>
-
-      <article class="case case--own reveal">
-        <a class="case__shot" href="/farmsense" aria-label="FarmSense: the WoW addon page">
-          <div class="shot__bar" aria-hidden="true"><span></span><span></span><span></span><p>FarmSense app · Market</p></div>
-          <img src="{{ url_for('static', filename='media/work/farmsense-app.webp') }}" alt="The FarmSense app's Market page: items ranked by gold per hour, with price history and where each item drops" width="1200" height="782" loading="lazy">
-        </a>
-        <div class="case__body">
-          <svg class="case__logo" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><use href="#fs-mark"/></svg>
-          <h3>FarmSense</h3>
-          <p class="case__sector">Our own project · World of Warcraft addon</p>
-          <p>A free addon for WoW Forever. It records gold and XP per hour, ranks what to farm from your own drop rates, shows when items sell best, and has a desktop app for a second screen.</p>
-          <ul class="case__list">
-            <li>Tracks gold, XP and loot automatically as you play</li>
-            <li>Hourly auction house prices from Blizzard's own data, served by our servers</li>
-            <li>Goals, in-game events and a weekly market report</li>
-            <li>Desktop companion app for Windows and Linux</li>
-          </ul>
-          <a class="case__link" href="/farmsense">See FarmSense <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
-
-      <div class="sub-head reveal">
-        <h3>{% if ed('work.title3') %}{{ ed('work.title3') | richtext }}{% else %}What every website includes{% endif %}</h3>
-        <p>{% if ed('work.text6') %}{{ ed('work.text6') | richtext }}{% else %}What the client sites above are built from.{% endif %}</p>
       </div>
 
-      <ul class="features">
-        <li class="feature reveal">
-          <span class="feature__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg>
-          </span>
-          <h3>{% if ed('work.title4') %}{{ ed('work.title4') | richtext }}{% else %}Custom design{% endif %}</h3>
-          <p>{% if ed('work.text7') %}{{ ed('work.text7') | richtext }}{% else %}Built for your business from a blank page, with your logo and colours and your photos front and centre. No page builders.{% endif %}</p>
-        </li>
-        <li class="feature reveal">
-          <span class="feature__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>
-          </span>
-          <h3>{% if ed('work.title5') %}{{ ed('work.title5') | richtext }}{% else %}Quote &amp; enquiry forms{% endif %}</h3>
-          <p>{% if ed('work.text8') %}{{ ed('work.text8') | richtext }}{% else %}Forms that ask the questions you need answered and send a tidy, branded email straight to your inbox.{% endif %}</p>
-        </li>
-        <li class="feature reveal">
-          <span class="feature__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-          </span>
-          <h3>{% if ed('work.title6') %}{{ ed('work.title6') | richtext }}{% else %}Service area &amp; travel costs{% endif %}</h3>
-          <p>{% if ed('work.text9') %}{{ ed('work.text9') | richtext }}{% else %}Customers enter a postcode and see whether they're in your area, and what any extra travel would cost, before they ask.{% endif %}</p>
-        </li>
-        <li class="feature reveal">
-          <span class="feature__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><path d="m6 15 2.5-3 2 2.5M14 15l2-2.5 2.5 2.5"/></svg>
-          </span>
-          <h3>{% if ed('work.title7') %}{{ ed('work.title7') | richtext }}{% else %}Galleries &amp; before/after{% endif %}</h3>
-          <p>{% if ed('work.text10') %}{{ ed('work.text10') | richtext }}{% else %}Photos of finished jobs, laid out to load fast on a phone.{% endif %}</p>
-        </li>
-        <li class="feature reveal">
-          <span class="feature__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>
-          </span>
-          <h3>{% if ed('work.title8') %}{{ ed('work.title8') | richtext }}{% else %}Reviews{% endif %}</h3>
-          <p>{% if ed('work.text11') %}{{ ed('work.text11') | richtext }}{% else %}What past customers said, next to the contact button.{% endif %}</p>
-        </li>
-        <li class="feature reveal">
-          <span class="feature__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
-          </span>
-          <h3>{% if ed('work.title9') %}{{ ed('work.title9') | richtext }}{% else %}Made for phones{% endif %}</h3>
-          <p>{% if ed('work.text12') %}{{ ed('work.text12') | richtext }}{% else %}Tap-to-call, WhatsApp and social buttons, always in reach on a phone.{% endif %}</p>
-        </li>
-        <li class="feature reveal">
-          <span class="feature__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg>
-          </span>
-          <h3>{% if ed('work.title10') %}{{ ed('work.title10') | richtext }}{% else %}Hosting, domain &amp; email{% endif %}</h3>
-          <p>{% if ed('work.text13') %}{{ ed('work.text13') | richtext }}{% else %}We host it on servers we manage, with SSL, backups and updates, and can set up your domain and a business email address.{% endif %}</p>
-        </li>
-        <li class="feature reveal">
-          <span class="feature__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4z"/></svg>
-          </span>
-          <h3>{% if ed('work.title11') %}{{ ed('work.title11') | richtext }}{% else %}Ongoing changes{% endif %}</h3>
-          <p>{% if ed('work.text14') %}{{ ed('work.text14') | richtext }}{% else %}Send new services, photos or prices in a message and the site is updated.{% endif %}</p>
-        </li>
-      </ul>
+      <div class="incl reveal"><h3>{% if ed('work.title3') %}{{ ed('work.title3') | richtext }}{% else %}Every website includes{% endif %}</h3>
+        <ul><li>Custom design</li><li>Quote forms</li><li>Service area and travel costs</li><li>Photo galleries</li><li>Reviews</li><li>Made for phones</li><li>Hosting, domain and email</li><li>Changes when you need them</li></ul></div>
     </div>
   </section>
 
@@ -344,12 +236,12 @@
         <li class="step reveal">
           <p class="step__n">3</p>
           <h3>{% if ed('process.title3') %}{{ ed('process.title3') | richtext }}{% else %}Build &amp; check{% endif %}</h3>
-          <p>{% if ed('process.text3') %}{{ ed('process.text3') | richtext }}{% else %}It's set up and tested before you use it: a website, an AI setup or new hardware.{% endif %}</p>
+          <p>{% if ed('process.text3') %}{{ ed('process.text3') | richtext }}{% else %}Set up and tested before you use it.{% endif %}</p>
         </li>
         <li class="step reveal">
           <p class="step__n">4</p>
           <h3>{% if ed('process.title4') %}{{ ed('process.title4') | richtext }}{% else %}Hand over &amp; look after{% endif %}</h3>
-          <p>{% if ed('process.text4') %}{{ ed('process.text4') | richtext }}{% else %}You're shown how to use it; updates, security and backups carry on afterwards.{% endif %}</p>
+          <p>{% if ed('process.text4') %}{{ ed('process.text4') | richtext }}{% else %}We show you how it works, then keep it updated and backed up.{% endif %}</p>
         </li>
       </ol>
     </div>
@@ -367,10 +259,6 @@
           HapiTech is run by Aaron, who has spent 16 years in IT: systems administration at Rebellion,
           IT and telecoms for NATO sites in Afghanistan with Thales, and senior customer engineering
           for Rolls-Royce with Computacenter.
-        {% endif %}</p>
-        <p>{% if ed('about.text2') %}{{ ed('about.text2') | richtext }}{% else %}
-          HapiTech builds and hosts websites, sets up local AI and AI workflows, and does IT support
-          and hardware for small businesses. Changes go to the same person who built it.
         {% endif %}</p>
         <ul class="about__facts">
           <li><strong>16</strong><span>years in IT</span></li>
@@ -478,7 +366,7 @@
           <p class="kicker">AI news</p>
           <h2>{% if ed('news.heading1') %}{{ ed('news.heading1') | richtext }}{% else %}What's new in AI.{% endif %}</h2>
         </div>
-        <p class="section__lede">{% if ed('news.text1') %}{{ ed('news.text1') | richtext }}{% else %}The latest from frontier AI labs and the local and open-model world, gathered from the publishers' own feeds.{% endif %}</p>
+        <p class="section__lede">{% if ed('news.text1') %}{{ ed('news.text1') | richtext }}{% else %}From the publishers' own feeds.{% endif %}</p>
       </header>
       <div class="news-grid">
         {% for item in news_items %}
@@ -494,7 +382,7 @@
         {% endfor %}
       </div>
       <div class="news-foot">
-        <p>{% if ed('news.text2') %}{{ ed('news.text2') | richtext }}{% else %}Every article is credited and links to the original. All content belongs to its publishers.{% endif %}</p>
+        <p>{% if ed('news.text2') %}{{ ed('news.text2') | richtext }}{% else %}All content belongs to its publishers, and every article links to the original.{% endif %}</p>
         <a href="/news" class="btn btn--ghost btn--sm">All AI news →</a>
       </div>
     </div>

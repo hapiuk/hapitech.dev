@@ -1,0 +1,17 @@
+{% extends "site/base.html" %}{% from "store/_parts.html" import money, cover, add, bar, notices with context %}
+{% block title %}Store | HapiTech{% endblock %}
+{% block meta %}<meta name="description" content="Websites, Android apps, IT support and 3D model bundles from HapiTech, at fixed prices."><link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
+{% block content %}
+<section class="page-head page-head--tight"><div class="wrap"><p class="kicker">Store</p><h1>Fixed prices, made by us.</h1>
+  <nav class="st-jump" aria-label="Store sections">{% for k, label, rows in groups if rows %}<a href="#{{ k }}">{{ label }}</a>{% endfor %}<a class="st-basket" href="{{ url_for('store.view_basket') }}">Basket{% if basket_n %} ({{ basket_n }}){% endif %}</a></nav></div></section>
+<div class="wrap st">{{ bar() }}{{ notices() }}
+{% for k, label, rows in groups if rows %}<section class="st-group" id="{{ k }}"><h2>{{ label }}</h2>
+  {% if k == 'models' %}<p class="st-lede">Game-ready GLB files for Blender, Unity, Unreal, Godot and the web. {{ money(99) }} a bundle, and you can use them in projects you sell.</p>{% endif %}
+  <div class="st-grid{{ ' st-grid--models' if k == 'models' }}">{% for p in rows %}
+    <article class="st-card">{% if p.kind == 'bundle' %}{{ cover(p) }}{% endif %}<div class="st-card__in">
+      <h3><a href="{{ url_for('store.product', slug=p.slug) }}">{{ p.name }}</a></h3><p>{{ p.summary }}</p>
+      {% if p.kind == 'service' %}<ul>{% for x in p.includes[:3] %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+      <div class="st-card__foot"><strong>{{ money(p.pence) }}{% if p.max_qty %} <small>an hour</small>{% endif %}</strong><span>{% if p.kind == 'bundle' %}{{ p['items'] | length }} models{% endif %}</span></div></div></article>{% endfor %}</div></section>{% endfor %}
+{% if not groups | selectattr(2) | list %}<p>Nothing is on sale right now.</p>{% endif %}
+<p class="st-lede">Need something different? <a href="/#contact">Tell us what you're after</a> and we'll send you a quote.</p></div>
+{% endblock %}

@@ -1,0 +1,1251 @@
+{
+ "groups": [
+  [
+   "web",
+   "Websites and apps"
+  ],
+  [
+   "help",
+   "IT support and AI"
+  ],
+  [
+   "models",
+   "3D model bundles"
+  ]
+ ],
+ "products": [
+  {
+   "slug": "business-website",
+   "group": "web",
+   "kind": "service",
+   "name": "Business website with dashboard",
+   "summary": "A website and the tools to run your business from it. The same package our handyman clients use.",
+   "includes": [
+    "Custom design, made for phones first",
+    "Quote request form, with service area and travel costs",
+    "Photo galleries, posts and customer reviews",
+    "Your own dashboard: jobs, quotes, invoices, calendar and visitor numbers",
+    "Change your own text and photos",
+    "Domain, hosting, business email, backups and security updates for the first year",
+    "Privacy and terms pages"
+   ],
+   "ask": [
+    [
+     "business",
+     "Business name",
+     "text",
+     1,
+     ""
+    ],
+    [
+     "phone",
+     "Phone",
+     "tel",
+     0,
+     ""
+    ],
+    [
+     "work",
+     "What does the business do?",
+     "area",
+     1,
+     "Your services and the area you cover"
+    ],
+    [
+     "domain",
+     "Website address you have or want",
+     "text",
+     0,
+     "yourbusiness.co.uk"
+    ],
+    [
+     "likes",
+     "Anything you like or need",
+     "area",
+     0,
+     "Colours, websites you like, must-haves"
+    ]
+   ],
+   "price": 79900,
+   "after": "After the first year, £29.99 a month keeps it running. You can also take the website elsewhere."
+  },
+  {
+   "slug": "custom-website",
+   "group": "web",
+   "kind": "service",
+   "name": "Custom website",
+   "summary": "Designed and built from scratch, without the dashboard.",
+   "includes": [
+    "Custom design, made for phones first",
+    "Up to 6 pages",
+    "Contact form that emails you",
+    "Domain and hosting for the first year",
+    "Two rounds of changes",
+    "The finished files are yours"
+   ],
+   "ask": [
+    [
+     "business",
+     "Business name",
+     "text",
+     1,
+     ""
+    ],
+    [
+     "phone",
+     "Phone",
+     "tel",
+     0,
+     ""
+    ],
+    [
+     "work",
+     "What is the website for?",
+     "area",
+     1,
+     "Who it is for and what it should do"
+    ],
+    [
+     "pages",
+     "Pages you need",
+     "area",
+     0,
+     "Home, About, Services…"
+    ],
+    [
+     "domain",
+     "Website address you have or want",
+     "text",
+     0,
+     "yourbusiness.co.uk"
+    ]
+   ],
+   "price": 44900,
+   "after": "After the first year, hosting is £14.99 a month, or host it anywhere you like."
+  },
+  {
+   "slug": "one-page-website",
+   "group": "web",
+   "kind": "service",
+   "name": "One-page website",
+   "summary": "Who you are, what you do and how to reach you.",
+   "includes": [
+    "One custom page, made for phones first",
+    "Contact form that emails you",
+    "Domain and hosting for the first year",
+    "One round of changes"
+   ],
+   "ask": [
+    [
+     "business",
+     "Business name",
+     "text",
+     1,
+     ""
+    ],
+    [
+     "phone",
+     "Phone",
+     "tel",
+     0,
+     ""
+    ],
+    [
+     "work",
+     "What should the page say?",
+     "area",
+     1,
+     "What you do, prices, opening hours, contact details"
+    ],
+    [
+     "domain",
+     "Website address you have or want",
+     "text",
+     0,
+     "yourbusiness.co.uk"
+    ]
+   ],
+   "price": 19900,
+   "after": "After the first year, hosting is £14.99 a month, or host it anywhere you like."
+  },
+  {
+   "slug": "android-app",
+   "group": "web",
+   "kind": "service",
+   "name": "Android app",
+   "summary": "A custom Android app, from idea to finished file.",
+   "includes": [
+    "Up to 6 screens, designed for you",
+    "Works on phones and tablets",
+    "Tested on a real phone",
+    "Installable app file, plus help publishing it on Google Play",
+    "30 days of fixes"
+   ],
+   "ask": [
+    [
+     "name",
+     "App name or idea",
+     "text",
+     1,
+     ""
+    ],
+    [
+     "work",
+     "What should it do?",
+     "area",
+     1,
+     "The main things someone does in the app"
+    ],
+    [
+     "who",
+     "Who will use it?",
+     "text",
+     0,
+     ""
+    ],
+    [
+     "phone",
+     "Phone",
+     "tel",
+     0,
+     ""
+    ]
+   ],
+   "price": 99900,
+   "after": "Google charges its own fee for a Play developer account. Logins, payments or a server are quoted separately before any work starts."
+  },
+  {
+   "slug": "support-hour",
+   "group": "help",
+   "kind": "service",
+   "name": "IT support, by the hour",
+   "summary": "Help with computers, Windows, Wi-Fi, printers or new kit.",
+   "includes": [
+    "Remote, or on site around Oxford",
+    "Choose how many hours you need"
+   ],
+   "ask": [
+    [
+     "work",
+     "What do you need help with?",
+     "area",
+     1,
+     ""
+    ],
+    [
+     "where",
+     "Remote or on site?",
+     "choice:Remote|On site",
+     1,
+     ""
+    ],
+    [
+     "postcode",
+     "Postcode",
+     "text",
+     0,
+     "For on-site visits"
+    ],
+    [
+     "phone",
+     "Phone",
+     "tel",
+     1,
+     ""
+    ],
+    [
+     "start",
+     "When would you like to start?",
+     "date",
+     1,
+     ""
+    ]
+   ],
+   "hours": 1,
+   "max_qty": 8
+  },
+  {
+   "slug": "support-week",
+   "group": "help",
+   "kind": "service",
+   "name": "IT support, 1 week",
+   "summary": "A full working week of IT support.",
+   "includes": [
+    "37.5 hours, Monday to Friday",
+    "Remote, or on site around Oxford",
+    "A short written summary at the end"
+   ],
+   "ask": [
+    [
+     "business",
+     "Business name",
+     "text",
+     1,
+     ""
+    ],
+    [
+     "work",
+     "What do you need covered?",
+     "area",
+     1,
+     "The work, how many people, what you use"
+    ],
+    [
+     "where",
+     "Remote or on site?",
+     "choice:Remote|On site|Both",
+     1,
+     ""
+    ],
+    [
+     "postcode",
+     "Postcode",
+     "text",
+     0,
+     "For on-site work"
+    ],
+    [
+     "phone",
+     "Phone",
+     "tel",
+     1,
+     ""
+    ],
+    [
+     "start",
+     "When would you like to start?",
+     "date",
+     1,
+     ""
+    ]
+   ],
+   "hours": 37.5
+  },
+  {
+   "slug": "support-two-weeks",
+   "group": "help",
+   "kind": "service",
+   "name": "IT support, 2 weeks",
+   "summary": "Two working weeks, for a move, a rollout or holiday cover.",
+   "includes": [
+    "75 hours, Monday to Friday",
+    "Remote, or on site around Oxford",
+    "A short written summary at the end"
+   ],
+   "ask": [
+    [
+     "business",
+     "Business name",
+     "text",
+     1,
+     ""
+    ],
+    [
+     "work",
+     "What do you need covered?",
+     "area",
+     1,
+     "The work, how many people, what you use"
+    ],
+    [
+     "where",
+     "Remote or on site?",
+     "choice:Remote|On site|Both",
+     1,
+     ""
+    ],
+    [
+     "postcode",
+     "Postcode",
+     "text",
+     0,
+     "For on-site work"
+    ],
+    [
+     "phone",
+     "Phone",
+     "tel",
+     1,
+     ""
+    ],
+    [
+     "start",
+     "When would you like to start?",
+     "date",
+     1,
+     ""
+    ]
+   ],
+   "hours": 75
+  },
+  {
+   "slug": "support-month",
+   "group": "help",
+   "kind": "service",
+   "name": "IT support, 1 month",
+   "summary": "Four working weeks of dedicated IT support.",
+   "includes": [
+    "150 hours, Monday to Friday",
+    "Remote, or on site around Oxford",
+    "A short written summary at the end"
+   ],
+   "ask": [
+    [
+     "business",
+     "Business name",
+     "text",
+     1,
+     ""
+    ],
+    [
+     "work",
+     "What do you need covered?",
+     "area",
+     1,
+     "The work, how many people, what you use"
+    ],
+    [
+     "where",
+     "Remote or on site?",
+     "choice:Remote|On site|Both",
+     1,
+     ""
+    ],
+    [
+     "postcode",
+     "Postcode",
+     "text",
+     0,
+     "For on-site work"
+    ],
+    [
+     "phone",
+     "Phone",
+     "tel",
+     1,
+     ""
+    ],
+    [
+     "start",
+     "When would you like to start?",
+     "date",
+     1,
+     ""
+    ]
+   ],
+   "hours": 150
+  },
+  {
+   "slug": "private-ai-setup",
+   "group": "help",
+   "kind": "service",
+   "name": "Private AI on your PC",
+   "summary": "An AI assistant on your own computer. Your documents stay on it.",
+   "includes": [
+    "We check what your computer can run",
+    "Set up and tested with you, remotely",
+    "30 minutes showing you how to use it",
+    "No monthly fee"
+   ],
+   "ask": [
+    [
+     "pc",
+     "Your computer",
+     "area",
+     1,
+     "Make and model, or the graphics card and memory if you know them"
+    ],
+    [
+     "work",
+     "What would you use it for?",
+     "area",
+     1,
+     ""
+    ],
+    [
+     "phone",
+     "Phone",
+     "tel",
+     0,
+     ""
+    ]
+   ],
+   "price": 12900,
+   "after": "If your computer can't run it well, you get a full refund."
+  },
+  {
+   "slug": "ai-training",
+   "group": "help",
+   "kind": "service",
+   "name": "AI training session",
+   "summary": "What AI does well, where it falls short and how to use it in your work.",
+   "includes": [
+    "90 minutes online, for up to 6 people",
+    "Built around your own work",
+    "A short list of ideas to try afterwards"
+   ],
+   "ask": [
+    [
+     "business",
+     "Business name",
+     "text",
+     1,
+     ""
+    ],
+    [
+     "people",
+     "How many people?",
+     "text",
+     1,
+     ""
+    ],
+    [
+     "work",
+     "What would you like to cover?",
+     "area",
+     0,
+     ""
+    ],
+    [
+     "start",
+     "Preferred date",
+     "date",
+     1,
+     ""
+    ]
+   ],
+   "price": 8900
+  },
+  {
+   "slug": "rat-station-crew",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Rat Station Crew",
+   "summary": "Six uniformed rats to run a wartime airfield.",
+   "price": 99,
+   "items": [
+    [
+     "Sentry",
+     "verminfront:staff_sentry",
+     "staff_sentry.glb"
+    ],
+    [
+     "Fitter",
+     "verminfront:staff_fitter",
+     "staff_fitter.glb"
+    ],
+    [
+     "Engineer",
+     "verminfront:staff_engineer",
+     "staff_engineer.glb"
+    ],
+    [
+     "Plotter",
+     "verminfront:staff_plotter",
+     "staff_plotter.glb"
+    ],
+    [
+     "Radar operator",
+     "verminfront:staff_radar",
+     "staff_radar.glb"
+    ],
+    [
+     "Base rat",
+     "verminfront:rat_base",
+     "rat_base.glb"
+    ]
+   ],
+   "includes": [
+    "Rigged, with Idle, Walk and Run animations",
+    "3,900 to 5,000 triangles each",
+    "Tails are not included"
+   ]
+  },
+  {
+   "slug": "rat-pilots",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Rat Pilots",
+   "summary": "Four rat aircrew in 1940s flying gear.",
+   "price": 99,
+   "items": [
+    [
+     "British pilot",
+     "verminfront:pilot_british",
+     "pilot_british.glb"
+    ],
+    [
+     "American pilot",
+     "verminfront:pilot_american",
+     "pilot_american.glb"
+    ],
+    [
+     "German pilot",
+     "verminfront:pilot_german",
+     "pilot_german.glb"
+    ],
+    [
+     "Japanese pilot",
+     "verminfront:pilot_japanese",
+     "pilot_japanese.glb"
+    ]
+   ],
+   "includes": [
+    "Rigged, with Idle, Walk and Run animations",
+    "3,500 to 4,100 triangles each",
+    "Tails are not included"
+   ]
+  },
+  {
+   "slug": "airfield-buildings",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Airfield Buildings",
+   "summary": "The heart of a 1940s air station.",
+   "price": 99,
+   "items": [
+    [
+     "Hangar",
+     "verminfront:hangar",
+     "hangar.glb"
+    ],
+    [
+     "Engineering workshop",
+     "verminfront:workshop",
+     "workshop.glb"
+    ],
+    [
+     "Operations room",
+     "verminfront:ops",
+     "ops.glb"
+    ],
+    [
+     "Radar station",
+     "verminfront:radar",
+     "radar.glb"
+    ],
+    [
+     "Crew quarters",
+     "verminfront:quarters",
+     "quarters.glb"
+    ]
+   ],
+   "includes": [
+    "Full colour textures"
+   ]
+  },
+  {
+   "slug": "airfield-supply",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Airfield Supply Yard",
+   "summary": "Everything that keeps an air station running.",
+   "price": 99,
+   "items": [
+    [
+     "Supply depot",
+     "verminfront:depot",
+     "depot.glb"
+    ],
+    [
+     "Assembly works",
+     "verminfront:works",
+     "works.glb"
+    ],
+    [
+     "Logistics office",
+     "verminfront:logistics",
+     "logistics.glb"
+    ],
+    [
+     "Warehouse",
+     "verminfront:warehouse",
+     "warehouse.glb"
+    ],
+    [
+     "Fuel tank",
+     "verminfront:fuel_tank",
+     "fuel_tank.glb"
+    ],
+    [
+     "Ammunition store",
+     "verminfront:ammo_store",
+     "ammo_store.glb"
+    ]
+   ],
+   "includes": [
+    "Full colour textures"
+   ]
+  },
+  {
+   "slug": "base-defences",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Base Defences",
+   "summary": "Guns, cover and a searchlight for guarding a base.",
+   "price": 99,
+   "items": [
+    [
+     "Gun pit",
+     "verminfront:aa_gun",
+     "aa_gun.glb"
+    ],
+    [
+     "Small gun pit",
+     "verminfront:kit_aagun_site",
+     "kit_aagun_site.glb"
+    ],
+    [
+     "Pillbox",
+     "verminfront:pillbox",
+     "pillbox.glb"
+    ],
+    [
+     "Blast pen",
+     "verminfront:kit_pen",
+     "kit_pen.glb"
+    ],
+    [
+     "Sandbag wall",
+     "verminfront:sandbags",
+     "sandbags.glb"
+    ],
+    [
+     "Searchlight",
+     "verminfront:searchlight",
+     "searchlight.glb"
+    ]
+   ],
+   "includes": [
+    "Full colour textures"
+   ]
+  },
+  {
+   "slug": "airfield-props",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Airfield Props",
+   "summary": "Small details that make an airfield feel lived in.",
+   "price": 99,
+   "items": [
+    [
+     "Fuel truck",
+     "verminfront:bowser",
+     "bowser.glb"
+    ],
+    [
+     "Windsock",
+     "verminfront:windsock",
+     "windsock.glb"
+    ],
+    [
+     "Flagpole",
+     "verminfront:flag",
+     "flag.glb"
+    ],
+    [
+     "Supply crates",
+     "verminfront:crates",
+     "crates.glb"
+    ],
+    [
+     "Large crate",
+     "verminfront:supply_crate",
+     "supply_crate.glb"
+    ],
+    [
+     "Deckchairs",
+     "verminfront:bench",
+     "bench.glb"
+    ],
+    [
+     "Oak tree",
+     "verminfront:tree",
+     "tree.glb"
+    ]
+   ],
+   "includes": [
+    "Full colour textures"
+   ]
+  },
+  {
+   "slug": "radar-towers",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Radar Towers",
+   "summary": "Three early radar stations for hills and coastlines.",
+   "price": 99,
+   "items": [
+    [
+     "Transmitter mast",
+     "verminfront:kit_chmast",
+     "kit_chmast.glb"
+    ],
+    [
+     "Receiver tower",
+     "verminfront:kit_chrx",
+     "kit_chrx.glb"
+    ],
+    [
+     "Coastal radar",
+     "verminfront:kit_freya",
+     "kit_freya.glb"
+    ]
+   ],
+   "includes": [
+    "Full colour textures"
+   ]
+  },
+  {
+   "slug": "landmarks-harbour",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Landmarks and Harbour",
+   "summary": "Big shapes for a skyline and a working harbour.",
+   "price": 99,
+   "items": [
+    [
+     "Village church",
+     "verminfront:kit_church",
+     "kit_church.glb"
+    ],
+    [
+     "Cathedral",
+     "verminfront:kit_cathedral",
+     "kit_cathedral.glb"
+    ],
+    [
+     "Lighthouse",
+     "verminfront:kit_lighthouse",
+     "kit_lighthouse.glb"
+    ],
+    [
+     "Harbour crane",
+     "verminfront:kit_crane",
+     "kit_crane.glb"
+    ],
+    [
+     "Pier section",
+     "verminfront:kit_pier",
+     "kit_pier.glb"
+    ]
+   ],
+   "includes": [
+    "Full colour textures"
+   ]
+  },
+  {
+   "slug": "country-military-vehicles",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Country and Military Vehicles",
+   "summary": "Five vehicles for 1940s lanes and bases.",
+   "price": 99,
+   "items": [
+    [
+     "Army truck",
+     "verminfront:veh_army",
+     "veh_army.glb"
+    ],
+    [
+     "Motorcycle and sidecar",
+     "verminfront:veh_motorcycle",
+     "veh_motorcycle.glb"
+    ],
+    [
+     "Staff car",
+     "verminfront:veh_staff_car",
+     "veh_staff_car.glb"
+    ],
+    [
+     "Farm tractor",
+     "verminfront:veh_tractor",
+     "veh_tractor.glb"
+    ],
+    [
+     "Horse cart",
+     "verminfront:veh_cart",
+     "veh_cart.glb"
+    ]
+   ],
+   "includes": [
+    "Full colour textures"
+   ]
+  },
+  {
+   "slug": "tintable-village",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Tintable Village",
+   "summary": "A row of English village buildings in neutral grey.",
+   "price": 99,
+   "items": [
+    [
+     "Cottage",
+     "verminfront:kit_cottage",
+     "kit_cottage.glb"
+    ],
+    [
+     "Two-storey house",
+     "verminfront:kit_house",
+     "kit_house.glb"
+    ],
+    [
+     "Terrace",
+     "verminfront:kit_terrace",
+     "kit_terrace.glb"
+    ],
+    [
+     "Shop parade",
+     "verminfront:kit_shops",
+     "kit_shops.glb"
+    ],
+    [
+     "Barn",
+     "verminfront:kit_barn",
+     "kit_barn.glb"
+    ],
+    [
+     "Oast house",
+     "verminfront:kit_oast",
+     "kit_oast.glb"
+    ]
+   ],
+   "includes": [
+    "Grey detail textures, made for you to tint"
+   ]
+  },
+  {
+   "slug": "tintable-town",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Tintable Town and Industry",
+   "summary": "City and trackside pieces in neutral grey.",
+   "price": 99,
+   "items": [
+    [
+     "City block",
+     "verminfront:kit_block",
+     "kit_block.glb"
+    ],
+    [
+     "Factory",
+     "verminfront:kit_factory",
+     "kit_factory.glb"
+    ],
+    [
+     "Harbour warehouse",
+     "verminfront:kit_warehouse",
+     "kit_warehouse.glb"
+    ],
+    [
+     "Rail wagon",
+     "verminfront:kit_wagon",
+     "kit_wagon.glb"
+    ]
+   ],
+   "includes": [
+    "Grey detail textures, made for you to tint"
+   ]
+  },
+  {
+   "slug": "tintable-airfield",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Tintable Airfield",
+   "summary": "Lighter airfield buildings for filling out a map.",
+   "price": 99,
+   "items": [
+    [
+     "Hangar",
+     "verminfront:kit_hangar_field",
+     "kit_hangar_field.glb"
+    ],
+    [
+     "Control tower",
+     "verminfront:kit_watch",
+     "kit_watch.glb"
+    ],
+    [
+     "Barrack hut",
+     "verminfront:kit_hut",
+     "kit_hut.glb"
+    ],
+    [
+     "Nissen hut",
+     "verminfront:nissen",
+     "nissen.glb"
+    ],
+    [
+     "Bell tent",
+     "verminfront:tent",
+     "tent.glb"
+    ]
+   ],
+   "includes": [
+    "Grey detail textures, made for you to tint"
+   ]
+  },
+  {
+   "slug": "tintable-1940s-traffic",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Tintable 1940s Traffic",
+   "summary": "Six vehicles to fill a wartime road.",
+   "price": 99,
+   "items": [
+    [
+     "Saloon car",
+     "verminfront:veh_car",
+     "veh_car.glb"
+    ],
+    [
+     "Delivery van",
+     "verminfront:veh_van",
+     "veh_van.glb"
+    ],
+    [
+     "Lorry",
+     "verminfront:veh_lorry",
+     "veh_lorry.glb"
+    ],
+    [
+     "Bus",
+     "verminfront:veh_bus",
+     "veh_bus.glb"
+    ],
+    [
+     "Petrol tanker",
+     "verminfront:veh_tanker",
+     "veh_tanker.glb"
+    ],
+    [
+     "Ambulance",
+     "verminfront:veh_ambulance",
+     "veh_ambulance.glb"
+    ]
+   ],
+   "includes": [
+    "Grey detail textures, made for you to tint"
+   ]
+  },
+  {
+   "slug": "tintable-french-traffic",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Tintable French Traffic",
+   "summary": "Three French-style vehicles from the 1930s and 40s.",
+   "price": 99,
+   "items": [
+    [
+     "Saloon car",
+     "verminfront:veh_fr_car",
+     "veh_fr_car.glb"
+    ],
+    [
+     "Delivery van",
+     "verminfront:veh_fr_van",
+     "veh_fr_van.glb"
+    ],
+    [
+     "Country bus",
+     "verminfront:veh_fr_bus",
+     "veh_fr_bus.glb"
+    ]
+   ],
+   "includes": [
+    "Grey detail textures, made for you to tint"
+   ]
+  },
+  {
+   "slug": "woodland-foliage",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Woodland Foliage",
+   "summary": "Soft, low-poly trees and plants for a gentle forest.",
+   "price": 99,
+   "items": [
+    [
+     "Round tree",
+     "kindred:soft_canopy_foliage",
+     "forest_tree_a.glb"
+    ],
+    [
+     "Tall tree",
+     "kindred:soft_canopy_foliage",
+     "forest_tree_b.glb"
+    ],
+    [
+     "Spreading tree",
+     "kindred:soft_canopy_foliage",
+     "forest_tree_c.glb"
+    ],
+    [
+     "Pine",
+     "kindred:plot_woodland_accents",
+     "woodland_pine.glb"
+    ],
+    [
+     "Fern",
+     "kindred:plot_woodland_accents",
+     "woodland_fern.glb"
+    ],
+    [
+     "Foxglove",
+     "kindred:plot_woodland_accents",
+     "woodland_spire.glb"
+    ],
+    [
+     "Mossy stone",
+     "kindred:plot_woodland_accents",
+     "woodland_stone.glb"
+    ]
+   ],
+   "includes": [
+    "Low poly, coloured without textures"
+   ]
+  },
+  {
+   "slug": "cottage-garden",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Cottage Garden",
+   "summary": "Flowers, hedges and a cherry tree in bloom.",
+   "price": 99,
+   "items": [
+    [
+     "Cream flower",
+     "kindred:forest_trees_and_wildflowers",
+     "flower_cream.glb"
+    ],
+    [
+     "Gold flower",
+     "kindred:forest_trees_and_wildflowers",
+     "flower_gold.glb"
+    ],
+    [
+     "Lilac flower",
+     "kindred:forest_trees_and_wildflowers",
+     "flower_lilac.glb"
+    ],
+    [
+     "Pink flower",
+     "kindred:forest_trees_and_wildflowers",
+     "flower_pink.glb"
+    ],
+    [
+     "Hedge",
+     "kindred:soft_canopy_foliage",
+     "garden_bush.glb"
+    ],
+    [
+     "Flowering hedge",
+     "kindred:soft_canopy_foliage",
+     "garden_bush_flower.glb"
+    ],
+    [
+     "Cherry tree",
+     "kindred:blossom_hollow_payoff",
+     "blossom_tree.glb"
+    ]
+   ],
+   "includes": [
+    "Low poly, coloured without textures"
+   ]
+  },
+  {
+   "slug": "retro-living-room",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Retro Living Room",
+   "summary": "A cosy mid-century room in five pieces.",
+   "price": 99,
+   "items": [
+    [
+     "Sofa",
+     "kindred:kindred_room",
+     "sofa.glb"
+    ],
+    [
+     "Armchair",
+     "kindred:kindred_room",
+     "armchair.glb"
+    ],
+    [
+     "Coffee table",
+     "kindred:kindred_room",
+     "coffee_table.glb"
+    ],
+    [
+     "Television",
+     "kindred:kindred_room",
+     "tv.glb"
+    ],
+    [
+     "Radio",
+     "kindred:kindred_room",
+     "radio.glb"
+    ]
+   ],
+   "includes": [
+    "Full colour textures"
+   ]
+  },
+  {
+   "slug": "cat-corner",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Cat Corner",
+   "summary": "Three things every cat expects.",
+   "price": 99,
+   "items": [
+    [
+     "Cat tree",
+     "kindred:kindred_room",
+     "cat_tree.glb"
+    ],
+    [
+     "Litter tray",
+     "kindred:kindred_room",
+     "litter_box.glb"
+    ],
+    [
+     "Pet fountain",
+     "kindred:cottage_washware",
+     "fountain.glb"
+    ]
+   ],
+   "includes": [
+    "Low poly"
+   ]
+  },
+  {
+   "slug": "cottage-extras",
+   "group": "models",
+   "kind": "bundle",
+   "name": "Cottage Extras",
+   "summary": "A bath, a sink and somewhere to sit.",
+   "price": 99,
+   "items": [
+    [
+     "Roll-top bath",
+     "kindred:cottage_washware",
+     "bath.glb"
+    ],
+    [
+     "Farmhouse sink",
+     "kindred:cottage_washware",
+     "sink.glb"
+    ],
+    [
+     "Garden bench",
+     "kindred:blossom_hollow_payoff",
+     "hollow_bench.glb"
+    ]
+   ],
+   "includes": [
+    "Low poly, coloured without textures"
+   ]
+  }
+ ]
+}

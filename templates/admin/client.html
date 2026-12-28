@@ -1,6 +1,6 @@
 {% extends "app/base.html" %}
 {% from "app/_macros.html" import stat, status_badge, empty, review_card with context %}
-{% from "admin/_scan.html" import scan_button, scan_help %}
+{% from "admin/_scan.html" import scan_button, scan_script %}
 {% block title %}{{ a.name }}{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="{{ url_for('admin.clients') }}">Clients</a> / {{ a.name }}</p>
@@ -178,7 +178,7 @@
         <label class="field"><span>Amount (£)</span><input name="amount_gbp" inputmode="decimal" required></label>
         <label class="field"><span>Date</span><input type="date" name="paid_at" value="{{ today }}"></label>
         <label class="field"><span>For</span><select name="job_id"><option value="">General / balance</option>{% for j in a.jobs %}<option value="{{ j.id }}">{{ j.title }}</option>{% endfor %}</select></label>
-        <label class="field"><span>Method</span><select name="method">{% for m in ['bank','cash','card','paypal','revolut','other'] %}<option>{{ m }}</option>{% endfor %}</select></label>
+        <label class="field"><span>Method</span><select name="method">{% for m in ['bank','cash','card','paypal','other'] %}<option>{{ m }}</option>{% endfor %}</select></label>
         <label class="field full"><span>Reference <small>optional</small></span><input name="ref"></label>
         {% if a.subscriptions %}<label class="field"><span>For subscription</span><select name="subscription_id"><option value="">—</option>{% for s in a.subscriptions %}<option value="{{ s.id }}">{{ s.title }}</option>{% endfor %}</select></label>
         <label class="check full"><input type="checkbox" name="advance" value="1" checked> <span>Move the subscription's next due date on</span></label>{% endif %}
@@ -314,15 +314,15 @@
 </div>
 
 {% elif tab == 'reviews' %}
+{{ scan_script() }}
 {% set by_src = {} %}{% for r in reviews %}{% set _ = by_src.update({r.source: by_src.get(r.source, 0) + 1}) %}{% endfor %}
 <section class="card src-card" style="margin-bottom:14px">
-  <div class="card__head"><h2>Review sources</h2><span class="small muted">{% if a.reviews_synced_at %}collected {{ a.reviews_synced_at | ago }}{% else %}not collected yet{% endif %}</span></div>
+  <div class="card__head"><h2>Collect reviews</h2><span class="small muted">{% if a.reviews_synced_at %}collected {{ a.reviews_synced_at | ago }}{% else %}not collected yet{% endif %}</span></div>
   <div class="src-rows">
     <div class="src-row">
       <span class="src-chip src-chip--google"><b>G</b> Google</span>
       <span class="src-row__stats">{% if a.google_rating %}<b>{{ a.google_rating }}★</b> · {{ a.google_count }} on Google · {% endif %}{{ by_src.get('google', 0) }} here</span>
       <span class="src-row__acts">{% for p in scan_pages if p.source == 'google' %}{% if p.new %}<span class="badge badge--warn">Count changed</span> {% endif %}{{ scan_button(p) }}{% endfor %}
-        {% if a.google_reviews_url %}<a class="btn btn--ghost btn--sm" href="{{ a.google_reviews_url }}" target="_blank" rel="noopener">Search ↗</a>{% endif %}
         {% if not a.google_maps_url and not a.google_reviews_url %}<span class="small muted">no link yet</span>{% endif %}</span>
     </div>
     <div class="src-row">
@@ -340,7 +340,6 @@
       <div class="form-actions full"><button class="btn btn--sm">Save links</button></div>
     </form>
   </details>
-  <details class="fold" open><summary class="small">How to scan</summary>{{ scan_help(scan) }}</details>
   </div>
 </section>
 <details class="card fold" id="requests" style="margin-bottom:14px" {% if requests_sent | selectattr('state', 'equalto', 'expired') | list %}open{% endif %}>

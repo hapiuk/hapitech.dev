@@ -3,12 +3,15 @@
 {% block content %}
 {% set f = request.form if request.method == 'POST' else none %}
 <div class="page-top"><div><p class="crumbs"><a href="{{ url_for('admin.projects') }}">Projects</a></p><h1>{{ 'Edit ' ~ p.name if p.id else 'Add project' }}</h1></div></div>
-<form method="post" class="card form-card form-grid">
+<form method="post" enctype="multipart/form-data" class="card form-card form-grid">
   <label class="field"><span>Name</span><input name="name" required maxlength="120" value="{{ f.name if f else p.name }}"></label>
   <label class="field"><span>Stage</span><select name="status">{% for k, l in statuses %}<option value="{{ k }}" {{ 'selected' if k == (f.status if f else p.status) }}>{{ l }}</option>{% endfor %}</select></label>
   <label class="field full"><span>What it is</span><input name="summary" maxlength="300" value="{{ (f.summary if f else p.summary) or '' }}"></label>
   <label class="field"><span>Web address</span><input name="url" type="url" maxlength="300" value="{{ (f.url if f else p.url) or '' }}" placeholder="https://"></label>
   <label class="field"><span>Colour</span><input name="colour" type="color" value="{{ f.colour if f else p.colour }}"></label>
+  <label class="field"><span>Kind of thing</span><input name="tag" maxlength="80" value="{{ (f.tag if f else p.tag) or '' }}" placeholder="Android app"></label>
+  <label class="field"><span>Picture{% if p.picture %} <small>choose one to replace it</small>{% endif %}</span><input name="picture" type="file" accept="image/*"></label>
+  <label class="check full"><input type="checkbox" name="on_site" value="1" {{ 'checked' if (f.on_site if f else p.on_site) }}> <span>Show it in Our work on hapitech.dev</span></label>
   <label class="field full"><span>What's next</span><textarea name="next_step" rows="4">{{ (f.next_step if f else p.next_step) or '' }}</textarea></label>
   <div class="form-actions full"><button class="btn btn--sm">Save</button><a class="btn btn--ghost btn--sm" href="{{ url_for('admin.project', slug=p.slug) if p.id else url_for('admin.projects') }}">Cancel</a></div>
 </form>

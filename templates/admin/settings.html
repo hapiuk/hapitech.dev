@@ -7,12 +7,11 @@
   <div class="acc__body"><p class="small muted">There are no passwords. Everyone (you included) logs in with a 6-digit code emailed to them. No password is stored anywhere.</p></div>
 </details>
 <details class="card acc" id="support">
-  <summary class="acc__head"><h2>☕ "Support HapiTech" button</h2><span class="badge {{ 'badge--ok' if support_paypal or support_revolut }}">{{ 'On' if support_paypal or support_revolut else 'Hidden' }}</span><span class="acc__chev" aria-hidden="true"></span></summary>
+  <summary class="acc__head"><h2>☕ "Support HapiTech" button</h2><span class="badge {{ 'badge--ok' if support_paypal }}">{{ 'On' if support_paypal else 'Hidden' }}</span><span class="acc__chev" aria-hidden="true"></span></summary>
   <div class="acc__body">
-    <p class="small muted">A small button on My plan, Friends-plan clients only. It opens a box with these options. When someone picks one, it's noted on their account and you get an email. Leave both blank to hide it.</p>
+    <p class="small muted">A small button on My plan, Friends-plan clients only. When someone uses it, it's noted on their account and you get an email. Leave it blank to hide the button.</p>
     <form method="post" class="stack" style="margin-top:12px"><input type="hidden" name="action" value="support">
       <label class="field"><span>PayPal <small>your PayPal email, or a PayPal.me link</small></span><input name="support_paypal" value="{{ support_paypal }}" placeholder="aaron@hapitech.dev"></label>
-      <label class="field"><span>Revolut <small>a checkout / payment link</small></span><input name="support_revolut" value="{{ support_revolut }}" placeholder="https://checkout.revolut.com/pay/…"></label>
       <div><button class="btn btn--sm">Save</button></div></form>
   </div>
 </details>

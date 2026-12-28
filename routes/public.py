@@ -28,7 +28,9 @@ def index():
             news_items.append(item)
         if len(news_items) == 3:
             break
-    return render_template("home.html", news_items=news_items, updates=_updates(3), reviews=_reviews(6))
+    from models.projects import Project
+    projects = Project.query.filter_by(on_site=True).order_by(Project.sort, Project.name).all()
+    return render_template("home.html", projects=projects, news_items=news_items, updates=_updates(3), reviews=_reviews(6))
 
 
 @public_bp.route("/farmsense")

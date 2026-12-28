@@ -97,15 +97,16 @@
     return m ? { rating: +m[1].replace(",", "."), count: +m[2].replace(/,/g, "") } : {};
   }
 
-  if (!starEls().length) { console.warn("No reviews showing. Open the business's reviews (Search: click the reviews count; Maps: the Reviews tab) and run this again."); return; }
+  if (!starEls().length) { console.warn("No reviews showing. Open the business's reviews (Search: click the reviews count; Maps: the Reviews tab) and run this again."); htStatus("no reviews showing. Open the Reviews tab, then press the HapiTech button again.", true); return; }
   const box = scroller();
+  htStatus("collecting reviews. Keep this tab open.");
   console.log("%cHapiTech: collecting Google reviews… keep this tab open.", "font-weight:bold");
   let still = 0, last = -1;
   for (let i = 0; i < 600 && still < 10; i++) {
     expand(); await sleep(450); grab();
     if (box) box.scrollTop = box.scrollHeight; else window.scrollBy(0, Math.round(window.innerHeight * 0.8));
     await sleep(1300);
-    if (seen.size === last) still++; else { still = 0; last = seen.size; console.log(`… ${seen.size} reviews so far`); }
+    if (seen.size === last) still++; else { still = 0; last = seen.size; console.log(`… ${seen.size} reviews so far`); htStatus(`${seen.size} reviews so far. Keep this tab open.`); }
   }
   expand(); await sleep(800); grab();
   const slug = (business || "google-business").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
@@ -114,7 +115,20 @@
   htFinish(out, `${slug}-google-reviews-${out.copied_at.slice(0, 10)}.json`);
   console.log(`%cDone: ${seen.size} reviews${out.summary.count ? " (Google says " + out.summary.count + ")" : ""}`, "font-weight:bold;color:green");
 
+/* a small panel that says how it's going */
+function htStatus(text, end) {
+  let p = document.getElementById("ht-status");
+  if (!text) { if (p) p.remove(); return; }
+  if (!p) {
+    p = document.createElement("div"); p.id = "ht-status";
+    p.style.cssText = "position:fixed;z-index:2147483647;right:16px;bottom:16px;max-width:320px;padding:14px 18px;border-radius:14px;background:#16181d;color:#fff;font:600 14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.45)";
+    document.body.appendChild(p);
+  }
+  p.textContent = "HapiTech: " + text;
+  if (end) setTimeout(() => p.remove(), 12000);
+}
 function htFinish(out, filename) {
+  htStatus("");
   const base = (window.__HT_BASE || "").replace(/\/$/, "");
   const save = () => {
     const blob = new Blob([JSON.stringify(out)], { type: "application/json" });

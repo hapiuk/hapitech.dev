@@ -110,13 +110,13 @@ def reviews_import():
     from utils import review_count
     from utils.review_collect import pages
     return render_template("admin/reviews_import.html", pages=pages(), clients=clients, result=result, error=error,
-                           scan=scan_context(), counting=review_count.ready(), counted=review_count.status(),
+                           counting=review_count.ready(), counted=review_count.status(),
                            chosen=request.form.get("client") or request.args.get("client"))
 
 
 
 def scan_context():
-    """What templates/admin/_scan.html needs: both scripts and the bookmark."""
+    """Both scripts and the bookmark, for people without the add-on."""
     base = request.url_root.rstrip("/")
     return {"bookmarklet": bookmarklet(),
             "scripts": {key: f"window.__HT_BASE={base!r};\n" + _script(key) for key in ("google", "facebook")}}

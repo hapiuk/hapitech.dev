@@ -1,6 +1,19 @@
 /* shared ending for the review export scripts (inlined by the admin page / build): show a small panel with
    "Send to HapiTech" (opens HapiTech admin and hands the reviews over) and "Download file". */
+/* a small panel that says how it's going */
+function htStatus(text, end) {
+  let p = document.getElementById("ht-status");
+  if (!text) { if (p) p.remove(); return; }
+  if (!p) {
+    p = document.createElement("div"); p.id = "ht-status";
+    p.style.cssText = "position:fixed;z-index:2147483647;right:16px;bottom:16px;max-width:320px;padding:14px 18px;border-radius:14px;background:#16181d;color:#fff;font:600 14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.45)";
+    document.body.appendChild(p);
+  }
+  p.textContent = "HapiTech: " + text;
+  if (end) setTimeout(() => p.remove(), 12000);
+}
 function htFinish(out, filename) {
+  htStatus("");
   const base = (window.__HT_BASE || "").replace(/\/$/, "");
   const save = () => {
     const blob = new Blob([JSON.stringify(out)], { type: "application/json" });

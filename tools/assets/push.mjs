@@ -45,9 +45,11 @@ if (mode === '--dry') process.exit(0)
 if (!out.length || list.projects.some(p => !p.total)) { console.error('A project came back empty, so nothing was sent.'); process.exit(1) }
 
 for (const [name, f] of wanted) { const to = join(files, name); if (!existsSync(to) || statSync(to).size !== f.size) copyFileSync(f.from, to) }
-for (const name of readdirSync(files)) if (!wanted.has(name)) unlinkSync(join(files, name))      // our own staging folder only
+const drawn = n => n.endsWith('.webp') && wanted.has(n.replace(/webp$/, 'glb'))                  // a model's picture, made below
+for (const name of readdirSync(files)) if (!wanted.has(name) && !drawn(name)) unlinkSync(join(files, name))      // our own staging folder only
 writeFileSync(join(stage, 'manifest.json'), JSON.stringify({ version: 1, projects: LIST.map(p => p.id), assets: out }))
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: 'inherit', cwd: HERE })
+run('node', [join(HERE, 'tools/assets/previews.mjs'), files])
 if (mode === '--local') {
   run('rsync', ['-a', files + '/', join(HERE, 'instance/assets') + '/'])
   run('.venv/bin/python', ['-m', 'flask', '--app', 'app', 'import-assets', join(stage, 'manifest.json')])

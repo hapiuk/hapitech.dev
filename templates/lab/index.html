@@ -1,29 +1,46 @@
-{% extends "site/base.html" %}
-{% block title %}HapiTech Lab: local AI benchmarks{% endblock %}
-{% block meta %}<meta name="description" content="How local AI models perform on real tasks on our own hardware: pass rates, speed and time to first token.">{% endblock %}
+{% extends "site/base.html" %}{% from "lab/_parts.html" import ring, row, nums, words %}
+{% block title %}HapiTech Lab: how good is AI on your own PC?{% endblock %}
+{% block meta %}<meta name="description" content="We give free AI models the same everyday jobs on one ordinary gaming PC. See what they got right, play the games they made and copy the prompts."><link rel="stylesheet" href="{{ url_for('static', filename='css/lab.css') }}">{% endblock %}
 {% block content %}
 <section class="page-head page-head--tight"><div class="wrap">
   <p class="kicker">HapiTech Lab</p>
-  <h1>Local AI, tested on real tasks.</h1>
-  <p>We run open models on our own workstation and publish what we measure: whether they got the task right, how fast they answer and how long you wait for the first word. No vendor numbers.</p>
+  <h1>How good is AI on your own PC?</h1>
+  <p>We give free AI models the same everyday jobs, on one gaming PC. No internet, no subscription. Here's how they did.</p>
 </div></section>
-<section class="news-page"><div class="wrap">
-  {% if not prompts %}<p class="empty">No results published yet.</p>{% endif %}
-  {% for p in prompts %}
-  <article class="post" style="margin-bottom:16px">
-    <h2 class="post__title">{{ p.name }}</h2>
-    {% if p.description %}<p class="post__excerpt">{{ p.description }}</p>{% endif %}
-    <div class="table-wrap" style="margin-top:16px"><table class="lab-table">
-      <thead><tr><th>Model</th><th>Passed</th><th>Speed</th><th>First word</th><th></th></tr></thead>
-      <tbody>{% for r in by_prompt[p.slug] %}{% set pr = r.pass_rate %}
-        <tr><td><strong>{{ r.model.display_name }}</strong><br><span class="muted small">{{ r.model.quant or '' }}</span></td>
-          <td>{{ '%d%%' % (pr * 100) if pr is not none else 'Judged by hand' }} <span class="muted small">of {{ r.results|length }}</span></td>
-          <td>{{ '%.0f tok/s' % r.avg('decode_tps') if r.avg('decode_tps') else '—' }}</td>
-          <td>{{ '%.1f s' % (r.avg('ttft_ms') / 1000) if r.avg('ttft_ms') else '—' }}</td>
-          <td><a class="post__src" href="{{ url_for('lab.run', rid=r.id) }}">Details →</a></td></tr>
-      {% endfor %}</tbody></table></div>
-  </article>
-  {% endfor %}
-  <aside class="sources"><h2>How we test</h2><p>Every test is a fixed prompt with a clear pass/fail check, run on one RTX 4070 Ti Super workstation through llama.cpp. Speeds are averages across attempts. Interested in running local AI in your business? <a href="/#contact">Get in touch</a>.</p></aside>
+<section class="lab"><div class="wrap">
+{% if not models %}<p class="empty">New tests are running. Results will show here.</p>{% else %}
+  <div class="lab-models" id="models">{% for x in models %}
+    <article class="lm" data-score="{{ x.score or 0 }}" data-speed="{{ x.wps or 0 }}" data-size="{{ x.gb }}">
+      <header>{{ ring(x.score) }}<div><h2><a href="{{ url_for('lab.model', slug=x.model.slug) }}">{{ x.model.display_name }}</a></h2><p>by {{ x.model.maintainer }}</p></div></header>
+      <p>{{ x.model.blurb }}</p>
+      <ul>{% if x.times %}<li><b>{{ '%.0f' % x.times }}× faster</b> than you can read</li>{% endif %}<li><b>{{ x.right }} of {{ x.total }}</b> checks right</li><li><b>{{ x.best | length }}</b> perfect test{{ '' if x.best | length == 1 else 's' }}</li></ul>
+      <details class="lab-fold"><summary>All the numbers</summary>{{ nums(x) }}</details>
+    </article>{% endfor %}</div>
+
+  <div class="lab-bar"><h2>The tests</h2><div class="chips" role="group" aria-label="Show tests about"><button type="button" aria-pressed="true" data-g="">All</button>{% for g in groups %}<button type="button" aria-pressed="false" data-g="{{ g }}">{{ g }}</button>{% endfor %}</div>
+    {% if models | length > 1 %}<label class="lab-pick">Model <select id="pick"><option value="">All of them</option>{% for x in models %}<option value="{{ x.model.slug }}">{{ x.model.display_name }}</option>{% endfor %}</select></label>
+    <label class="lab-pick">Sort <select id="sort"><option value="score">Best results</option><option value="speed">Fastest</option><option value="size">Smallest</option></select></label>{% endif %}</div>
+  <div class="lab-tests">{% for t in tests %}
+    <article class="lt" data-group="{{ t[0].group }}"><span class="lt__icon" aria-hidden="true">{{ t[0].icon }}</span><h3><a href="{{ url_for('lab.test', slug=t[0].slug) }}">{{ t[0].question }}</a></h3>
+      <div class="lrows">{% for c in t %}{{ row(c, c.model.display_name, url_for('lab.test', slug=c.slug) ~ '#' ~ c.model.slug) }}{% endfor %}</div>
+      {% if t[0].run.prompt.kind == 'html' %}<a class="lt__go" href="{{ url_for('lab.test', slug=t[0].slug) }}">Play it</a>{% elif t[0].run.prompt.kind == 'svg' %}<a class="lt__go" href="{{ url_for('lab.test', slug=t[0].slug) }}">See the drawings</a>{% endif %}</article>{% endfor %}</div>
+{% endif %}
+  <div class="lab-folds">{{ words() }}
+  <details class="lab-fold"><summary>How we test</summary><div class="lab-text"><p>Every model gets the same questions once, with its maker's recommended settings. A program marks the answers, so there's no favouritism. We publish every answer, right or wrong.</p><p>The score out of 100 is the average of the marked tests, each counting the same. These are small tests, so treat a few points' difference as a tie.</p><p>Our PC: RTX 4070 Ti Super graphics card (16 GB), Ryzen 7 9800X3D, 32 GB memory.</p></div></details></div>
+  <p class="lab-end">Want private AI like this in your business? <a href="/#contact">Talk to us</a></p>
 </div></section>
 {% endblock %}
+{% block scripts %}<script>
+(function () {
+  var $ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }, pick = document.getElementById("pick"), sort = document.getElementById("sort");
+  $("[data-g]").forEach(function (b) { b.addEventListener("click", function () {
+    $("[data-g]").forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
+    $(".lt").forEach(function (t) { t.hidden = b.dataset.g && t.dataset.group !== b.dataset.g; });
+  }); });
+  if (pick) pick.addEventListener("change", function () { $(".lrow").forEach(function (r) { r.hidden = pick.value && r.dataset.m !== pick.value; }); });
+  if (sort) sort.addEventListener("change", function () {
+    var k = sort.value, box = document.getElementById("models");
+    $(".lm").sort(function (a, b) { return k === "size" ? a.dataset.size - b.dataset.size : b.dataset[k] - a.dataset[k]; }).forEach(function (m) { box.appendChild(m); });
+  });
+})();
+</script>{% endblock %}

@@ -1,0 +1,95 @@
+{
+ "slug": "tools",
+ "version": 1,
+ "order": 8,
+ "icon": "🛠️",
+ "group": "Making",
+ "name": "Use tools",
+ "question": "Can it look things up instead of guessing?",
+ "why": "This is how AI assistants check a calendar or a stock list for you.",
+ "marked": "It gets three pretend shop tools. It must use the right ones and give the right answer.",
+ "template": "You help run a small shop. Use the tools to look things up. Don't guess.\n\n{question}\n\nFinish with one line in this form:\nAnswer: <your answer>",
+ "items": [
+  {
+   "label": "One lookup",
+   "vars": {
+    "question": "How many blue mugs are in stock? Give a number."
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "17"
+    ],
+    "tools": [
+     "stock"
+    ]
+   }
+  },
+  {
+   "label": "Two lookups",
+   "vars": {
+    "question": "A customer wants 3 blue mugs and 2 tea towels. What is the total in pounds?"
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "36.50",
+     "£36.50",
+     "36.5"
+    ],
+    "tools": [
+     "price"
+    ]
+   }
+  },
+  {
+   "label": "Then decide",
+   "vars": {
+    "question": "Is there enough stock for an order of 20 blue mugs? Answer yes or no."
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "no"
+    ],
+    "tools": [
+     "stock"
+    ]
+   }
+  },
+  {
+   "label": "Follow the trail",
+   "vars": {
+    "question": "What is the price in pounds of the item in order 1042?"
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "6.25",
+     "£6.25"
+    ],
+    "tools": [
+     "order",
+     "price"
+    ]
+   }
+  },
+  {
+   "label": "It isn't there",
+   "vars": {
+    "question": "What does order 9999 contain? If it doesn't exist, answer: no such order"
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "no such order"
+    ],
+    "tools": [
+     "order"
+    ]
+   }
+  }
+ ],
+ "max_tokens": 6000,
+ "needs": "tools"
+}

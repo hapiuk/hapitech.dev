@@ -53,20 +53,41 @@ def _person(name, email):
     return SimpleNamespace(id=None, name=name or "there", contact_name=name or "there", contact_email=email)
 
 
-def _recipients(form, clients, past):
-    """([(client or person, address)], error)"""
-    out = [(c, upd.owner_email(c)) for c in clients if c.slug in form.getlist("to")]
-    missing = [c.name for c, to in out if not to]
-    if missing:
-        return [], f"There's no email address for {', '.join(missing)}. Add one on their client page, or untick them."
-    out += [(_person(n, e), e) for e, n in past if e in form.getlist("past")]
-    other = (form.get("other_email") or "").strip()
-    if other:
-        if not EMAIL.fullmatch(other):
-            return [], "Check the email address under Someone else."
-        out.append((_person((form.get("other_name") or "").strip()[:120], other), other))
-    seen = set()
-    return [r for r in out if not (r[1].lower() in seen or seen.add(r[1].lower()))], None
+def _contacts():
+    """Everyone who can be written to: [{v, name, email, kind}]. v is what the form sends: a client's slug, or an address."""
+    clients = _clients()
+    out = [{"v": c.slug, "name": c.name, "email": upd.owner_email(c), "kind": "Client", "who": c} for c in clients]
+    return out + [{"v": e, "name": n, "email": e, "kind": "Asked for work", "who": _person(n, e)} for e, n in _past(clients)]
+
+
+def _recipients(form):
+    """([(client or person, address)], error). Each "to" is a client's slug, an address, or Name <address>."""
+    known, out, seen = {c["v"]: c for c in _contacts()}, [], set()
+    for v in [x.strip() for x in form.getlist("to") if x.strip()][:500]:
+        c = known.get(v) or known.get(v.lower())
+        if c and not c["email"]:
+            return [], f"There's no email address for {c['name']}. Add one on their client page, or take them out."
+        if not c:
+            m = re.fullmatch(r"(?:(.{1,120}?)\s*<)?([^<>]+?)>?", v)
+            if not m or not EMAIL.fullmatch(m.group(2)):
+                return [], f"“{v[:80]}” isn't a customer or an email address."
+            c = {"who": _person(m.group(1), m.group(2)), "email": m.group(2)}
+        if c["email"].lower() not in seen:
+            seen.add(c["email"].lower())
+            out.append((c["who"], c["email"]))
+    return out, None
+
+
+@admin_bp.route("/updates/people")
+def updates_people():
+    """What the To box suggests: the best eight for what's typed, or every client (?all=1)."""
+    every, words = _contacts(), (request.args.get("q") or "").lower().split()
+    if request.args.get("all"):
+        rows = [c for c in every if c["kind"] == "Client" and c["email"]]
+    else:
+        rows = [c for c in every if all(w in f"{c['name']} {c['email'] or ''}".lower() for w in words)][:8]
+    return jsonify({"people": [{k: c[k] for k in ("v", "name", "email", "kind")} for c in rows],
+                    "clients": sum(c["kind"] == "Client" and bool(c["email"]) for c in every)})
 
 
 def _draft(form):
@@ -98,12 +119,12 @@ def updates():
 
 # ---------------------------------------------------------------- write
 
-def _write_page(draft, to=(), past_to=(), other=("", ""), preview=None):
-    clients = _clients()
+def _write_page(draft, to=(), preview=None):
+    known = {c["v"]: c for c in _contacts()}
+    picked = [{"v": v, "name": known[v]["name"] if v in known else v} for v in dict.fromkeys(to)]
     starters = [{"label": a, "subject": b, "body": c} for a, b, c in STARTERS]
     starters += [{"label": s["title"], "subject": s["title"], "body": s["body"]} for s in upd.sections()]      # docs/client-updates.md
-    return render_template("admin/contact/write.html", show="write", clients=[(c, upd.owner_email(c)) for c in clients], past=_past(clients),
-                           draft=draft, to=to, past_to=past_to, other=other, starters=starters, preview=preview)
+    return render_template("admin/contact/write.html", show="write", picked=picked, draft=draft, starters=starters, preview=preview)
 
 
 def _render(people, sec):
@@ -113,18 +134,17 @@ def _render(people, sec):
 
 @admin_bp.route("/updates/preview", methods=["POST"])
 def updates_preview():
-    clients = _clients()
-    people, _ = _recipients(request.form, clients, _past(clients))
+    people, _ = _recipients(request.form)
     sec = _draft(request.form)
     return jsonify({"html": _render(people, {"title": sec["title"] or "Subject", "body": sec["body"] or "Your message shows here."}),
                     "who": people[0][0].name if people else None, "count": len(people)})
 
 
 def _write():
-    f, clients = request.form, _clients()
+    f = request.form
     sec, action = _draft(f), f.get("action")
-    people, error = _recipients(f, clients, _past(clients))
-    again = dict(to=f.getlist("to"), past_to=f.getlist("past"), other=(f.get("other_name", ""), f.get("other_email", "")))
+    people, error = _recipients(f)
+    again = dict(to=f.getlist("to"))
     if not error and not (sec["title"] and sec["body"]):
         error = "Add a subject and a message."
     if not error and not people and action == "send":

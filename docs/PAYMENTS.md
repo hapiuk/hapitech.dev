@@ -1,11 +1,12 @@
 # Payments: how the money works
 
-Updated 27 Dec 2026. **Admin → Money** shows every payment in one place. Each pound is counted once.
+Updated 28 Dec 2026. **Admin → Money** shows every payment in one place. Each pound is counted once.
 
 | Money from | How it's paid | How it reaches the dashboard |
 |---|---|---|
 | HapiTech invoices | "Pay with PayPal" on the invoice, or bank transfer | PayPal marks it paid by itself. For a transfer, press **Mark paid** |
 | Client payments (upkeep, website work) | As now | You record them on the client's Money tab |
+| Store orders | PayPal in the HapiTech store | Automatic, in **Admin → Store** (docs/STORE.md) |
 | Kindred orders | PayPal on the Kindred website | Copied from Kindred. You accept or decline in **Admin → Kindred orders** |
 
 **Not affected:** invoices that clients (Roland, Ray and so on) send to their own customers. They never get a PayPal button, and that money never touches HapiTech.
@@ -24,7 +25,7 @@ If they close the tab before coming back, PayPal's notification (the webhook) fi
 
 ## 2. Kindred orders
 
-Kindred takes the order and the money itself. The dashboard reads its orders and passes on your answer.
+Kindred takes the order. Its payments go through HapiTech, so one PayPal app, one webhook and one test/live switch cover the store, invoices and Kindred. The dashboard reads its orders and passes on your answer.
 
 | Status | Meaning | What you can do |
 |---|---|---|
@@ -38,38 +39,19 @@ Kindred takes the order and the money itself. The dashboard reads its orders and
 - If Kindred is down, the last copy stays on screen with a note, and nothing is lost.
 - Delivering files is still done with Kindred's own command (see its `website/README.md`).
 
-## 3. Switching it on (once, needs sudo)
+## 3. Switching it on (once, needs your server password)
 
-Nothing below is set yet. Until it is, there's no PayPal button and Kindred orders shows "Not connected yet".
-**Never put these values in the code, in chat or in email.**
+One PayPal app covers the store, HapiTech invoices and Kindred. **Never put its keys in the code, in chat or in email.**
 
-### PayPal on HapiTech invoices
-1. At developer.paypal.com → Apps & Credentials, create an app on your business account. Start with **Sandbox**.
-2. In the app, add a webhook to `https://hapitech.dev/api/v1/paypal/webhook` with these events: `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.REFUNDED`.
-3. Add to `/etc/hapitech/hapitech.env`:
+1. At developer.paypal.com → Apps & Credentials → **Sandbox**, create an app. Add a webhook to `https://hapitech.dev/api/v1/paypal/webhook` with `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED` and `PAYMENT.CAPTURE.REFUNDED`.
+2. Run `tools/paypal/setup.sh`. It asks for the Client ID and Secret, checks them with PayPal and saves them on the server.
+3. Run `tools/paypal/switch-on.sh` once. It updates Kindred, gives both sides the same key and restarts both.
+4. Test with a sandbox buyer (developer.paypal.com → Testing Tools → Sandbox accounts).
+5. When that works, make the same app and webhook under **Live** and run `tools/paypal/setup.sh live`. The store opens, and Kindred follows within a minute.
 
-   ```
-   PAYPAL_CLIENT_ID=...
-   PAYPAL_SECRET=...
-   PAYPAL_WEBHOOK_ID=...
-   PAYPAL_MODE=sandbox
-   ```
-4. `sudo systemctl restart hapitech`, then pay a test invoice with a sandbox account.
-5. When that works, make the same app and webhook under **Live**, swap in the live values and set `PAYPAL_MODE=live`.
+**In test mode only you can pay**, signed in as the owner. The store is hidden from visitors, and Kindred customers can order but not pay until it's live. Test payments are labelled and never counted as money.
 
-Sandbox and Live have different IDs, secrets and webhook IDs. Mixing them is the usual cause of failures.
-
-### Kindred orders
-1. Make one long random key: `openssl rand -hex 32`
-2. Put the **same** line in both `/etc/hapitech/hapitech.env` and `/etc/kindred/kindred.env`:
-
-   ```
-   KINDRED_DASHBOARD_KEY=...
-   ```
-3. `sudo systemctl restart kindred hapitech`
-4. Open Admin → Kindred orders. Use `KINDRED_URL` only if Kindred moves from `https://hapitech.dev/kindred/`.
-
-Kindred needs the version with the dashboard link installed first (branch `dashboard-link`). Its own PayPal settings are separate and live in `/etc/kindred/kindred.env`.
+Settings: `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_MODE` in `/etc/hapitech/hapitech.env`, and the same `KINDRED_DASHBOARD_KEY` there and in `/etc/kindred/kindred.env`. Any `PAYPAL_` lines in Kindred's own file are no longer used.
 
 ## 4. If something's wrong
 
@@ -79,14 +61,14 @@ Kindred needs the version with the dashboard link installed first (branch `dashb
 | "PayPal notifications: Not set up" | `PAYPAL_WEBHOOK_ID` is missing. Payments still work if the customer returns to the invoice |
 | Paid in PayPal, not here | Check the webhook's event log in PayPal. A wrong webhook ID makes us refuse the message |
 | "Kindred answered with an error (404)" | Kindred has no key set (it needs 32+ characters), or it's an older version |
-| "Not allowed" from Kindred | The two keys don't match |
+| "Not allowed" from Kindred, or no PayPal button on Kindred | The two keys don't match, or HapiTech has no PayPal keys |
 | "Couldn't reach Kindred" | `systemctl status kindred` |
 
 `journalctl -u hapitech | grep -E "PAYPAL|KINDRED"` shows what failed. Secrets are never logged.
 
 ## 5. For developers
 
-- `utils/paypal.py` PayPal calls and webhook checks · `utils/invoice_paypal.py` invoice rules · `utils/kindred.py` order copy and actions · `utils/ledger.py` counts each payment once · `routes/admin/money.py` screens and CSV
+- `utils/paypal.py` PayPal calls and webhook checks · `utils/invoice_paypal.py` invoice rules · `utils/kindred.py` order copy and actions · `routes/kindred_pay.py` Kindred's payments (it can only capture or refund Kindred's own) · `utils/ledger.py` counts each payment once · `routes/admin/money.py` screens and CSV
 - Tables: `paypal_payments`, `shop_orders`
 - Webhook messages are verified with PayPal before they're trusted, and a payment is settled once even if the customer's return and the webhook arrive together.
 - Tests: `tests/test_dashboard.py`; Kindred's side: `website/test_server.py` (`DashboardLinkTest`)

@@ -13,7 +13,7 @@
   "type": "text",
   "group": "Top of page",
   "label": "Top of page: heading · “Practical tech for small businesses.”",
-  "default": "Practical tech for small businesses.",
+  "default": "Websites, AI and IT\nfor small businesses.",
   "max_length": 77,
   "sort": 1
  },
@@ -22,7 +22,7 @@
   "type": "longtext",
   "group": "Top of page",
   "label": "Top of page: text · “Sixteen years in IT, now put to work for…”",
-  "default": "Sixteen years in IT, now put to work for small and local businesses: websites that bring\nin enquiries, AI that runs privately on your own hardware, and the everyday IT that keeps it\nall going. One person, plain English, no hard sell.",
+  "default": "Websites built and hosted, AI that runs on your own hardware, and IT support for small and local businesses. Run by Aaron, 16 years in IT.",
   "max_length": 392,
   "sort": 2
  },
@@ -49,7 +49,7 @@
   "type": "longtext",
   "group": "Services",
   "label": "Services: text · “Small businesses rarely need an agency, …”",
-  "default": "Small businesses rarely need an agency, a software subscription and an IT contractor. Often one person who knows all three will do.",
+  "default": "All from the same person.",
   "max_length": 229,
   "sort": 5
  },
@@ -67,7 +67,7 @@
   "type": "longtext",
   "group": "Services",
   "label": "Services: text · “Custom sites for trades and local busine…”",
-  "default": "Custom sites for trades and local businesses that show your work and send quote requests straight to your inbox. Designed, built and hosted.",
+  "default": "Your services, your photos and quote requests sent to your inbox. Designed, built and hosted.",
   "max_length": 244,
   "sort": 7
  },
@@ -85,7 +85,7 @@
   "type": "longtext",
   "group": "Services",
   "label": "Services: text · “An AI assistant running on a computer in…”",
-  "default": "An AI assistant running on a computer in your office, so your documents and customer details never leave the building. No per-seat subscriptions.",
+  "default": "An AI assistant on a computer in your office. Your documents stay on it.",
   "max_length": 252,
   "sort": 9
  },
@@ -103,7 +103,7 @@
   "type": "longtext",
   "group": "Services",
   "label": "Services: text · “Hand repetitive admin, like sorting enqu…”",
-  "default": "Hand repetitive admin, like sorting enquiries, drafting replies and pulling details from documents, to an AI workflow that checks with you before anything important goes out.",
+  "default": "Sorting enquiries, drafting replies, pulling details from documents. It checks with you before anything goes out.",
   "max_length": 298,
   "sort": 11
  },
@@ -121,7 +121,7 @@
   "type": "longtext",
   "group": "Services",
   "label": "Services: text · “A plain-English session for you and your…”",
-  "default": "A plain-English session for you and your team: what AI is good at, where it isn't, and the handful of uses that would actually save your business time.",
+  "default": "A session for you and your team on what AI does well and where it falls short.",
   "max_length": 261,
   "sort": 13
  },
@@ -139,7 +139,7 @@
   "type": "longtext",
   "group": "Services",
   "label": "Services: text · “Computers, Windows, networks and Wi-Fi, …”",
-  "default": "Computers, Windows, networks and Wi-Fi, printers, new kit set up properly. Backed by 16 years in IT and hardware work done with electrical safety training.",
+  "default": "Computers, Windows, Wi-Fi, printers and setting up new kit.",
   "max_length": 268,
   "sort": 15
  },
@@ -157,7 +157,7 @@
   "type": "longtext",
   "group": "Services",
   "label": "Services: text · “Hosting, domains and business email, bac…”",
-  "default": "Hosting, domains and business email, backups and updates, and changes when you need them. You message the same person who set it up.",
+  "default": "Hosting, domains, business email, backups and changes when you need them.",
   "max_length": 231,
   "sort": 17
  },
@@ -166,7 +166,7 @@
   "type": "text",
   "group": "AI",
   "label": "AI: heading · “AI that fits the way you already work.”",
-  "default": "AI that fits the way you already work.",
+  "default": "Three ways to use AI.",
   "max_length": 80,
   "sort": 18
  },
@@ -175,7 +175,7 @@
   "type": "longtext",
   "group": "AI",
   "label": "AI: text · “No hype and no 50-page strategy. We star…”",
-  "default": "No hype and no 50-page strategy. We start with the jobs that eat your week and only bring in AI where it clearly helps.",
+  "default": "On your own hardware, in your admin, or just an introduction.",
   "max_length": 210,
   "sort": 19
  },
@@ -193,7 +193,7 @@
   "type": "longtext",
   "group": "AI",
   "label": "AI: text · “Open AI models running on your own compu…”",
-  "default": "Open AI models running on your own computer or a small server in the office. Your data stays with you, it keeps working if the internet drops, and there's no monthly fee per user.",
+  "default": "AI on your own computer or a small office server. It works without the internet, with no monthly fee per user.",
   "max_length": 306,
   "sort": 21
  },
@@ -211,7 +211,7 @@
   "type": "longtext",
   "group": "AI",
   "label": "AI: text · “An agentic workflow is AI that can carry…”",
-  "default": "An agentic workflow is AI that can carry out several steps on its own, like reading, deciding, drafting and filing, with you approving anything that matters.",
+  "default": "AI that carries out several steps by itself, with you approving anything that matters.",
   "max_length": 271,
   "sort": 23
  },
@@ -229,7 +229,7 @@
   "type": "longtext",
   "group": "AI",
   "label": "AI: text · “A relaxed session at your place or onlin…”",
-  "default": "A relaxed session at your place or online, for owners and staff who keep hearing about AI and want to know if it's worth their time.",
+  "default": "At your place or online, for owners and staff.",
   "max_length": 231,
   "sort": 25
  },
@@ -238,241 +238,25 @@
   "type": "text",
   "group": "Our work",
   "label": "Our work: heading · “Real sites, for real local businesses.”",
-  "default": "Real sites, for real local businesses.",
+  "default": "Things we've made.",
   "max_length": 80,
   "sort": 26
- },
- {
-  "key": "work.text1",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “Both designed from scratch around how th…”",
-  "default": "Both designed from scratch around how the business actually works, then hosted and maintained by us.",
-  "max_length": 180,
-  "sort": 27
- },
- {
-  "key": "work.title1",
-  "type": "text",
-  "group": "Our work",
-  "label": "Our work: title · “Roland's Handyman”",
-  "default": "Roland's Handyman",
-  "max_length": 60,
-  "sort": 28
- },
- {
-  "key": "work.text2",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “Handyman & property maintenance”",
-  "default": "Handyman & property maintenance",
-  "max_length": 69,
-  "sort": 29
- },
- {
-  "key": "work.text3",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “A site that walks customers through each…”",
-  "default": "A site that walks customers through each service (furniture assembly, wall mounting, minor plumbing and electrical) and turns interest into a quote request.",
-  "max_length": 269,
-  "sort": 30
- },
- {
-  "key": "work.title2",
-  "type": "text",
-  "group": "Our work",
-  "label": "Our work: title · “Ray G Handyman Services”",
-  "default": "Ray G Handyman Services",
-  "max_length": 60,
-  "sort": 31
- },
- {
-  "key": "work.text4",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “Home improvement & renovation”",
-  "default": "Home improvement & renovation",
-  "max_length": 66,
-  "sort": 32
- },
- {
-  "key": "work.text5",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “A bold, full-screen site for a renovatio…”",
-  "default": "A bold, full-screen site for a renovation business covering bathrooms, kitchens, carpentry, loft conversions, extensions and paving, built to show off finished jobs.",
-  "max_length": 284,
-  "sort": 33
  },
  {
   "key": "work.title3",
   "type": "text",
   "group": "Our work",
   "label": "Our work: title · “What every website includes”",
-  "default": "What every website includes",
+  "default": "Every website includes",
   "max_length": 63,
   "sort": 34
- },
- {
-  "key": "work.text6",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “The same building blocks behind the site…”",
-  "default": "The same building blocks behind the sites above, shaped around your trade and your area.",
-  "max_length": 160,
-  "sort": 35
- },
- {
-  "key": "work.title4",
-  "type": "text",
-  "group": "Our work",
-  "label": "Our work: title · “Custom design”",
-  "default": "Custom design",
-  "max_length": 60,
-  "sort": 36
- },
- {
-  "key": "work.text7",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “Built for your business from a blank pag…”",
-  "default": "Built for your business from a blank page, with your logo and colours and your photos front and centre. No page builders.",
-  "max_length": 213,
-  "sort": 37
- },
- {
-  "key": "work.title5",
-  "type": "text",
-  "group": "Our work",
-  "label": "Our work: title · “Quote & enquiry forms”",
-  "default": "Quote & enquiry forms",
-  "max_length": 60,
-  "sort": 38
- },
- {
-  "key": "work.text8",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “Forms that ask the questions you need an…”",
-  "default": "Forms that ask the questions you need answered and send a tidy, branded email straight to your inbox.",
-  "max_length": 181,
-  "sort": 39
- },
- {
-  "key": "work.title6",
-  "type": "text",
-  "group": "Our work",
-  "label": "Our work: title · “Service area & travel costs”",
-  "default": "Service area & travel costs",
-  "max_length": 63,
-  "sort": 40
- },
- {
-  "key": "work.text9",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “Customers enter a postcode and see wheth…”",
-  "default": "Customers enter a postcode and see whether they're in your area, and what any extra travel would cost, before they ask.",
-  "max_length": 210,
-  "sort": 41
- },
- {
-  "key": "work.title7",
-  "type": "text",
-  "group": "Our work",
-  "label": "Our work: title · “Galleries & before/after”",
-  "default": "Galleries & before/after",
-  "max_length": 60,
-  "sort": 42
- },
- {
-  "key": "work.text10",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “Your finished jobs are your best advert.…”",
-  "default": "Your finished jobs are your best advert. We lay them out so they load fast and look sharp on a phone.",
-  "max_length": 181,
-  "sort": 43
- },
- {
-  "key": "work.title8",
-  "type": "text",
-  "group": "Our work",
-  "label": "Our work: title · “Reviews”",
-  "default": "Reviews",
-  "max_length": 60,
-  "sort": 44
- },
- {
-  "key": "work.text11",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “Show what past customers have said, righ…”",
-  "default": "Show what past customers have said, right next to the button that gets new ones in touch.",
-  "max_length": 162,
-  "sort": 45
- },
- {
-  "key": "work.title9",
-  "type": "text",
-  "group": "Our work",
-  "label": "Our work: title · “Made for phones”",
-  "default": "Made for phones",
-  "max_length": 60,
-  "sort": 46
- },
- {
-  "key": "work.text12",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “Most customers find you on their phone. …”",
-  "default": "Most customers find you on their phone. Tap-to-call, WhatsApp and social buttons are always within reach.",
-  "max_length": 188,
-  "sort": 47
- },
- {
-  "key": "work.title10",
-  "type": "text",
-  "group": "Our work",
-  "label": "Our work: title · “Hosting, domain & email”",
-  "default": "Hosting, domain & email",
-  "max_length": 60,
-  "sort": 48
- },
- {
-  "key": "work.text13",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “We host it on servers we manage, with SS…”",
-  "default": "We host it on servers we manage, with SSL, backups and updates, and can set up your domain and a business email address.",
-  "max_length": 212,
-  "sort": 49
- },
- {
-  "key": "work.title11",
-  "type": "text",
-  "group": "Our work",
-  "label": "Our work: title · “Ongoing changes”",
-  "default": "Ongoing changes",
-  "max_length": 60,
-  "sort": 50
- },
- {
-  "key": "work.text14",
-  "type": "longtext",
-  "group": "Our work",
-  "label": "Our work: text · “New service, new photos, new prices? Sen…”",
-  "default": "New service, new photos, new prices? Send a message and it gets done. No logins to learn, no plugins to update.",
-  "max_length": 197,
-  "sort": 51
  },
  {
   "key": "process.heading1",
   "type": "text",
   "group": "How it works",
   "label": "How it works: heading · “From a quick chat to something that work…”",
-  "default": "From a quick chat to something that works and keeps working.",
+  "default": "How a job runs.",
   "max_length": 116,
   "sort": 52
  },
@@ -490,7 +274,7 @@
   "type": "longtext",
   "group": "How it works",
   "label": "How it works: text · “Tell us about your business and what's s…”",
-  "default": "Tell us about your business and what's slowing you down. No jargon needed, and no obligation.",
+  "default": "Tell us about your business and what you'd like done.",
   "max_length": 168,
   "sort": 54
  },
@@ -508,7 +292,7 @@
   "type": "longtext",
   "group": "How it works",
   "label": "How it works: text · “You get a clear suggestion of what's wor…”",
-  "default": "You get a clear suggestion of what's worth doing, what it costs and what isn't worth doing yet.",
+  "default": "A written plan: what to do, what it costs, and what can wait.",
   "max_length": 172,
   "sort": 56
  },
@@ -526,7 +310,7 @@
   "type": "longtext",
   "group": "How it works",
   "label": "How it works: text · “We set it up and test it properly, wheth…”",
-  "default": "We set it up and test it properly, whether that's a website, an AI setup or new hardware, before you rely on it.",
+  "default": "Set up and tested before you use it.",
   "max_length": 199,
   "sort": 58
  },
@@ -544,7 +328,7 @@
   "type": "longtext",
   "group": "How it works",
   "label": "How it works: text · “We show you how to use it, then keep it …”",
-  "default": "We show you how to use it, then keep it secure and up to date. You always know who to call.",
+  "default": "We show you how it works, then keep it updated and backed up.",
   "max_length": 165,
   "sort": 60
  },
@@ -553,7 +337,7 @@
   "type": "text",
   "group": "About",
   "label": "About: heading · “You deal with the person who does the wo…”",
-  "default": "You deal with the person who does the work.",
+  "default": "Aaron, 16 years in IT.",
   "max_length": 88,
   "sort": 61
  },
@@ -562,25 +346,16 @@
   "type": "longtext",
   "group": "About",
   "label": "About: text · “HapiTech is run by Aaron, who has spent …”",
-  "default": "HapiTech is run by Aaron, who has spent 16 years in IT: systems administration at Rebellion,\nIT and telecoms for NATO sites in Afghanistan with Thales, and senior customer engineering\nfor Rolls-Royce with Computacenter.",
+  "default": "HapiTech is run by Aaron, who has spent 16 years in IT: systems administration at Rebellion, IT and telecoms for NATO sites in Afghanistan with Thales, and senior customer engineering for Rolls-Royce with Computacenter.",
   "max_length": 370,
   "sort": 62
- },
- {
-  "key": "about.text2",
-  "type": "longtext",
-  "group": "About",
-  "label": "About: text · “These days that experience goes into sma…”",
-  "default": "These days that experience goes into small businesses: websites that run on properly managed\nservers, AI set up carefully and privately, and IT that's done right the first time. When you\nwant something changed, you message the same person who built it.",
-  "max_length": 423,
-  "sort": 63
  },
  {
   "key": "updates.heading1",
   "type": "text",
   "group": "Updates",
   "label": "Updates: heading · “What we've been up to.”",
-  "default": "What we've been up to.",
+  "default": "Recent work.",
   "max_length": 60,
   "sort": 64
  },
@@ -607,7 +382,7 @@
   "type": "longtext",
   "group": "Reviews",
   "label": "Reviews: text · “Real reviews from the businesses we work…”",
-  "default": "Real reviews from the businesses we work with.",
+  "default": "From businesses we've worked with.",
   "max_length": 93,
   "sort": 67
  },
@@ -625,7 +400,7 @@
   "type": "longtext",
   "group": "AI news",
   "label": "AI news: text · “The latest from frontier AI labs and the…”",
-  "default": "The latest from frontier AI labs and the local and open-model world, gathered from the publishers' own feeds.",
+  "default": "From the publishers' own feeds.",
   "max_length": 194,
   "sort": 69
  },
@@ -634,7 +409,7 @@
   "type": "longtext",
   "group": "AI news",
   "label": "AI news: text · “Every article is credited and links to t…”",
-  "default": "Every article is credited and links to the original. All content belongs to its publishers.",
+  "default": "All content belongs to its publishers, and every article links to the original.",
   "max_length": 165,
   "sort": 70
  },
@@ -652,7 +427,7 @@
   "type": "longtext",
   "group": "Get in touch",
   "label": "Get in touch: text · “A new website, a first look at AI, or a …”",
-  "default": "A new website, a first look at AI, or a computer that just needs sorting. Send a few details and you'll hear back from Aaron directly.",
+  "default": "A website, an AI setup or IT help. Send a few details and Aaron will reply.",
   "max_length": 234,
   "sort": 72
  }

@@ -12,7 +12,7 @@ from test_platform import _form, _login, _outbox, app  # noqa: F401  (app is the
 def admin(app):  # noqa: F811
     from utils.assets import ensure_projects
     with app.app_context():
-        assert ensure_projects() == 2 and ensure_projects() == 0
+        assert ensure_projects() == 4 and ensure_projects() == 0
     c = app.test_client()
     _login(c, "admin@test")
     return c
@@ -58,7 +58,7 @@ class FakePayPal:
     def __init__(self, monkeypatch):
         from utils import paypal
         self.made, self.pence, self.currency, self.captures = [], None, "GBP", 0
-        for k, v in dict(PAYPAL_CLIENT_ID="id", PAYPAL_SECRET="secret", PAYPAL_WEBHOOK_ID="wh").items():
+        for k, v in dict(PAYPAL_CLIENT_ID="id", PAYPAL_SECRET="secret", PAYPAL_WEBHOOK_ID="wh", PAYPAL_MODE="live").items():
             monkeypatch.setenv(k, v)
         monkeypatch.setattr(paypal, "create_order", self.create)
         monkeypatch.setattr(paypal, "capture", self.capture)
@@ -160,12 +160,12 @@ def test_webhook(app, admin, monkeypatch):  # noqa: F811
 
 def _order(**kw):
     return dict(dict(id="a" * 16, email="cat@test", name="Tibbles", kind="New cat", status="Review", created=1798000000, price_pence=1999,
-                     paid_pence=1999, paid_at=1798000100, refunded_at=None, voucher=None, capture="CAPK"), **kw)
+                     paid_pence=1999, paid_at=1798000100, refunded_at=None, voucher=None, capture="CAPK", test=False), **kw)
 
 
 def test_kindred_orders(app, admin, monkeypatch):  # noqa: F811
     from utils import kindred
-    assert "Connect Kindred" in admin.get("/admin/orders").get_data(as_text=True)
+    assert "Not connected yet" in admin.get("/admin/orders").get_data(as_text=True)
     monkeypatch.setenv("KINDRED_DASHBOARD_KEY", "k" * 40)
     shop, calls = [_order(), _order(id="b" * 16, name="Momo", status="Awaiting payment", paid_pence=None, paid_at=None, capture=None)], []
 
@@ -236,23 +236,31 @@ def register(app, admin, tmp_path):  # noqa: F811
     return admin
 
 
-def test_asset_register(app, register):  # noqa: F811
+def test_asset_register(app, register, tmp_path):  # noqa: F811
     from utils.assets import load
-    assert "Rat" in register.get("/admin/assets?project=verminfront&category=characters&status=complete&q=rat&models=1").get_data(as_text=True)
-    assert "No assets match" in register.get("/admin/assets?project=kindred").get_data(as_text=True)
+    extra = [dict(id="verminfront:fuel", project="verminfront", name="Fuel", category="icons", status="complete", files=[dict(label="i", path="i.png", kind="image", size=5, store="c" * 32 + ".png")]),
+             dict(id="verminfront:plan", project="verminfront", name="Only planned", category="props", status="prompt", files=[]),
+             dict(id="verminfront:song", project="verminfront", name="Song", category="audio", status="complete", files=[dict(label="s", path="s.mp3", kind="audio", size=5, store="d" * 32 + ".mp3")])]
+    with app.app_context():
+        load({**_manifest("rat", "cat"), "assets": _manifest("rat", "cat")["assets"] + extra})
+    page = register.get("/admin/assets?q=rat").get_data(as_text=True)
+    assert "Rat" in page and "/admin/assets/1/rig/1" in page and "/admin/assets/1/file/0" in page       # no drawn picture yet: its art
+    (tmp_path / "assets" / ("a" * 32 + ".webp")).write_bytes(b"drawn")
+    assert "/admin/assets/1/preview/1" in register.get("/admin/assets").get_data(as_text=True)
+    assert register.get("/admin/assets/1/preview/1").data == b"drawn" and register.get("/admin/assets/1/preview/0").status_code == 404
+    every = "".join(register.get(f"/admin/assets?kind={k}").get_data(as_text=True) for k in ("models", "icons", "art"))
+    assert "Fuel" in every and "Only planned" not in every and "Song" not in every
+    assert "Nothing here" in register.get("/admin/assets?project=kindred").get_data(as_text=True)
     page = register.get("/admin/assets/1").get_data(as_text=True)
     assert "&lt;script&gt;x" in page and "Open in Rig studio" in page
     _form(register, "/admin/assets/1/projects", {"project": "1"}, page="/admin/assets/1")
-    _form(register, "/admin/assets/assign", {"asset": "2", "to": "1", "do": "add"}, page="/admin/assets")
-    page = register.get("/admin/assets?project=kindred").get_data(as_text=True)
-    assert "Rat" in page and "Cat" in page
+    assert "Rat" in register.get("/admin/assets?project=kindred").get_data(as_text=True)
     with app.app_context():                                                 # a later sync keeps the assignment, retires what's gone
-        assert load(_manifest("rat")) == {"added": 0, "updated": 1, "retired": 1}
+        assert load(_manifest("rat")) == {"added": 0, "updated": 1, "retired": 4}
         with pytest.raises(ValueError):
             load({"version": 1, "projects": ["nope"], "assets": [{}]})
-    page = register.get("/admin/assets?project=shared").get_data(as_text=True)
-    assert "Rat" in page and "/admin/assets/2" not in page
-    assert "/admin/assets/2" in register.get("/admin/assets?show=retired").get_data(as_text=True)
+    assert "Rat" in register.get("/admin/assets?project=kindred").get_data(as_text=True)
+    assert "Fuel" not in register.get("/admin/assets?kind=icons").get_data(as_text=True)
 
 
 def test_asset_files_are_private(app, register):  # noqa: F811
@@ -290,18 +298,103 @@ def test_projects(app, admin):  # noqa: F811
     assert "Do it" in admin.get("/admin/projects/side-thing").get_data(as_text=True)
 
 
+def test_showcase(app, admin):  # noqa: F811
+    from models.projects import Project
+    home = app.test_client().get("/").get_data(as_text=True)
+    assert all(x in home for x in ("Kindred", "VerminFront", "FarmSense", "HapiTech Reviews", "Roland", 'href="/lab"')) and "Being built" in home
+    assert "verminfront.online" not in home and 'href="/kindred/"' in home              # no link to something visitors can't open
+    from PIL import Image
+    import io
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 30)).save(buf, "PNG")
+    form = {"name": "VerminFront", "status": "building", "colour": "#199e70", "summary": "Rats", "tag": "Game"}
+    _form(admin, "/admin/projects/verminfront/edit", {**form, "on_site": "1", "picture": (io.BytesIO(buf.getvalue()), "p.png")}, page="/admin/projects/verminfront/edit", content_type="multipart/form-data")
+    with app.app_context():
+        pic = Project.query.filter_by(slug="verminfront").one().picture
+    assert pic.startswith("hapitech/project-") and pic in app.test_client().get("/").get_data(as_text=True)
+    _form(admin, "/admin/projects/verminfront/edit", form, page="/admin/projects/verminfront/edit")
+    assert "VerminFront" not in app.test_client().get("/").get_data(as_text=True)
+
+
+# ---------------------------------------------------------------- tasks and checks
+
+def test_tasks_for_projects_and_checks(app, admin):  # noqa: F811
+    from models import db
+    from models.tasks import Task, add_from_list
+    rows = [dict(key="a", title="Look at the assets", check=True, url="/admin/assets", note="See **this**"), dict(key="b", title="Add a key", project="kindred", remind_on="2020-01-01")]
+    with app.app_context():
+        assert add_from_list(rows) == 2 and add_from_list(rows) == 0
+        db.session.commit()
+    page = admin.get("/admin/tasks").get_data(as_text=True)
+    assert page.index("Add a key") < page.index("Look at the assets")
+    only = admin.get("/admin/tasks?show=check").get_data(as_text=True)
+    assert "Look at the assets" in only and "Add a key" not in only
+    assert "Add a key" in admin.get("/admin/tasks?for=project:kindred").get_data(as_text=True) and "Add a key" in admin.get("/admin/projects/kindred").get_data(as_text=True)
+    page = admin.get("/admin/tasks/2").get_data(as_text=True)
+    assert 'href="/admin/assets" target' in page and "Looks good" in page
+    _form(admin, "/admin/tasks/2", {"action": "status", "status": "done"}, page="/admin/tasks/2")
+    _form(admin, "/admin/tasks/1", {"action": "save", "title": "Add a key", "for": "project:verminfront", "url": "javascript:alert(1)", "status": "todo"}, page="/admin/tasks/1")
+    with app.app_context():
+        assert db.session.get(Task, 2).status == "done" and add_from_list(rows) == 0
+        t = db.session.get(Task, 1)
+        assert t.tag == "VerminFront" and t.url is None and not t.is_check
+
+
+def test_task_files_are_ready_to_load(app, admin):  # noqa: F811
+    import glob
+    from models.tasks import add_from_list
+    with app.app_context():
+        for p in glob.glob("docs/tasks/*.json"):
+            rows = json.load(open(p, encoding="utf-8"))
+            assert add_from_list(rows) == len(rows) == len({r["key"] for r in rows})
+            assert all(r.get("note") and len(r["title"]) <= 90 and (not r.get("check") or r.get("url")) for r in rows)
+
+
+# ---------------------------------------------------------------- the review add-on
+
+def test_addon(app, admin, tmp_path):  # noqa: F811
+    import io
+    import zipfile
+    assert "Install add-on" in admin.get("/admin/").get_data(as_text=True)
+    z = zipfile.ZipFile(io.BytesIO(admin.get("/admin/addon/hapitech-reviews.zip").data))
+    m = json.loads(z.read("manifest.json"))
+    assert set(z.namelist()) == {"manifest.json", "bg.js", "dash.js", "reviews-tab.js", "icon.png", "google.js", "facebook.js"}
+    assert m["content_scripts"][0]["matches"] == ["http://localhost/admin*"] and z.read("google.js").startswith(b'window.__HT_BASE = "http://localhost"')
+    assert admin.get("/admin/addon/hapitech-reviews.xpi").status_code == 404
+
+    def xpi(signed=True, ident=None):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as out:
+            m["browser_specific_settings"]["gecko"]["id"] = ident or m["browser_specific_settings"]["gecko"]["id"]
+            out.writestr("manifest.json", json.dumps(m))
+            if signed:
+                out.writestr("META-INF/mozilla.rsa", "x")
+        return {"file": (io.BytesIO(buf.getvalue()), "a.xpi")}
+
+    def send(data):
+        return _form(admin, "/admin/addon", data, page="/admin/addon", content_type="multipart/form-data", follow_redirects=True).get_data(as_text=True)
+    path = tmp_path / "addon" / "hapitech-reviews.xpi"
+    assert "isn&#39;t an add-on file" in send({"file": (io.BytesIO(b"hello"), "a.xpi")}) and "Choose the .xpi" in send(xpi(signed=False)) and not path.exists()
+    assert "works in one click" in send(xpi())
+    r = admin.get("/admin/addon/hapitech-reviews.xpi")
+    assert r.mimetype == "application/x-xpinstall" and "/admin/addon/hapitech-reviews.xpi" in admin.get("/admin/").get_data(as_text=True)
+    assert "Choose the .xpi" in send(xpi(ident="{other}"))
+
+
 # ---------------------------------------------------------------- Contact customers
 
 def test_write_to_customers(app, admin):  # noqa: F811
     from models.projects import SentEmail
     page = admin.get("/admin/updates?to=rayg").get_data(as_text=True)
-    assert re.search(r'value="rayg" checked', page) and not re.search(r'value="rolands" checked', page)
-    body = {"kind": "message", "subject": "Small update", "body": "Hi {name},\n\n- One **bold** thing\n\n<b>raw</b>", "to": ["rolands", "rayg"],
-            "other_name": "Sue", "other_email": "sue@else.test"}
+    assert 'name="to" value="rayg"' in page and "roland@test" not in page          # the page doesn't carry the whole address list
+    people = lambda q: [p["v"] for p in admin.get(f"/admin/updates/people?{q}").json["people"]]
+    assert people("q=ray") == ["rayg"] and set(people("all=1")) == {"rolands", "rayg"} and people("q=zzz") == []
+    assert app.test_client().get("/admin/updates/people?q=ray").status_code == 302
+    body = {"kind": "message", "subject": "Small update", "body": "Hi {name},\n\n- One **bold** thing\n\n<b>raw</b>", "to": ["rolands", "rayg", "Sue <sue@else.test>"]}
     d = _form(admin, "/admin/updates/preview", body, page="/admin/updates").json
-    assert d["count"] == 3 and "Hi Ray" in d["html"] and "<strong>bold</strong>" in d["html"] and "<b>raw</b>" not in d["html"]
+    assert d["count"] == 3 and "Hi Roland" in d["html"] and "<strong>bold</strong>" in d["html"] and "<b>raw</b>" not in d["html"]
     n = len(_outbox(app))
-    for bad in ({"subject": ""}, {"to": [], "other_email": ""}, {"other_email": "nope"}, {"body": "On [date]"}):
+    for bad in ({"subject": ""}, {"to": []}, {"to": ["rayg", "nope"]}, {"body": "On [date]"}):
         assert _form(admin, "/admin/updates", {**body, **bad, "action": "send"}, page="/admin/updates").status_code == 200
     assert len(_outbox(app)) == n
     _form(admin, "/admin/updates", {**body, "action": "test"}, page="/admin/updates")
@@ -375,10 +468,10 @@ def test_reviews_due_for_collection(app, admin):  # noqa: F811
         db.session.commit()
         assert [p["stale"] for p in review_collect.pages()] == [False, True]
     page = admin.get("/admin/reviews/import").get_data(as_text=True)
-    assert "https://maps.example/r" in page and "https://facebook.com/rolands/reviews" in page and "Never" in page and "window.__HT_BASE" in page
+    assert "https://maps.example/r" in page and "https://facebook.com/rolands/reviews" in page and "Never" in page
     assert "Waiting on Google" not in admin.get("/admin/reviews/new").get_data(as_text=True)
     page = admin.get("/admin/clients/rolands?tab=reviews").get_data(as_text=True)
-    assert 'data-scan="google"' in page and 'data-scan="facebook"' in page and "HapiTech: collect reviews" in page
+    assert 'data-scan="google"' in page and 'data-scan="facebook"' in page and "/admin/addon" in page
     assert "Scan reviews" in admin.get("/admin/clients/rolands").get_data(as_text=True)
 
 
@@ -421,3 +514,52 @@ def test_twice_daily_count_check(app, monkeypatch):  # noqa: F811
             raise review_count.CountError("Google couldn't be reached.")
         monkeypatch.setattr(review_count, "_search", broken)
         assert review_count.run(force=True) == [] and "reached" in review_count.status()[1]
+
+
+def test_kindred_pays_through_hapitech(app, admin, monkeypatch):  # noqa: F811
+    from utils import kindred, ledger, paypal
+    c, key, calls = app.test_client(), {"Authorization": "Bearer " + "k" * 40}, []
+    url, oid = "/api/v1/kindred/pay/", "a" * 16
+    assert c.get(url + "config", headers=key).status_code == 404                # off until the key is set
+    monkeypatch.setenv("KINDRED_DASHBOARD_KEY", "k" * 40)
+    assert c.get(url + "config", headers=key).json == {"clientId": None, "mode": "sandbox"}
+    assert c.post(url + "create", json={"id": oid, "pence": 1999}, headers=key).status_code == 503
+    fake = FakePayPal(monkeypatch)
+    for bad in ({}, {"Authorization": "Bearer nope"}, {"Authorization": "Bearer " + "k" * 41}):
+        assert c.get(url + "config", headers=bad).status_code == c.post(url + "refund", json={"capture": "CAP123"}, headers=bad).status_code == 404
+    assert c.get(url + "config", headers=key).json == {"clientId": "id", "mode": "live"}
+    owner = {"PPORDER1": oid, "INVOICE1": "invoice:3", "CAPKIN": oid, "CAPSTORE": "store:1"}
+
+    def call(method, path, body=None, request_id=None):
+        calls.append((method, path, body))
+        if path == "/v2/checkout/orders":
+            return {"id": "PPORDER1"}
+        name = path.split("/")[4]
+        return {"status": "COMPLETED"} if path.endswith("/refund") else {"custom_id": owner[name], "purchase_units": [{"custom_id": owner[name]}]}
+    monkeypatch.setattr(paypal, "call", call)
+    monkeypatch.setattr(paypal, "capture", lambda o: {"id": "CAPKIN", "status": "COMPLETED", "currency": "GBP", "pence": 1999})
+    assert c.post(url + "create", json={"id": oid, "pence": 1999, "description": "x"}, headers=key).json == {"order": "PPORDER1"}
+    assert calls[-1][2]["purchase_units"][0]["amount"] == {"currency_code": "GBP", "value": "19.99"}
+    for pence in (0, -5, 20001, "1999", True, None, 1.5):
+        assert c.post(url + "create", json={"id": oid, "pence": pence}, headers=key).status_code == 400
+    assert c.post(url + "create", json={"id": "../x", "pence": 5}, headers=key).status_code == 400
+    assert c.post(url + "capture", json={"order": "PPORDER1"}, headers=key).json["pence"] == 1999
+    assert c.post(url + "refund", json={"capture": "CAPKIN"}, headers=key).json == {"status": "COMPLETED"}
+    n = len(calls)                                                              # an invoice or store payment can't be touched from here
+    assert c.post(url + "capture", json={"order": "INVOICE1"}, headers=key).status_code == 404
+    assert c.post(url + "refund", json={"capture": "CAPSTORE"}, headers=key).status_code == 404
+    assert all(m == "GET" for m, *_ in calls[n:]) and fake.captures == 0
+    assert c.post(url + "refund", json={"capture": "../../x"}, headers=key).status_code == 400
+
+    import threading
+    told, done = [], threading.Event()
+    monkeypatch.setattr(paypal, "webhook_genuine", lambda h, e: True)
+    monkeypatch.setattr(kindred, "_call", lambda path, body=None: (told.append((path, body)), done.set()))
+    event = {"event_type": "CHECKOUT.ORDER.APPROVED", "resource": {"id": "PPORDER1", "purchase_units": [{"custom_id": oid}]}}
+    assert c.post("/api/v1/paypal/webhook", json=event).json["result"] == "passed to Kindred" and done.wait(5)
+    assert told == [("orders/approved", {"id": oid, "paypalOrderId": "PPORDER1"})]
+
+    monkeypatch.setattr(kindred, "_call", lambda path, body=None: {"orders": [_order(test=True)]})
+    assert "Test, no real money" in admin.get("/admin/orders?show=all").get_data(as_text=True)
+    with app.app_context(), app.test_request_context():
+        assert ledger.entries() == []                                           # pretend money never shows in Money

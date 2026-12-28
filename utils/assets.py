@@ -13,9 +13,13 @@ from models.projects import ASSET_STATUSES, Asset, Project
 STORE = re.compile(r"^[0-9a-f]{32}\.[a-z0-9]{1,6}$")
 PROJECTS = [
     dict(slug="kindred", name="Kindred", status="testing", url="https://hapitech.dev/kindred/", colour="#d95926", sort=1,
-         summary="A digital companion of your own pet, for Android."),
+         summary="A digital companion of your own pet, for Android.", tag="Android app", picture="static/media/work/kindred.webp"),
     dict(slug="verminfront", name="VerminFront", status="building", url="https://verminfront.online/", colour="#199e70", sort=2,
-         summary="A browser flying game with rat pilots."),
+         summary="A browser flying game with rat pilots.", tag="Browser game", picture="static/media/work/verminfront.webp"),
+    dict(slug="farmsense", name="FarmSense", status="live", url="https://hapitech.dev/farmsense", colour="#4f8fe0", sort=3,
+         summary="Tracks gold, XP and auction prices in World of Warcraft Forever. Free.", tag="Game addon and app", picture="static/media/work/farmsense-app.webp"),
+    dict(slug="reviews", name="HapiTech Reviews", status="live", url="https://hapitech.report/", colour="#c98500", sort=4,
+         summary="Honest reviews of local businesses, collected in one place.", tag="Reviews website", picture="static/media/work/reviews.webp"),
 ]
 
 
@@ -26,7 +30,11 @@ def folder():
 def ensure_projects():
     """Create the projects once. Later edits made in the dashboard are kept."""
     new = [p for p in PROJECTS if not Project.query.filter_by(slug=p["slug"]).first()]
-    db.session.add_all(Project(**p) for p in new)
+    db.session.add_all(Project(**p, on_site=True) for p in new)
+    for p in PROJECTS:                                  # projects made before the website could show them
+        row = Project.query.filter_by(slug=p["slug"]).first()
+        if row and row.id and row.picture is None:
+            row.picture, row.tag, row.on_site = p["picture"], p["tag"], True
     db.session.commit()
     return len(new)
 

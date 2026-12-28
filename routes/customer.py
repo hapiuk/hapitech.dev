@@ -114,7 +114,14 @@ def paypal_webhook():
     try:
         if not paypal.webhook_genuine(request.headers, event):
             return jsonify({"ok": False}), 400
-        return jsonify({"ok": True, "result": invoice_paypal.webhook(event)})
+        result = invoice_paypal.webhook(event)
+        if result == "ignored":
+            from utils import store
+            result = store.webhook(event)
+        if result == "ignored":
+            from routes.kindred_pay import webhook
+            result = webhook(event)
+        return jsonify({"ok": True, "result": result})
     except paypal.PayPalError:
         return jsonify({"ok": False}), 503                # PayPal tries again later
 

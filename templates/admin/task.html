@@ -2,10 +2,11 @@
 {% block title %}{{ (t.ref ~ ' ' ~ t.title) if t else 'New task' }}{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="{{ url_for('admin.tasks') }}">Tasks</a> / {{ t.ref if t else 'New' }}</p>
-{% set cur = (t.account.slug if t and t.account else ('infra' if t else preset)) %}
+{% set cur = (t.account.slug if t and t.account else 'project:' ~ t.project.slug if t and t.project else ('infra' if t else preset)) %}
 {% macro for_select(selected) -%}
 <select name="for">
   <option value="infra" {{ 'selected' if selected in ('infra', '') }}>HapiTech infra</option>
+  {% for p in projects %}<option value="project:{{ p.slug }}" {{ 'selected' if selected == 'project:' ~ p.slug }}>{{ p.name }}</option>{% endfor %}
   {% for a in accounts %}<option value="{{ a.slug }}" {{ 'selected' if selected == a.slug }}>{{ a.name }}{{ ' (ours)' if a.kind == 'internal' }}</option>{% endfor %}
 </select>
 {%- endmacro %}
@@ -18,6 +19,8 @@
     <label class="field"><span>Status</span><select name="status">{% for k, l in statuses %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></label>
     <label class="field"><span>Remind me on <small>optional</small></span><input type="date" name="remind_on" min="{{ today.isoformat() }}"></label>
   </div>
+  <label class="field"><span>Page to open <small>optional</small></span><input name="url" maxlength="300" placeholder="https://"></label>
+  <label class="check"><input type="checkbox" name="is_check" value="1"> <span>Just something to look at</span></label>
   <label class="check"><input type="checkbox" name="shared" value="1"> <span>Share with the client <small class="muted">(they see it in their dashboard and can comment; not for HapiTech infra)</small></span></label>
   <label class="field"><span>First note <small>instructions, links, what "done" means</small></span><textarea name="note" rows="6"></textarea></label>
   <div class="task-new__row">
@@ -43,6 +46,10 @@
   </form>
 </header>
 
+{% if t.url or (t.is_check and t.status != 'done') %}<div class="check-bar">
+  {% if t.url %}<a class="btn btn--sm" href="{{ t.url }}" target="_blank" rel="noopener">Open the page ↗</a>{% endif %}
+  {% if t.is_check and t.status != 'done' %}<form method="post"><input type="hidden" name="action" value="status"><button class="btn btn--ghost btn--sm" name="status" value="done">Looks good ✓</button></form>
+  <a class="btn btn--ghost btn--sm" href="#noteBody" onclick="document.getElementById('noteBody').focus()">Something's wrong</a>{% endif %}</div>{% endif %}
 {% if t.due %}<p class="due-banner">⏰ Reminder due{{ ' today' if t.remind_on == today else ' since ' ~ (t.remind_on | ukdate('%a %-d %b')) }}. Do it, or push it back with the buttons on the right.</p>{% endif %}
 <div class="task-layout">
   <section class="card task-thread" id="notes">
@@ -121,6 +128,8 @@
         <label class="field"><span>For</span>{{ for_select(cur) }}</label>
         <label class="field"><span>Status</span><select name="status">{% for k, l in statuses %}<option value="{{ k }}" {{ 'selected' if t.status == k }}>{{ l }}</option>{% endfor %}</select></label>
         <label class="field"><span>Remind me on</span><input type="date" name="remind_on" value="{{ t.remind_on.isoformat() if t.remind_on else '' }}"></label>
+        <label class="field"><span>Page to open</span><input name="url" maxlength="300" value="{{ t.url or '' }}" placeholder="https://"></label>
+        <label class="check"><input type="checkbox" name="is_check" value="1" {{ 'checked' if t.is_check }}> <span>Just something to look at</span></label>
         <label class="check"><input type="checkbox" name="shared" value="1" {{ 'checked' if t.shared }}> <span>Share with the client</span></label>
         <div><button class="btn btn--sm" type="submit">Save</button></div>
       </form>

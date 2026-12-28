@@ -9,12 +9,13 @@ from flask_login import current_user
 
 from models import db
 from models.core import Account, ChangeRequest
+from models.projects import Project
 from models.tasks import NOTE_AUTHORS, TASK_STATUSES, Task, TaskNote, parse_ref, text_filter
 from utils import task_mail
 
 from . import admin_bp
 
-SHOWS = [("open", "Open"), ("due", "Reminders due"), ("waiting", "Waiting"), ("done", "Done"), ("invoiced", "Invoiced"),
+SHOWS = [("open", "Open"), ("check", "To check"), ("due", "Reminders due"), ("waiting", "Waiting"), ("done", "Done"), ("invoiced", "Invoiced"),
          ("paid", "Paid"), ("all", "All")]
 
 
@@ -37,6 +38,15 @@ def _account_from(v):
     return Account.query.filter_by(slug=v).first()
 
 
+def _project_from(v):
+    return Project.query.filter_by(slug=v[8:]).first() if (v or "").startswith("project:") else None
+
+
+def _url(v):
+    v = (v or "").strip()[:300]
+    return v if v.startswith(("https://", "http://", "/")) and not v.startswith("//") else None
+
+
 def change_status(t, status):
     """Set a task's status and tell the client if it's shared. Returns True if it changed."""
     before = t.status
@@ -55,12 +65,17 @@ def filtered(show="open", tag="", q=""):
     query = Task.query
     if show == "open":
         query = query.filter(Task.status != "done")
+    elif show == "check":
+        query = query.filter(Task.status != "done", Task.is_check.is_(True))
     elif show == "due":
         query = query.filter(Task.status != "done", Task.remind_on.isnot(None), Task.remind_on <= dt.date.today())
     elif show in ("waiting", "done", "invoiced", "paid"):
         query = query.filter(Task.status == ("waiting" if show == "waiting" else "done"))
     if tag == "infra":
-        query = query.filter(Task.account_id.is_(None))
+        query = query.filter(Task.account_id.is_(None), Task.project_id.is_(None))
+    elif tag.startswith("project:"):
+        p = _project_from(tag)
+        query = query.filter(Task.project_id == (p.id if p else -1))
     elif tag:
         a = Account.query.filter_by(slug=tag).first()
         query = query.filter(Task.account_id == (a.id if a else -1))
@@ -84,7 +99,7 @@ def tasks():
     rows = filtered("all" if q else show, tag, q).limit(300).all()
     if not q and show in ("done", "invoiced", "paid"):      # finished work, split by money
         rows = [t for t in rows if t.stage == show]
-    return render_template("admin/tasks.html", rows=rows, show=show, tag=tag, q=q, shows=SHOWS, accounts=_accounts(),
+    return render_template("admin/tasks.html", rows=rows, show=show, tag=tag, q=q, shows=SHOWS, accounts=_accounts(), projects=Project.query.order_by(Project.sort).all(),
                            today=dt.date.today())
 
 
@@ -98,7 +113,8 @@ def task_new():
             return redirect(url_for("admin.task_new", **{"for": f.get("for", "")}))
         a = _account_from(f.get("for"))
         t = Task(title=title, account_id=a.id if a else None, created_by=current_user.id,
-                 shared=bool(a) and bool(f.get("shared")))
+                 shared=bool(a) and bool(f.get("shared")), project=_project_from(f.get("for")), url=_url(f.get("url")),
+                 is_check=bool(f.get("is_check")))
         t.set_status(f.get("status") or "todo")
         t.set_remind_on(_parse_day(f.get("remind_on")))
         body = (f.get("note") or "").strip()
@@ -114,7 +130,7 @@ def task_new():
         flash(f"Task {t.ref} added.", "ok")
         return redirect(url_for("admin.task", tid=t.id))
     return render_template("admin/task.html", t=None, accounts=_accounts(), statuses=TASK_STATUSES,
-                           authors=NOTE_AUTHORS, preset=request.args.get("for", ""), today=dt.date.today())
+                           authors=NOTE_AUTHORS, projects=Project.query.order_by(Project.sort).all(), preset=request.args.get("for", ""), today=dt.date.today())
 
 
 @admin_bp.route("/tasks/<int:tid>", methods=["GET", "POST"])
@@ -142,6 +158,7 @@ def task(tid):
             a = _account_from(f.get("for"))
             t.account_id = a.id if a else None
             t.shared = bool(a) and bool(f.get("shared"))
+            t.project, t.url, t.is_check = _project_from(f.get("for")), _url(f.get("url")), bool(f.get("is_check"))
             t.set_remind_on(_parse_day(f.get("remind_on")))
             change_status(t, f.get("status") or t.status)
             flash("Saved.", "ok")
@@ -153,7 +170,7 @@ def task(tid):
                     db.session.commit()
                     flash(f"{t.ref} done ✓ Now send the invoice.", "ok")
                     return redirect(url_for("portal.priced", lid=t.lead_id, kind="invoice", **{"as": "hapitech"}))
-                flash("Done ✓ Send the invoice from the Money panel if it's chargeable.", "ok")
+                flash("Looks good ✓" if t.is_check else "Done ✓ Send the invoice from the Money panel if it's chargeable.", "ok")
         elif action == "share":
             t.shared = bool(t.account) and f.get("on") == "1"
             flash(f"Now {'visible to ' + t.account.name if t.shared else 'private'}.", "ok")
@@ -205,7 +222,7 @@ def task(tid):
         return redirect(url_for("admin.task", tid=t.id) + ("#notes" if action in ("note", "delete_note", "note_share") else ""))
     from utils.task_money import money
     return render_template("admin/task.html", t=t, accounts=_accounts(), statuses=TASK_STATUSES,
-                           authors=NOTE_AUTHORS, preset="", today=dt.date.today(), m=money(t))
+                           authors=NOTE_AUTHORS, projects=Project.query.order_by(Project.sort).all(), preset="", today=dt.date.today(), m=money(t))
 
 
 def accept_change_request(cr):

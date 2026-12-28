@@ -82,14 +82,10 @@
   <label class="field"><span>VAT number <small>leave blank if you're not VAT registered</small></span><input name="vat_number" value="{{ g.account.vat_number or '' }}"></label>
   <label class="field full"><span>Business address <small>optional</small></span><textarea name="business_address" rows="3">{{ g.account.business_address or '' }}</textarea></label>
   <fieldset class="field full pay-pick" id="pay">
-    <span>How customers can pay <small>shown on every invoice and invoice email. Use one or both.</small></span>
-    <label class="check"><input type="checkbox" name="pay_link_on" value="1" {{ 'checked' if g.account.pay_link_kind }}> <span><b>Revolut payment link</b></span></label>
-    <input type="hidden" name="pay_link_kind" value="revolut">
-    <input name="pay_link" value="{{ g.account.pay_link or '' }}" placeholder="Your Revolut link, e.g. https://revolut.me/yourname" inputmode="url" autocomplete="off" aria-label="Your Revolut link">
-    <small class="muted">In the Revolut app tap your name → <b>Share revolut.me link</b>. You'll get an email when a customer opens it (that's not confirmation they've paid).</small>
-    <label class="check" style="margin-top:8px"><input type="checkbox" name="pay_bank" value="1" {{ 'checked' if g.account.pay_bank }}> <span><b>Bank transfer</b></span></label>
+    <span>How customers can pay <small>shown on every invoice and invoice email</small></span>
+    <label class="check"><input type="checkbox" name="pay_bank" value="1" {{ 'checked' if g.account.pay_bank }}> <span><b>Bank transfer</b></span></label>
     <div class="bank-grid">
-      <label class="field"><span>Bank</span><input name="bank_name" value="{{ g.account.bank_name or '' }}" placeholder="e.g. Revolut, Barclays" maxlength="80"></label>
+      <label class="field"><span>Bank</span><input name="bank_name" value="{{ g.account.bank_name or '' }}" placeholder="e.g. Barclays" maxlength="80"></label>
       <label class="field"><span>Account name</span><input name="bank_account_name" value="{{ g.account.bank_account_name or '' }}" placeholder="e.g. A Gomm" maxlength="120" autocomplete="off"></label>
       <label class="field"><span>Sort code</span><input name="bank_sort_code" value="{{ g.account.bank_sort_code or '' }}" placeholder="00-00-00" inputmode="numeric" maxlength="8" autocomplete="off"></label>
       <label class="field"><span>Account number</span><input name="bank_account_number" value="{{ g.account.bank_account_number or '' }}" placeholder="8 digits" inputmode="numeric" maxlength="8" autocomplete="off"></label>

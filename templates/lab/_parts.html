@@ -1,0 +1,24 @@
+{% macro ring(score) -%}<span class="ring" style="--v:{{ score or 0 }}" role="img" aria-label="{{ score }} out of 100"><b>{{ score if score is not none else '–' }}</b></span>{%- endmacro %}
+
+{% macro row(c, label, href) -%}
+<a class="lrow lrow--{{ c.tone }}" href="{{ href }}" data-m="{{ c.model.slug }}"><span class="lrow__name">{{ label }}</span>
+  <span class="pips" aria-hidden="true">{% for r in c.run.results %}<i class="{{ 'y' if r.passed else 'n' if r.passed is false else 'o' }}"></i>{% endfor %}</span>
+  <span class="lrow__word">{{ c.word }}{% if c.total %} <small>{{ c.right }}/{{ c.total }}</small>{% endif %}</span></a>
+{%- endmacro %}
+
+{% macro nums(x) -%}
+<dl class="nums"><div><dt>Speed</dt><dd>{{ '%.0f' % x.tps if x.tps else '–' }} tokens a second</dd></div><div><dt>Middle wait for a full answer</dt><dd>{{ '%.0f' % x.wait }} seconds</dd></div>
+  <div><dt>Checks right</dt><dd>{{ x.right }} of {{ x.total }}</dd></div><div><dt>Download</dt><dd>{{ '%.0f' % x.gb }} GB</dd></div>
+  {% if x.setup.gpu_mb %}<div><dt>Graphics memory used</dt><dd>{{ '%.1f' % (x.setup.gpu_mb / 1024) }} GB</dd></div>{% endif %}<div><dt>Version tested</dt><dd>{{ x.setup.quant }}</dd></div>
+  <div><dt>Room for text (context)</dt><dd>{{ '{:,}'.format(x.setup.context or 0) }} tokens</dd></div><div><dt>Run with</dt><dd>{{ x.setup.engine }}</dd></div></dl>
+{%- endmacro %}
+
+{% macro words() -%}
+<details class="lab-fold"><summary>What do these words mean?</summary><dl class="gloss">
+  <div><dt>Model</dt><dd>The AI itself: one big file you download.</dd></div>
+  <div><dt>Local AI</dt><dd>An AI that runs on your own computer. Nothing you type leaves it.</dd></div>
+  <div><dt>Token</dt><dd>A chunk of a word. 100 tokens is roughly 75 words.</dd></div>
+  <div><dt>Context</dt><dd>How much text it can hold in mind at once.</dd></div>
+  <div><dt>Quantised (Q4, IQ4…)</dt><dd>Squeezed to a smaller size. It fits on normal computers but loses a little sharpness.</dd></div>
+  <div><dt>Graphics memory</dt><dd>Fast memory on the graphics card. More of the AI in there means quicker answers.</dd></div></dl></details>
+{%- endmacro %}

@@ -128,6 +128,7 @@
   /* The hero screenshots drift like bubbles: the pointer (mouse or finger)
      pushes them away, harder the faster it moves, and a spring brings them home. */
   function bubbles(stack) {
+    var calm = stack.hasAttribute("data-calm");            /* only drifts: these are buttons, so they mustn't dodge the pointer */
     var els = [].slice.call(stack.querySelectorAll(".shot"));
     if (!els.length || reduce) return;
     var items = els.map(function (el, i) {
@@ -161,7 +162,7 @@
         var dx = cx - px, dy = cy - py;
         var reach = Math.max(it.home.w, it.home.h) * 0.62;
         var d = Math.hypot(dx, dy);
-        if (fresh && d < reach) {
+        if (!calm && fresh && d < reach) {
           var f = (1 - d / reach);
           var speed = Math.min(40, Math.hypot(pvx, pvy));
           /* pushed away from the pointer and carried a little along its path */
@@ -189,6 +190,20 @@
     if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; if (seen) wake(); }).observe(stack);
     /* start once the intro fade has finished, so it can take over the transform */
     setTimeout(function () { stack.classList.add("is-floating"); measure(); wake(); }, 1100);
+  }
+
+  /* Our work: pick a floating window to bring it forward and read about it. */
+  function showcase(root) {
+    var shots = [].slice.call(root.querySelectorAll(".show__shot"));
+    shots.forEach(function (b) {
+      b.addEventListener("click", function () {
+        shots.forEach(function (o) {
+          o.setAttribute("aria-pressed", o === b);
+          document.getElementById(o.getAttribute("aria-controls")).classList.toggle("is-on", o === b);
+        });
+        b.parentNode.scrollTo({ left: b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
+      });
+    });
   }
 
   /* -------------------------------------------------- the console -- */
@@ -250,7 +265,8 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     [].forEach.call(document.querySelectorAll("canvas.rain"), circuit);
-    [].forEach.call(document.querySelectorAll(".hero__stack"), bubbles);
+    [].forEach.call(document.querySelectorAll(".hero__stack, .show__stage"), bubbles);
+    [].forEach.call(document.querySelectorAll("[data-show]"), showcase);
     [].forEach.call(document.querySelectorAll("[data-lines]"), typer);
     [].forEach.call(document.querySelectorAll(".deck"), deck);
     /* Glitch copies of the hero title (its text is editable, so read it here). */

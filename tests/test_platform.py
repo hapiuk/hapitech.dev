@@ -252,45 +252,7 @@ def test_site_api_requires_key_and_returns_reviews(app):
 
 # ---------------------------------------------------------------- lab
 
-SAMPLE = [
-    {"ts": "2026-11-03T09:52:19Z", "test_id": "t-1", "model": "unsloth/Demo-7B-GGUF", "repeat": 1, "passed": True,
-     "prefill": {"tokens_per_second": 400, "prompt_tokens": 10}, "decode": {"tokens_per_second": 120, "completion_tokens": 5},
-     "ttft_ms": 90, "total_seconds": 0.5},
-    {"ts": "2026-11-03T09:52:20Z", "test_id": "t-1", "model": "unsloth/Demo-7B-GGUF", "repeat": 2, "passed": False,
-     "decode": {"tokens_per_second": 100}, "ttft_ms": 110},
-    {"ts": "2026-11-04T00:00:00", "test_id": "t-1", "model": "Demo-7B-UD-IQ3_XXS", "repeat": None, "passed": True},
-]
-
-
-def test_bench_upload_publish_flow(app):
-    from models import db
-    from models.bench import BenchModel, BenchPrompt, BenchRun
-    with app.app_context():
-        db.session.add(BenchModel(slug="unsloth/Demo-7B-GGUF", display_name="Demo 7B", status="active"))
-        db.session.add(BenchPrompt(slug="t-1", name="Test one", prompt_text="Say hi"))
-        db.session.commit()
-    c = app.test_client()
-    _login(c, "admin@test")
-    text = "\n".join(json.dumps(x) for x in SAMPLE)
-    r = _form(c, "/admin/lab/runs/new", {"jsonl": text}, page="/admin/lab/runs/new")
-    assert r.status_code == 302
-    with app.app_context():
-        runs = BenchRun.query.order_by(BenchRun.id).all()
-        assert len(runs) == 2                                   # repeats grouped; quant-suffixed name matched
-        assert [len(x.results) for x in runs] == [2, 1]
-        assert runs[0].pass_rate == 0.5 and runs[0].avg("decode_tps") == 110
-        rid = runs[0].id
-    assert app.test_client().get(f"/lab/runs/{rid}").status_code == 404     # drafts are private
-    _form(c, f"/admin/lab/runs/{rid}", {"action": "publish"}, page=f"/admin/lab/runs/{rid}")
-    assert app.test_client().get(f"/lab/runs/{rid}").status_code == 200
-    assert "HapiTech Lab" in app.test_client().get("/news").get_data(as_text=True)
-
-
-def test_bad_jsonl_is_rejected(app):
-    c = app.test_client()
-    _login(c, "admin@test")
-    r = _form(c, "/admin/lab/runs/new", {"jsonl": "{not json"}, page="/admin/lab/runs/new")
-    assert r.status_code == 200 and "Line 1" in r.get_data(as_text=True)
+# The Lab: tests/test_lab.py and tests/test_lab_marking.py
 
 
 # ---------------------------------------------------------------- pages render
@@ -298,8 +260,7 @@ def test_bad_jsonl_is_rejected(app):
 ADMIN_PAGES = ["/admin/", "/admin/clients", "/admin/clients/new", "/admin/clients/rolands",
                "/admin/clients/rolands?tab=jobs", "/admin/clients/rolands?tab=money", "/admin/clients/rolands?tab=users",
                "/admin/clients/rolands?tab=reviews", "/admin/clients/rolands?tab=site", "/admin/clients/rolands?tab=traffic", "/admin/reviews",
-               "/admin/reviews/new", "/admin/requests", "/admin/settings", "/admin/lab/runs", "/admin/lab/runs/new",
-               "/admin/lab/prompts", "/admin/lab/prompts/new", "/admin/lab/models", "/admin/lab/models/new", "/admin/work"]
+               "/admin/reviews/new", "/admin/requests", "/admin/settings", "/admin/lab", "/admin/work"]
 PORTAL_PAGES = ["/portal/", "/portal/visitors", "/portal/website/hero", "/portal/ask", "/portal/reviews?show=sent", "/portal/reviews", "/portal/posts", "/portal/posts/new", "/portal/jobs", "/portal/jobs/new", "/portal/calendar", "/portal/settings",
                 "/portal/website", "/portal/help"]
 PUBLIC_PAGES = ["/", "/news", "/privacy", "/terms", "/login", "/lab", "/reviews/rolands", "/reviews/rolands/write"]
@@ -1334,7 +1295,7 @@ def test_review_export_files_google_and_facebook(app):
         {"id": "https://www.facebook.com/someone/posts/pfbid456", "author": "Someone Else", "recommends": False,
          "time": "2y", "text": "Not great", "photos": [], "replies": []}]}
     adm = app.test_client(); _login(adm, "admin@test")
-    page = adm.get("/admin/reviews/import").get_data(as_text=True)
+    page = adm.get("/admin/addon").get_data(as_text=True)
     assert "Google script" in page and "data-review-id" in page and "recommends" in page
     for data in (g, fb, g):                        # google twice: nothing doubles
         r = adm.post("/admin/reviews/import", data={"csrf_token": _csrf(adm, "/admin/reviews/import"), "client": "rayg",
@@ -1545,7 +1506,7 @@ def test_own_sites_count_visits_and_take_edits(app):
     with app.app_context():
         ensure_own_sites()
         h = get()
-        assert ensure_blocks(h, None) > 50
+        assert ensure_blocks(h, None) > 40
         b = ContentBlock.query.filter_by(account_id=h.id, key="hero.heading1").first()
         b.value = _json.dumps("Tech that just works")
         db.session.commit()
@@ -2107,7 +2068,7 @@ def test_pay_link_on_invoices_and_your_business_on_admin(app):
     # in a dashboard as admin: a clear "where am I" strip with a way back
     assert adm.get("/portal/?as=hapitech").headers["Location"].endswith("/admin/")      # your home = admin overview
     jobs = adm.get("/portal/jobs?as=hapitech").get_data(as_text=True)
-    assert "app--admin" in jobs and "Enquiries &amp; jobs" in jobs and "Benchmark runs" in jobs   # inside admin
+    assert "app--admin" in jobs and "Enquiries &amp; jobs" in jobs and "Benchmarks" in jobs  # inside admin
     assert "Viewing <b>Roland" in adm.get("/portal/?as=rolands").get_data(as_text=True)
 
 

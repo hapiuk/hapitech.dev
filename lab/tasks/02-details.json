@@ -1,0 +1,96 @@
+{
+ "slug": "details",
+ "version": 1,
+ "order": 2,
+ "icon": "🔎",
+ "group": "Everyday",
+ "name": "Find the details",
+ "question": "Can it pull the facts out of a messy message?",
+ "why": "Handy for turning letters, texts and emails into a to-do list or a spreadsheet.",
+ "marked": "Every fact must match. One wrong detail fails that message.",
+ "template": "Read the message and pull out the details.\n\nMessage:\n\"\"\"\n{message}\n\"\"\"\n\nReply with JSON only, using exactly these keys: {keys}.\nWrite dates as YYYY-MM-DD, times as 24-hour HH:MM and money as a plain number. Use null for anything the message doesn't say.",
+ "items": [
+  {
+   "label": "Plumber text",
+   "vars": {
+    "message": "hiya its Dave the plumber, can do the 9th of march 2027 instead of the 8th if thats ok? be there about half 2. itll be 85 quid plus 20 for the part. ta",
+    "keys": "name, date, time, total_cost"
+   },
+   "check": {
+    "type": "json",
+    "expect": {
+     "name": "Dave",
+     "date": "2027-03-09",
+     "time": "14:30",
+     "total_cost": 105
+    }
+   }
+  },
+  {
+   "label": "Dentist letter",
+   "vars": {
+    "message": "Dear Ms Chowdhury, your appointment on Tuesday 6 April 2027 at 9.15am has been moved to Thursday 8 April 2027 at 11.40am with Dr Lund. There is no charge for this change.",
+    "keys": "patient, new_date, new_time, dentist"
+   },
+   "check": {
+    "type": "json",
+    "expect": {
+     "patient": "Chowdhury",
+     "new_date": "2027-04-08",
+     "new_time": "11:40",
+     "dentist": "Lund"
+    }
+   }
+  },
+  {
+   "label": "School trip",
+   "vars": {
+    "message": "Year 4 are off to the zoo on 21 May 2027!! Coaches leave at 8:45 sharp, back by quarter past three. £12.50 each please by 7 May 2027. Packed lunch needed.",
+    "keys": "trip_date, leave_time, return_time, cost, pay_by"
+   },
+   "check": {
+    "type": "json",
+    "expect": {
+     "trip_date": "2027-05-21",
+     "leave_time": "08:45",
+     "return_time": "15:15",
+     "cost": 12.5,
+     "pay_by": "2027-05-07"
+    }
+   }
+  },
+  {
+   "label": "Second-hand sale",
+   "vars": {
+    "message": "Bike still available yes. I was asking 180 but would take 150 if you collect this weekend. Im in Dudley. No I dont have the receipt sorry",
+    "keys": "item, lowest_price, location, phone_number"
+   },
+   "check": {
+    "type": "json",
+    "expect": {
+     "item": "bike",
+     "lowest_price": 150,
+     "location": "Dudley",
+     "phone_number": null
+    }
+   }
+  },
+  {
+   "label": "Party plan",
+   "vars": {
+    "message": "Changed my mind, not the Crown, lets do the Red Lion. Same day, 12 June 2027, but 7pm not 6pm. There will be 14 of us now Jo and Sam are coming.",
+    "keys": "venue, date, time, people"
+   },
+   "check": {
+    "type": "json",
+    "expect": {
+     "venue": "Red Lion",
+     "date": "2027-06-12",
+     "time": "19:00",
+     "people": 14
+    }
+   }
+  }
+ ],
+ "max_tokens": 6000
+}

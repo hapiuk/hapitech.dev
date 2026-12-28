@@ -1,0 +1,14 @@
+{% extends "site/base.html" %}{% from "store/_parts.html" import money, cover, add, bar, notices with context %}
+{% block title %}{{ p.name }} | HapiTech Store{% endblock %}
+{% block meta %}<meta name="description" content="{{ p.summary }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
+{% block content %}
+<div class="wrap st st--page">{{ bar() }}{{ notices() }}<a class="st-back" href="{{ url_for('store.index') }}#{{ p.group }}">← Store</a>
+<div class="st-product{{ ' st-product--plain' if p.kind == 'service' }}">
+  {% if p.kind == 'bundle' %}{{ cover(p) }}{% endif %}
+  <div class="st-buy"><h1>{{ p.name }}</h1><p>{{ p.summary }}</p><p class="st-price">{{ money(p.pence) }}{% if p.max_qty %} <small>an hour</small>{% endif %}</p>
+    {% if in_basket %}<a class="btn btn--sm" href="{{ url_for('store.view_basket') }}">In your basket</a>{% else %}{{ add(p) }}{% endif %}
+    <h2>{{ "What's in the bundle" if p.kind == 'bundle' else "What's included" }}</h2>
+    <ul class="st-list">{% for x in p.get('items') or [] %}<li>{{ x[0] }}</li>{% endfor %}{% if p.kind == 'service' %}{% for x in p.includes %}<li>{{ x }}</li>{% endfor %}{% endif %}</ul>
+    {% if p.kind == 'bundle' %}<dl class="st-facts"><dt>Files</dt><dd>One GLB per model, in a zip</dd><dt>Details</dt><dd>{{ p.includes | join('. ') }}</dd><dt>Use</dt><dd>Personal and paid projects. Don't resell the files themselves.</dd><dt>Made with</dt><dd>AI tools, then prepared by us for games</dd></dl>{% endif %}
+    {% if p.after %}<p class="st-small">{{ p.after }}</p>{% endif %}</div></div></div>
+{% endblock %}

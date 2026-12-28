@@ -36,12 +36,27 @@ class Project(TimestampMixin, db.Model):
     colour = db.Column(db.String(9), nullable=False, default="#6b97ff")
     next_step = db.Column(db.Text)                       # Aaron's own "what's next" note
     sort = db.Column(db.Integer, nullable=False, default=0)
+    on_site = db.Column(db.Boolean, nullable=False, default=False)      # shown in "Our work" on hapitech.dev
+    tag = db.Column(db.String(80))                                      # what kind of thing it is, e.g. "Android app"
+    picture = db.Column(db.String(200))                                 # static/… path, or an uploaded photo's path
     assets_synced_at = db.Column(db.DateTime)
     assets = db.relationship("Asset", secondary=asset_projects, back_populates="projects", lazy="dynamic")
 
     @property
     def status_label(self):
         return dict(PROJECT_STATUSES).get(self.status, self.status)
+
+    @property
+    def picture_url(self):
+        from flask import url_for
+        if not self.picture:
+            return None
+        return url_for("static", filename=self.picture[7:]) if self.picture.startswith("static/") else url_for("reviews_public.media_file", path=self.picture)
+
+    @property
+    def public_url(self):
+        """Only link visitors to something they can open."""
+        return self.url if self.url and self.status in ("live", "testing") else None
 
 
 class Asset(TimestampMixin, db.Model):
@@ -121,6 +136,7 @@ class ShopOrder(TimestampMixin, db.Model):
     ordered_at = db.Column(db.DateTime, index=True)
     paid_at = db.Column(db.DateTime, index=True)
     refunded_at = db.Column(db.DateTime)
+    test = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())     # paid in PayPal's test mode: never counted
     project = db.relationship("Project")
 
     needs_review = property(lambda s: s.status == "Review")

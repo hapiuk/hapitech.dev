@@ -9,7 +9,6 @@
 #   flask seed-dev                  LOCAL ONLY: demo logins + data (codes show on screen locally)
 import ast
 import datetime as dt
-import glob
 import json
 import os
 import secrets
@@ -22,7 +21,7 @@ from models import db
 
 
 def register_cli(app):
-    for cmd in (deploy, create_admin, setup_clients, import_site_reviews, import_google_reviews, import_review_file, import_bench, seed_dev, tick, add_draft_posts, import_assets):
+    for cmd in (deploy, create_admin, setup_clients, import_site_reviews, import_google_reviews, import_review_file, import_lab, clear_lab, add_tasks, open_tasks, seed_dev, tick, add_draft_posts, import_assets):
         app.cli.add_command(cmd)
 
 
@@ -91,6 +90,9 @@ def deploy(no_backup):
     click.echo(f"Website sections checked ({added} new).")
     from utils.assets import ensure_projects
     click.echo(f"Projects checked ({ensure_projects()} new).")
+    from utils.store import ensure_products
+    click.echo(f"Store products checked ({ensure_products()} new).")
+    db.session.commit()
 
 
 @click.command("import-assets")
@@ -237,25 +239,65 @@ def import_site_reviews(slug, site_dir, source):
 
 # ---------------------------------------------------------------- benchmarks
 
-@click.command("import-bench")
-@click.argument("bench_dir", type=click.Path(exists=True, file_okay=False))
-def import_bench(bench_dir):
-    """Import ai-benchmarks/{models.json,prompts,fixtures,published} into the database."""
-    from utils.bench import import_models, import_prompts, import_published
-    m = import_models(os.path.join(bench_dir, "models.json"))
-    p = import_prompts(os.path.join(bench_dir, "prompts"), os.path.join(bench_dir, "fixtures"),
-                       extra_prompt_dirs=glob.glob("/mnt/data/Hapitech_AI/docs/local_ai_benchmark_prompts"))
-    r = import_published(os.path.join(bench_dir, "published"))
+@click.command("import-lab")
+@click.argument("path", type=click.Path(exists=True, dir_okay=False))
+@click.option("--publish", "live", is_flag=True, help="Show them on the public page straight away.")
+def import_lab(path, live):
+    """Load a results file made by tools/lab/run.py (as drafts unless --publish)."""
+    import json
+
+    from utils import lab
+    try:
+        with open(path, encoding="utf-8") as f:
+            m, n = lab.load(json.load(f))
+    except ValueError as exc:
+        db.session.rollback()
+        raise click.ClickException(f"Nothing was changed: {exc}")
+    if live:
+        db.session.flush()
+        db.session.refresh(m)
+        lab.publish(m)
     db.session.commit()
-    click.echo(f"Models: {m} new · Prompts: {p} new · Runs: {r} new")
+    click.echo(f"{m.display_name}: {n} tests {'published' if live else 'loaded as drafts'}.")
+
+
+@click.command("add-tasks")
+@click.argument("path", type=click.Path(exists=True, dir_okay=False))
+def add_tasks(path):
+    """Add Aaron's to-dos and "have a look" checks from a JSON list (docs/tasks/*.json). Running it again adds nothing twice."""
+    import json
+
+    from models.tasks import add_from_list
+    with open(path, encoding="utf-8") as f:
+        n = add_from_list(json.load(f))
+    db.session.commit()
+    click.echo(f"{n} task(s) added.")
+
+
+@click.command("open-tasks")
+def open_tasks():
+    """List the open tasks with their notes, so whoever works on a project can read what Aaron said."""
+    from models.tasks import Task
+    for t in Task.query.filter(Task.status != "done").order_by(Task.id):
+        click.echo(f"{t.ref} [{t.status}{', check' if t.is_check else ''}] {t.tag}: {t.title}")
+        for n in t.notes:
+            click.echo(f"    {n.author_label}, {n.created_at:%-d %b}: {n.body}")
+
+
+@click.command("clear-lab")
+def clear_lab():
+    """Remove every benchmark entry, after saving them all to <instance>/backups/."""
+    from utils import lab
+    path, n = lab.clear(os.path.join(current_app.instance_path, "backups"))
+    db.session.commit()
+    click.echo(f"{n} runs removed. Saved first to {path}")
 
 
 # ---------------------------------------------------------------- local demo
 
 @click.command("seed-dev")
 @click.option("--clients-dir", default="/mnt/data/Hapitech_AI/projects/clients", show_default=True)
-@click.option("--bench-dir", default=None, help="Defaults to <instance>/bench-source")
-def seed_dev(clients_dir, bench_dir):
+def seed_dev(clients_dir):
     """LOCAL ONLY. Demo logins (random passwords) + client data for reviewing the build."""
     from models.core import AddOn, Account, Job, Note, Subscription, User
     if current_app.config.get("MAIL_MODE") != "log" or not (os.getenv("FLASK_DEBUG") == "1"):
@@ -296,10 +338,6 @@ def seed_dev(clients_dir, bench_dir):
             from utils.content_blocks import ensure_blocks
             ensure_blocks(acct, site_dir)
             db.session.commit()
-
-    bench = bench_dir or os.path.join(current_app.instance_path, "bench-source")
-    if os.path.isdir(bench):
-        ctx.invoke(import_bench, bench_dir=bench)
 
     path = os.path.join(current_app.instance_path, "dev-credentials.txt")
     with open(path, "w", encoding="utf-8") as f:

@@ -61,8 +61,10 @@
       {% endif %}
     </a>
     <nav class="side__nav">
+      {% set ns = namespace(open=false) %}
       {% for item in nav if not item.tab_only %}
-        {% if item.section %}<p class="side__section">{{ item.section }}</p>
+        {% if item.section %}{% if ns.open %}</div></div>{% endif %}{% set ns.open = true %}
+        <div class="side__group" data-group="{{ item.section }}"><button type="button" class="side__section" aria-expanded="true"><span>{{ item.section }}</span><i class="side__chev" aria-hidden="true"></i></button><div class="side__items">
         {% else %}
         <a href="{{ item.url }}" class="side__link{% if item.active %} is-active{% endif %}"{% if item.active %} aria-current="page"{% endif %}>
           <svg viewBox="0 0 24 24" aria-hidden="true">{{ item.icon | safe }}</svg>
@@ -70,8 +72,24 @@
           {% if item.badge %}<em class="side__badge">{{ item.badge }}</em>{% endif %}
         </a>
         {% endif %}
-      {% endfor %}
+      {% endfor %}{% if ns.open %}</div></div>{% endif %}
     </nav>
+    <script>
+      /* sidebar sections open and close; remembered on this device. Runs here so nothing jumps while the page loads. */
+      (function () {
+        var shut = []; try { shut = JSON.parse(localStorage.getItem("sideShut")) || []; } catch (e) {}
+        document.querySelectorAll(".side__group").forEach(function (g) {
+          var b = g.firstElementChild, name = g.dataset.group;
+          function set(open) { g.classList.toggle("is-shut", !open); b.setAttribute("aria-expanded", open); }
+          set(shut.indexOf(name) < 0);
+          b.addEventListener("click", function () {
+            var open = g.classList.contains("is-shut"); set(open);
+            shut = shut.filter(function (s) { return s !== name; }).concat(open ? [] : [name]);
+            try { localStorage.setItem("sideShut", JSON.stringify(shut)); } catch (e) {}
+          });
+        });
+      })();
+    </script>
     <div class="side__foot">
       {% if area == 'portal' and current_user.is_admin %}
         <a class="side__link side__link--warn" href="{{ url_for('admin.client', slug=g.account.slug) }}">

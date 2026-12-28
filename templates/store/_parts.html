@@ -1,0 +1,6 @@
+{% macro money(p) %}£{{ '{:,.2f}'.format(p / 100) if p % 100 else '{:,}'.format(p // 100) }}{% endmacro %}
+{% macro notices() %}{% for cat, m in get_flashed_messages(with_categories=true) %}<p class="st-note st-note--{{ cat }}" role="status">{{ m }}</p>{% endfor %}{% endmacro %}
+{% macro cover(p) %}<img class="st-cover" src="{{ url_for('static', filename='media/store/' ~ p.slug ~ '.webp') }}" alt="The {{ p['items'] | length }} models in {{ p.name }}" width="960" height="600" loading="lazy">{% endmacro %}
+{% macro add(p, label='Add to basket') %}<form method="post" action="{{ url_for('store.add') }}" class="st-add"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="slug" value="{{ p.slug }}">
+  {% if p.max_qty %}<label>Hours <select name="qty">{% for n in range(1, p.max_qty + 1) %}<option>{{ n }}</option>{% endfor %}</select></label>{% endif %}<button class="btn btn--sm">{{ label }}</button></form>{% endmacro %}
+{% macro bar() %}{% if testing %}<p class="st-note">Only you can see the store. {{ "It's in PayPal test mode, so no real money moves." if can_pay else "Connect PayPal to test buying." }}</p>{% endif %}{% endmacro %}

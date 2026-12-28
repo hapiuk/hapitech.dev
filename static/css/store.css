@@ -1,0 +1,41 @@
+/* HapiTech store (public pages) */
+.st{display:grid;gap:22px;padding-bottom:96px}
+.st--page{padding-top:44px;justify-items:start}.st--page>*{width:100%}.st--narrow{max-width:760px}
+.st h1{font-size:clamp(1.9rem,4vw,2.7rem);letter-spacing:-.03em;line-height:1.12}
+.st a:not(.btn){color:var(--acc)}
+.st-jump{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:22px}
+.st-jump a{color:var(--ink-2);font-weight:600;min-height:32px}.st-jump a:hover{color:var(--acc)}
+.st-jump .st-basket{margin-left:auto;color:var(--acc)}
+.st-group{display:grid;gap:18px;padding-top:30px;scroll-margin-top:80px}
+.st-group>h2{font-size:1.6rem;letter-spacing:-.02em}
+.st-lede{color:var(--ink-2);max-width:66ch}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.st-card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;transition:border-color .15s,transform .15s}
+.st-card:hover,.st-card:focus-within{border-color:var(--acc)}
+.st-card__in{display:flex;flex-direction:column;gap:9px;flex:1;padding:20px 22px}
+.st-card h3{font-size:1.18rem}.st-card h3 a{color:var(--ink)}.st-card h3 a::after{content:"";position:absolute;inset:0}
+.st-card p{color:var(--ink-2)}
+.st-card ul,.st-list{display:grid;gap:5px;padding:0;list-style:none;color:var(--ink-2);font-size:.95rem}
+.st-card li,.st-list li{padding-left:22px;position:relative}.st-card li::before,.st-list li::before{content:"✓";position:absolute;left:0;color:var(--acc)}
+.st-card__foot{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;padding-top:8px;color:var(--ink-3);font-size:.92rem}
+.st-card__foot strong{font-size:1.3rem;color:var(--ink);font-variant-numeric:tabular-nums}.st small{font-size:.85rem;font-weight:500;color:var(--ink-3)}
+.st-cover{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;background:radial-gradient(circle at 50% 45%,rgba(124,200,255,.17),transparent 68%),var(--bg-2)}
+.st-card .st-cover{border-bottom:1px solid var(--line)}.st-card:hover .st-cover{filter:brightness(1.1)}
+.st-product{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px 48px;align-items:start}
+.st-product--plain{grid-template-columns:minmax(0,680px)}
+.st-product>.st-cover{border-radius:16px;border:1px solid var(--line)}
+.st-buy{display:grid;gap:14px;justify-items:start}.st-buy>p{color:var(--ink-2)}.st-buy h2{font-size:1.08rem;margin-top:12px}
+.st-price{font-size:1.9rem;font-weight:700;letter-spacing:-.02em}.st-buy>.st-price{color:var(--ink)}
+.st-add{display:flex;gap:12px;align-items:center}.st-add label{display:flex;gap:8px;align-items:center;color:var(--ink-2)}
+.st-add select{min-height:42px;padding:0 12px;border-radius:9px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--ink);font:inherit}
+.st-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;margin:6px 0;font-size:.95rem}.st-facts dt{color:var(--ink-3)}.st-facts dd{margin:0;color:var(--ink-2);white-space:pre-line;overflow-wrap:anywhere}
+.st-small{color:var(--ink-3);font-size:.92rem}
+.st-back{color:var(--ink-3);font-size:.94rem}
+.st-note{padding:12px 16px;border-radius:10px;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2)}.st-note--err{border-color:var(--err);color:var(--ink)}
+.st-lines{display:grid;padding:0;list-style:none}
+.st-lines li{display:flex;gap:16px;align-items:center;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line)}.st-lines li>span{flex:1}.st-lines b{font-variant-numeric:tabular-nums}
+.st-lines button{min-height:36px;border:0;background:none;color:var(--ink-3);font:inherit;font-size:.9rem;cursor:pointer}.st-lines button:hover{color:var(--ink);text-decoration:underline}
+.st-total{font-size:1.2rem;font-weight:700}.st-lines .st-total{border:0}
+.st-form h2,.st--narrow>h2{font-size:1.2rem;margin-top:14px}.st-form .btn{justify-self:start}
+.st-tick{display:flex;gap:12px;align-items:flex-start;color:var(--ink-2)}.st-tick input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}.st-tick em{font-style:normal;color:var(--ink-3)}
+@media (max-width:860px){.st-product{grid-template-columns:minmax(0,1fr)}.st-jump .st-basket{margin-left:0}}

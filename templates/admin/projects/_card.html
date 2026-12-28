@@ -1,9 +1,9 @@
 {# needs p, s #}
-<article class="card proj" style="--p:{{ p.colour }}">
+<article class="card proj" style="--p:{{ p.colour }}">{% if p.picture_url %}<img class="proj__shot" src="{{ p.picture_url }}" alt="" loading="lazy">{% endif %}
   <div class="card__head"><h2><i class="dot"></i><a href="{{ url_for('admin.project', slug=p.slug) }}">{{ p.name }}</a></h2><span class="badge">{{ p.status_label }}</span></div>
   {% if p.summary %}<p>{{ p.summary }}</p>{% endif %}
   {% if s.total %}<div class="meter" role="img" aria-label="{{ s.done }}% of assets complete"><i style="width:{{ s.done }}%"></i></div>
-  <p class="small muted">{{ s.total }} asset{{ '' if s.total == 1 else 's' }}, {{ s.done }}% complete</p>{% else %}<p class="small muted">No assets yet.</p>{% endif %}
+  <p class="small muted">{{ s.total }} asset{{ '' if s.total == 1 else 's' }}, {{ s.done }}% complete</p>{% endif %}
   {% if p.next_step %}<p class="proj__next"><b>Next:</b> {{ p.next_step | truncate(160) }}</p>{% endif %}
-  <div class="form-actions"><a class="btn btn--ghost btn--sm" href="{{ url_for('admin.assets', project=p.slug) }}">Assets</a>{% if s.review %}<a class="btn btn--sm" href="{{ url_for('admin.orders') }}">{{ s.review }} order{{ '' if s.review == 1 else 's' }} to review</a>{% endif %}{% if p.url %}<a class="btn btn--ghost btn--sm" href="{{ p.url }}" target="_blank" rel="noopener">Open site</a>{% endif %}</div>
+  <div class="form-actions">{% if s.total %}<a class="btn btn--ghost btn--sm" href="{{ url_for('admin.assets', project=p.slug) }}">Assets</a>{% endif %}{% if s.review %}<a class="btn btn--sm" href="{{ url_for('admin.orders') }}">{{ s.review }} order{{ '' if s.review == 1 else 's' }} to review</a>{% endif %}{% if p.public_url %}<a class="btn btn--ghost btn--sm" href="{{ p.url }}" target="_blank" rel="noopener">Open site</a>{% endif %}</div>
 </article>

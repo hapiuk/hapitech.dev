@@ -2,6 +2,6 @@
 {% from "app/_macros.html" import empty with context %}
 {% block title %}Projects{% endblock %}
 {% block content %}
-<div class="page-top"><div><h1>Projects</h1><p>The things HapiTech is making for itself.</p></div><a class="btn btn--sm" href="{{ url_for('admin.project_edit') }}">Add project</a></div>
+<div class="page-top"><div><h1>Projects</h1></div><a class="btn btn--sm" href="{{ url_for('admin.project_edit') }}">Add project</a></div>
 <div class="grid grid--2">{% for p, s in rows %}{% include "admin/projects/_card.html" %}{% else %}<section class="card">{{ empty('No projects yet') }}</section>{% endfor %}</div>
 {% endblock %}

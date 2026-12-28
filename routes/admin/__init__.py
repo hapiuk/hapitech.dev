@@ -31,6 +31,8 @@ def admin_counts():
                                                Lead.archived_at.is_(None)).count() or None)
     from models.projects import PaypalPayment, ShopOrder
     counts["orders"] = ShopOrder.query.filter_by(status="Review").count() or None
+    from models.store import StoreOrder
+    counts["store"] = StoreOrder.query.filter(StoreOrder.status.in_(["new", "check"])).count() or None
     counts["money"] = PaypalPayment.query.filter_by(status="check").count() or None
     return counts
 
@@ -41,4 +43,4 @@ def _shell():
     return {"area": "admin", "nav": admin_nav(admin_counts())}
 
 
-from . import clients, reviews, lab, settings, tasks, money, projects, contact  # noqa: E402,F401
+from . import clients, reviews, lab, settings, tasks, money, projects, contact, addon, store  # noqa: E402,F401

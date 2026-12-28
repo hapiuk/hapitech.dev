@@ -5,8 +5,7 @@ from urllib.parse import urlparse
 
 PROVIDERS = {
     # key: (label, allowed hosts, how to add the amount (None = can't), example)
-    # Only Revolut for now (the one we've tested end to end). Others are added on request: see Settings.
-    "revolut": ("Revolut", ("revolut.me", "checkout.revolut.com", "pay.revolut.com"), None, "https://revolut.me/yourname"),
+    # None at the moment: HapiTech invoices use PayPal (utils/invoice_paypal.py). Revolut was taken out on 28 Dec 2026.
 }
 
 

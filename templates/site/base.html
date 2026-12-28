@@ -44,7 +44,9 @@
         <a href="/#ai">AI</a>
         <a href="/#work">Our work</a>
         <a href="/#about">About</a>
+        <a href="/lab">AI Lab</a>
         <a href="/news">AI news</a>
+        {% if store_open() %}<a href="/store">Store</a>{% endif %}
         {% if current_user.is_authenticated %}
         <a href="{{ current_user.home_url }}" class="nav__login">{{ 'Dashboard' if current_user.is_admin else 'My dashboard' }}</a>
         {% else %}
@@ -80,6 +82,8 @@
       </div>
       <nav class="foot__nav" aria-label="Footer">
         <a href="mailto:aaron@hapitech.dev">aaron@hapitech.dev</a>
+        {% if store_open() %}<a href="/store">Store</a>{% endif %}
+        <a href="/lab">AI Lab</a>
         <a href="/news">AI news</a>
         <a href="/farmsense">FarmSense</a>
         <a href="/login" data-login>Client login</a>
@@ -97,5 +101,6 @@
   <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/cyber.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/lightbox.js') }}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

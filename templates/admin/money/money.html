@@ -24,7 +24,7 @@
         <li><span>PayPal on your invoices</span>{% if paypal_on %}<span class="badge badge--ok">On{{ ' (test mode)' if paypal_mode != 'live' }}</span>{% else %}<span class="badge">Not set up</span>{% endif %}</li>
         <li><span>PayPal notifications</span>{% if webhook_on %}<span class="badge badge--ok">On</span>{% else %}<span class="badge">Not set up</span>{% endif %}</li>
         <li><span>Kindred orders</span>{% if kindred_on %}<span class="badge badge--ok">Connected</span>{% else %}<span class="badge">Not connected</span>{% endif %}</li>
-      </ul>{% if not (paypal_on and webhook_on and kindred_on) %}<p class="small muted" style="margin-top:10px">Setup steps are in docs/PAYMENTS.md.</p>{% endif %}
+      </ul>
     </section>
     {% if unpaid %}<section class="card"><div class="card__head"><h2>Unpaid invoices</h2></div><ul class="list">{% for i in unpaid %}
       <li><a href="{{ url_for('admin.view_portal', slug='hapitech', next='/portal/jobs/' ~ i.lead_id) }}">{{ i.number }} · {{ i.lead.name }}</a><span class="small">{{ i.totals[2] | gbp(true) }}{% if i.sent_at %} <span class="muted">{{ i.sent_at | ago }}</span>{% endif %}</span></li>{% endfor %}</ul></section>{% endif %}

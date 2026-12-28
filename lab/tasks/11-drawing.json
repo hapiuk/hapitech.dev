@@ -1,0 +1,43 @@
+{
+ "slug": "drawing",
+ "version": 1,
+ "order": 11,
+ "icon": "🎨",
+ "group": "Making",
+ "name": "Draw a picture",
+ "question": "Can it draw, using only code?",
+ "why": "These AIs can't paint. They have to describe every shape in code without seeing the result, which makes this oddly funny.",
+ "marked": "No marks here. You decide.",
+ "template": "Draw this as an SVG picture: {scene}\n\nUse viewBox=\"0 0 800 600\", colour and detail. No text, scripts, links or outside images.\n\nReply with the SVG only, in one code block.",
+ "items": [
+  {
+   "label": "Flying cat",
+   "vars": {
+    "scene": "a cat flying a red biplane over green hills"
+   },
+   "check": {
+    "type": "svg"
+   }
+  },
+  {
+   "label": "Robot tea",
+   "vars": {
+    "scene": "a robot pouring a cup of tea in a cosy kitchen"
+   },
+   "check": {
+    "type": "svg"
+   }
+  },
+  {
+   "label": "Seaside",
+   "vars": {
+    "scene": "a lighthouse on a stormy night with a small boat"
+   },
+   "check": {
+    "type": "svg"
+   }
+  }
+ ],
+ "max_tokens": 16000,
+ "artefact": "svg"
+}

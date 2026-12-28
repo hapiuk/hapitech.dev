@@ -3,26 +3,13 @@
 {% from "admin/assets/_tile.html" import tile %}
 {% block title %}Asset Register{% endblock %}
 {% block content %}
-<div class="page-top"><div><h1>Asset Register</h1><p>{{ total }} asset{{ '' if total == 1 else 's' }}{% if picked %} assigned to {{ picked.name }}{% endif %}</p></div></div>
-<nav class="pills" aria-label="Project">
-  {% set rest = dict(keep) %}{% set _ = rest.pop('project', none) %}
-  <a href="{{ url_for('admin.assets', **rest) }}" {{ 'aria-current=page' if not args.project }}>All projects</a>
-  {% for p in projects %}<a href="{{ url_for('admin.assets', project=p.slug, **rest) }}" {{ 'aria-current=page' if args.project == p.slug }}><i class="dot" style="--p:{{ p.colour }}"></i>{{ p.name }}</a>{% endfor %}
-  <a href="{{ url_for('admin.assets', project='shared', **rest) }}" {{ 'aria-current=page' if args.project == 'shared' }}>Used in more than one</a></nav>
-<form method="get" class="filters">
-  <input type="hidden" name="project" value="{{ args.project or '' }}">
-  <input type="search" name="q" value="{{ args.q or '' }}" placeholder="Search names, tags and files" aria-label="Search assets">
-  <select name="category" data-autosubmit aria-label="Type"><option value="">Every type</option>{% for c in cats %}<option value="{{ c }}" {{ 'selected' if args.category == c }}>{{ c | capitalize }}</option>{% endfor %}</select>
-  <select name="status" data-autosubmit aria-label="Stage"><option value="">Every stage</option>{% for k, l in statuses %}<option value="{{ k }}" {{ 'selected' if args.status == k }}>{{ l }}</option>{% endfor %}</select>
-  <label class="check"><input type="checkbox" name="models" value="1" data-autosubmit-check {{ 'checked' if args.models }}> 3D models only</label>
-  <button class="btn btn--ghost btn--sm">Search</button>{% if keep %}<a class="small" href="{{ url_for('admin.assets') }}">Clear</a>{% endif %}
-</form>
-{% if rows %}
-<form method="post" action="{{ url_for('admin.assets_assign', page=page, **keep) }}">
-  <div class="tiles">{% for a in rows %}{{ tile(a, true) }}{% endfor %}</div>
-  <div class="bulk"><span>With the ticked assets:</span><select name="to" aria-label="Project">{% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
-    <button class="btn btn--sm" name="do" value="add">Assign to project</button><button class="btn btn--ghost btn--sm" name="do" value="remove">Remove from project</button></div>
-</form>
-{% if pages > 1 %}<nav class="pills" aria-label="Pages">{% for n in range(1, pages + 1) %}<a href="{{ url_for('admin.assets', page=n, **keep) }}" {{ 'aria-current=page' if n == page }}>{{ n }}</a>{% endfor %}</nav>{% endif %}
-{% else %}<section class="card">{{ empty('No assets match', 'Try fewer filters.' if keep else 'Load them with tools/assets/push.mjs.') }}</section>{% endif %}
+{% macro link(key, value) %}{% set k = dict(keep) %}{% set _ = k.pop(key, none) %}{% if value %}{% set _ = k.update({key: value}) %}{% endif %}{{ url_for('admin.assets', **k) }}{% endmacro %}
+<div class="page-top"><div><h1>Asset Register</h1></div></div>
+<nav class="subnav" aria-label="Kind">{% for k, label in kinds %}<a href="{{ link('kind', k) }}" {{ 'aria-current=page' if kind == k }}>{{ label }} {{ counts[k] }}</a>{% endfor %}</nav>
+<div class="filters"><nav class="pills" aria-label="Project"><a href="{{ link('project', '') }}" {{ 'aria-current=page' if not args.project }}>All</a>
+  {% for p in projects %}<a href="{{ link('project', p.slug) }}" {{ 'aria-current=page' if args.project == p.slug }}><i class="dot" style="--p:{{ p.colour }}"></i>{{ p.name }}</a>{% endfor %}</nav>
+  <form method="get" class="row">{% for k in ('project', 'kind') if args[k] %}<input type="hidden" name="{{ k }}" value="{{ args[k] }}">{% endfor %}<input type="search" name="q" value="{{ args.q or '' }}" placeholder="Search" aria-label="Search assets"></form></div>
+{% if tiles %}<div class="tiles{{ ' tiles--icons' if kind == 'icons' }}">{% for t in tiles %}{{ tile(t, kind == 'icons') }}{% endfor %}</div>
+{% if pages > 1 %}<nav class="pills" aria-label="Pages" style="margin-top:16px">{% for n in range(1, pages + 1) %}<a href="{{ url_for('admin.assets', page=n, **keep) }}" {{ 'aria-current=page' if n == page }}>{{ n }}</a>{% endfor %}</nav>{% endif %}
+{% else %}<section class="card">{{ empty('Nothing here', 'Try another search or project.' if keep else '') }}</section>{% endif %}
 {% endblock %}

@@ -1,0 +1,14 @@
+{% extends "site/base.html" %}{% from "store/_parts.html" import money, notices with context %}
+{% block title %}Order {{ o.ref }} | HapiTech{% endblock %}
+{% block meta %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">{% endblock %}
+{% block content %}
+<div class="wrap st st--page st--narrow">{{ notices() }}<p class="kicker">Order {{ o.ref }}{% if o.test %} · test{% endif %}</p>
+<h1>{{ {'unpaid': 'Not paid yet', 'refunded': 'Refunded', 'check': "We're checking your payment"}.get(o.status, 'Thank you' if o.status != 'done' or not o.services else 'All done') }}</h1>
+{% if o.status == 'unpaid' %}<p>If you've paid, this page updates once PayPal confirms it. Refresh it in a minute.</p>
+{% elif o.status == 'check' %}<p>Your payment went through, and we need to look at it. We'll email {{ o.email }}.</p>
+{% elif o.status in ('new', 'doing') and o.services %}<p>We'll email {{ o.email }} within 2 working days to arrange the work.</p>{% endif %}
+{% if o.can_download %}<h2>Your downloads</h2><ul class="st-lines">{% for x in o.bundles %}<li><span>{{ x.name }}</span><a class="btn btn--sm" href="{{ url_for('store.download', token=o.token, slug=x.slug) }}">Download</a></li>{% endfor %}</ul><p class="st-small">Keep the link in your email to download them again.</p>{% endif %}
+<h2>What you ordered</h2><ul class="st-lines">{% for x in o.lines %}<li><span>{{ x.name }}{% if x.qty > 1 %} × {{ x.qty }}{% endif %}</span><b>{{ money(x.pence) }}</b></li>{% endfor %}<li class="st-total"><span>Total</span><b>{{ money(o.total_pence) }}</b></li></ul>
+{% for x in o.services if x.answers %}<h2>{{ x.name }}</h2><dl class="st-facts">{% for q, a in x.answers %}<dt>{{ q }}</dt><dd>{{ a }}</dd>{% endfor %}</dl>{% endfor %}
+</div>
+{% endblock %}

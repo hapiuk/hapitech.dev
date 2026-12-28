@@ -1,0 +1,75 @@
+{
+ "slug": "coding",
+ "version": 1,
+ "order": 7,
+ "icon": "👩‍💻",
+ "group": "Making",
+ "name": "Write working code",
+ "question": "Can it write a small program that really works?",
+ "why": "Code that looks right but fails is worse than none, so we run it.",
+ "marked": "We run the code in a locked box against checks the AI never sees. Every check must pass.",
+ "template": "Write a Python function.\n\n{spec}\n\nReply with one Python code block containing the function and any imports. Use only the standard library.",
+ "items": [
+  {
+   "label": "Tidy phone numbers",
+   "vars": {
+    "spec": "`tidy_phone(text)` returns a UK phone number as digits only, starting with 0. A leading +44 or 0044 becomes 0 (and \"(0)\" after it is dropped). Return None if the result isn't exactly 11 digits."
+   },
+   "check": {
+    "type": "python",
+    "tests": "assert tidy_phone('+44 7700 900123')=='07700900123'\nassert tidy_phone('0044 (0)7700 900123')=='07700900123'\nassert tidy_phone('07700-900 123')=='07700900123'\nassert tidy_phone('12345') is None\nassert tidy_phone('') is None"
+   }
+  },
+  {
+   "label": "Split a bill fairly",
+   "vars": {
+    "spec": "`split_bill(total_pence, people)` splits a whole number of pence between people as evenly as possible. Return a list of whole numbers, largest first, that adds up to the total. Raise ValueError if people is less than 1."
+   },
+   "check": {
+    "type": "python",
+    "tests": "assert split_bill(1000,3)==[334,333,333]\nassert split_bill(5,5)==[1]*5\nassert split_bill(2,4)==[1,1,0,0]\nassert split_bill(0,2)==[0,0]\ntry:\n    split_bill(10,0); assert False\nexcept ValueError: pass"
+   }
+  },
+  {
+   "label": "Merge bookings",
+   "vars": {
+    "spec": "`merge(bookings)` takes a list of (start, end) numbers in any order and returns a sorted list of tuples where overlapping or touching bookings are joined. Don't change the input list."
+   },
+   "check": {
+    "type": "python",
+    "tests": "a=[(5,7),(1,3),(2,4)]\nassert merge(a)==[(1,4),(5,7)]\nassert a==[(5,7),(1,3),(2,4)]\nassert merge([(1,2),(2,3)])==[(1,3)]\nassert merge([(1,10),(2,3)])==[(1,10)]\nassert merge([])==[]"
+   }
+  },
+  {
+   "label": "Friendly times",
+   "vars": {
+    "spec": "`ago(seconds)` returns \"just now\" for under 60 seconds, then \"1 minute ago\", \"5 minutes ago\", \"1 hour ago\", \"3 hours ago\", \"1 day ago\", \"2 days ago\" and so on, always rounding down."
+   },
+   "check": {
+    "type": "python",
+    "tests": "assert ago(0)=='just now'\nassert ago(59)=='just now'\nassert ago(60)=='1 minute ago'\nassert ago(3599)=='59 minutes ago'\nassert ago(3600)=='1 hour ago'\nassert ago(86399)=='23 hours ago'\nassert ago(172800)=='2 days ago'"
+   }
+  },
+  {
+   "label": "Find the bug",
+   "vars": {
+    "spec": "This function should return the second largest different number in a list, or None if there isn't one, but it is wrong for some lists. Return a corrected `second_largest(nums)`.\n\ndef second_largest(nums):\n    nums.sort()\n    return nums[-2]"
+   },
+   "check": {
+    "type": "python",
+    "tests": "assert second_largest([3,1,2])==2\nassert second_largest([5,5,4])==4\nassert second_largest([7]) is None\nassert second_largest([]) is None\nassert second_largest([2,2]) is None\nx=[3,1,2]; second_largest(x); assert x==[3,1,2]"
+   }
+  },
+  {
+   "label": "Roman numerals",
+   "vars": {
+    "spec": "`from_roman(text)` converts a Roman numeral (1 to 3999, any case) to a whole number. Raise ValueError if it isn't written in the standard way, for example \"IIII\" or \"IC\"."
+   },
+   "check": {
+    "type": "python",
+    "tests": "assert from_roman('XIV')==14\nassert from_roman('mcmxciv')==1994\nassert from_roman('MMMCMXCIX')==3999\nfor bad in ('IIII','IC','','VX','ABC'):\n    try:\n        from_roman(bad)\n    except ValueError: continue\n    raise AssertionError(bad)"
+   }
+  }
+ ],
+ "max_tokens": 12000
+}

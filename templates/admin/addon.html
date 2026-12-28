@@ -1,0 +1,23 @@
+{% extends "app/base.html" %}
+{% block title %}Review add-on{% endblock %}
+{% block content %}
+<div class="page-top"><div><h1>Review add-on</h1><p>Collects Google and Facebook reviews in one press.</p></div></div>
+<section class="card addon">
+  <div class="addon__on"><h2>Installed ✓</h2><p>Open a client and press Scan. When it's done, press <b>Send to HapiTech</b>.</p><a class="btn btn--sm" href="{{ url_for('admin.reviews_import') }}">Scan reviews</a></div>
+  <div class="addon__off">
+    {% if signed %}<h2>Add it to Firefox</h2><p>Press the button, then <b>Add</b>.</p><a class="btn" href="{{ url_for('admin.addon_xpi') }}">Install add-on</a>
+    {% if signed != addon_version %}<p class="small muted">Version {{ signed }}. A newer one ({{ addon_version }}) is ready to be signed below.</p>{% endif %}
+    {% else %}<h2>One step first</h2><p>Firefox only installs add-ons that Mozilla has signed. It's free and you do it once.</p>
+    <ol class="notes"><li><a class="btn btn--sm" href="{{ url_for('admin.addon_zip') }}">Download the add-on</a></li>
+      <li>Open <a href="https://addons.mozilla.org/developers/addon/submit/upload-unlisted" target="_blank" rel="noopener">Mozilla's upload page ↗</a>, log in and choose the file.</li>
+      <li>When it passes, download the signed .xpi file and add it here.</li></ol>{% endif %}
+  </div>
+  <details class="prompt" {{ 'open' if not signed }}><summary>{{ 'Replace the signed file' if signed else 'Add the signed file' }}</summary>
+    <form method="post" enctype="multipart/form-data" class="row" style="margin-top:10px"><input type="file" name="file" accept=".xpi" required aria-label="Signed add-on"><button class="btn btn--sm">Save</button>{% if signed %}<a class="btn btn--ghost btn--sm" href="{{ url_for('admin.addon_zip') }}">Download to sign</a>{% endif %}</form></details>
+  <details class="prompt"><summary>Try it now, until Firefox closes</summary><ol class="notes" style="margin-top:10px"><li><a href="{{ url_for('admin.addon_zip') }}">Download the add-on</a>.</li><li>Type <code class="mono">about:debugging#/runtime/this-firefox</code> in the address bar.</li><li>Press <b>Load Temporary Add-on</b> and choose the file.</li></ol></details>
+  <details class="prompt"><summary>Chrome, Edge or Brave</summary><ol class="notes" style="margin-top:10px"><li><a href="{{ url_for('admin.addon_zip') }}">Download the add-on</a> and unzip it.</li><li>Open <code class="mono">chrome://extensions</code> and turn on <b>Developer mode</b>.</li><li>Press <b>Load unpacked</b> and choose the folder.</li></ol></details>
+  <details class="prompt"><summary>Without the add-on</summary><ol class="notes" style="margin-top:10px"><li>Drag this to your bookmarks bar: <a class="btn btn--ghost btn--sm" href="{{ scan.bookmarklet }}" data-bookmark>HapiTech: collect reviews</a></li><li>Open the client's reviews on Google or Facebook and press the bookmark.</li></ol>
+    {% for key, label in [('google', 'Google'), ('facebook', 'Facebook')] %}<label class="field" style="margin-top:12px"><span>{{ label }} script</span><textarea class="scan__code" rows="5" readonly onfocus="this.select()">{{ scan.scripts[key] }}</textarea></label>{% endfor %}</details>
+</section>
+<script>document.querySelector("[data-bookmark]").addEventListener("click", function (e) { e.preventDefault(); });</script>
+{% endblock %}

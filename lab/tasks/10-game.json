@@ -1,0 +1,26 @@
+{
+ "slug": "game",
+ "version": 1,
+ "order": 10,
+ "icon": "🎮",
+ "group": "Making",
+ "name": "Build a game",
+ "question": "Can it make a game you can play right now?",
+ "why": "One request, no fixes. What you play is exactly what came out.",
+ "marked": "A program checks that it opens, draws something, moves by itself, answers the keys and has no errors. Whether it's fun is up to you.",
+ "template": "Make a complete game in one HTML file called \"{title}\".\n\n{rules}\n\nIt must work with the arrow keys and with touch, show the score, get harder over time and let me play again. Draw everything yourself on a canvas that fits the window. Start playing straight away. No outside files, links or libraries.\n\nReply with the HTML file only, in one code block.",
+ "items": [
+  {
+   "label": "Star Catcher",
+   "vars": {
+    "title": "Star Catcher",
+    "rules": "The player moves a basket left and right to catch falling stars. Missing three stars, or catching a bomb, ends the game."
+   },
+   "check": {
+    "type": "game"
+   }
+  }
+ ],
+ "max_tokens": 30000,
+ "artefact": "html"
+}

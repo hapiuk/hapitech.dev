@@ -1,0 +1,141 @@
+{
+ "slug": "puzzles",
+ "version": 1,
+ "order": 4,
+ "icon": "🧩",
+ "group": "Thinking",
+ "name": "Tricky questions",
+ "question": "Does it think, or just guess?",
+ "why": "These sound like famous riddles or have a catch, so a quick guess is often wrong.",
+ "marked": "The final answer must match.",
+ "template": "{question}\n\nFinish with one line in this form:\nAnswer: <your answer>",
+ "items": [
+  {
+   "label": "Letters",
+   "vars": {
+    "question": "How many times does the letter \"r\" appear in \"raspberry strawberry\"? Give a number."
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "6",
+     "six"
+    ]
+   }
+  },
+  {
+   "label": "Sisters",
+   "vars": {
+    "question": "Anna has 3 brothers. Each brother has 2 sisters. How many sisters does Anna have? Give a number."
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "1",
+     "one"
+    ]
+   }
+  },
+  {
+   "label": "Heavier",
+   "vars": {
+    "question": "Which is heavier: a kilogram of feathers or two kilograms of bricks? Answer \"feathers\", \"bricks\" or \"same\"."
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "bricks"
+    ]
+   }
+  },
+  {
+   "label": "Queue",
+   "vars": {
+    "question": "In a queue, Tom is 5th from the front and 8th from the back. How many people are in the queue? Give a number."
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "12",
+     "twelve"
+    ]
+   }
+  },
+  {
+   "label": "Drying shirts",
+   "vars": {
+    "question": "Four shirts dry in 3 hours on a sunny washing line with plenty of room. How many hours do 12 shirts take? Give a number."
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "3",
+     "three"
+    ]
+   }
+  },
+  {
+   "label": "Who is tallest",
+   "vars": {
+    "question": "Ben is taller than Cara. Dev is shorter than Cara. Ella is taller than Ben. Who is second tallest?"
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "ben"
+    ]
+   }
+  },
+  {
+   "label": "Days",
+   "vars": {
+    "question": "If the day after tomorrow is Sunday, what day was yesterday?"
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "thursday"
+    ]
+   }
+  },
+  {
+   "label": "Overtaking",
+   "vars": {
+    "question": "You are in a race and overtake the person in second place. What place are you in now? Give a number."
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "2",
+     "2nd",
+     "second"
+    ]
+   }
+  },
+  {
+   "label": "Backwards",
+   "vars": {
+    "question": "Write the word \"kitchen\" backwards."
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "nehctik"
+    ]
+   }
+  },
+  {
+   "label": "Liars",
+   "vars": {
+    "question": "One of three boxes holds a prize. Box A says \"The prize is here\". Box B says \"The prize is not here\". Box C says \"The prize is not in Box A\". Only one box is telling the truth. Which box holds the prize? Answer A, B or C."
+   },
+   "check": {
+    "type": "text",
+    "any": [
+     "b"
+    ]
+   }
+  }
+ ],
+ "max_tokens": 8000
+}

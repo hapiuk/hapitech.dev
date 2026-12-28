@@ -16,7 +16,8 @@ def pence(inv):
 
 
 def offered(inv):
-    return (paypal.ready() and inv.status == "sent" and inv.lead and inv.lead.account
+    from utils.store import visible
+    return (paypal.ready() and visible() and inv.status == "sent" and inv.lead and inv.lead.account
             and inv.lead.account.slug == "hapitech" and pence(inv) > 0)
 
 

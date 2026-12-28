@@ -1,6 +1,6 @@
-{% macro tile(a, pick=False) -%}
-<div class="tile">{% if pick %}<input type="checkbox" name="asset" value="{{ a.id }}" aria-label="Select {{ a.name }}">{% endif %}
-  <a href="{{ url_for('admin.asset', aid=a.id) }}"><span class="tile__pic">{% if a.thumb_index is not none %}<img src="{{ url_for('admin.asset_file', aid=a.id, n=a.thumb_index) }}" alt="" loading="lazy" decoding="async" onload="if (this.naturalWidth <= 128) this.style.imageRendering = 'pixelated'">{% else %}<span class="muted small">No picture</span>{% endif %}</span>
-    <strong>{{ a.name }}</strong></a>
-  <span class="tile__meta">{% for p in a.projects %}<i class="dot" style="--p:{{ p.colour }}" title="{{ p.name }}"></i><span>{{ p.name }}</span>{% endfor %}</span><span class="stage stage--{{ a.status }}">{{ a.status_label }}</span></div>
+{% macro tile(t, icons=False) -%}
+<div class="tile"><a href="{{ t.href }}"><span class="tile__pic{{ ' tile__pic--art' if t.a.category == 'art' and not t.a.models }}">{% if t.pic %}<img src="{{ t.pic }}" alt="" loading="lazy" decoding="async" onload="if (this.naturalWidth <= 128) this.style.imageRendering = 'pixelated'">{% else %}<span class="muted small">No picture</span>{% endif %}</span><strong>{{ t.name }}</strong></a>
+  {% if t.sub and not icons %}<span class="tile__sub">{{ t.sub }}</span>{% endif %}
+  <span class="tile__meta">{% for p in t.a.projects %}<i class="dot" style="--p:{{ p.colour }}"></i><span>{{ p.name }}</span>{% endfor %}</span>
+  {% if t.href != t.page %}<span class="tile__acts"><a href="{{ t.href }}">Rig</a><a href="{{ t.page }}">Art and files</a></span>{% endif %}</div>
 {%- endmacro %}

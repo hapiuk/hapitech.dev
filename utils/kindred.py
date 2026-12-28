@@ -1,5 +1,5 @@
-# utils/kindred.py — the link to Kindred's own order service. Kindred takes the orders and the money (its own PayPal
-# checkout); this copies its orders here and passes on accept / decline / cancel. See docs/PAYMENTS.md.
+# utils/kindred.py — the link to Kindred's own order service. Kindred takes the orders; its payments go through
+# routes/kindred_pay.py. This copies its orders here and passes on accept / decline / cancel. See docs/PAYMENTS.md.
 # Settings: KINDRED_DASHBOARD_KEY (the same value on both sides), KINDRED_URL (default https://hapitech.dev/kindred/).
 import datetime as dt
 import json
@@ -82,6 +82,7 @@ def sync(force=False):
             row = have.pop(o["id"], None) or ShopOrder(project_id=project.id, external_id=o["id"])
             row.title, row.kind, row.customer = (o["name"] or "Order")[:200], o["kind"], o["email"]
             row.status, row.voucher, row.paypal_ref = o["status"], o["voucher"], o["capture"]
+            row.test = bool(o.get("test"))
             row.price_pence, row.paid_pence = o["price_pence"], o["paid_pence"]
             row.ordered_at, row.paid_at, row.refunded_at = _when(o["created"]), _when(o["paid_at"]), _when(o["refunded_at"])
             db.session.add(row)

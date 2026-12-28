@@ -9,7 +9,7 @@
     <p>{{ today.strftime('%A %-d %B') }} · {{ clients|length }} active client{{ '' if clients|length == 1 else 's' }}</p>
   </div>
   <div class="page-top__actions">
-    <a class="btn btn--ghost btn--sm" href="{{ url_for('admin.bench_run_new') }}">Upload benchmark</a>
+    <a class="btn btn--ghost btn--sm needs-addon" href="{{ url_for('admin.addon_xpi') if addon_signed else url_for('admin.addon') }}">Install add-on</a>
     <a class="btn btn--sm" href="{{ url_for('admin.client_new') }}">Add client</a>
   </div>
 </div>
@@ -21,6 +21,7 @@
     </a>
     {% endfor %}
 {% if orders_waiting %}<a class="notice" href="{{ url_for('admin.orders', show='review') }}"><span><b>{{ orders_waiting }} Kindred order{{ '' if orders_waiting == 1 else 's' }} to review</b>. Accept or decline {{ 'it' if orders_waiting == 1 else 'them' }}.</span><span class="notice__go" aria-hidden="true">›</span></a>{% endif %}
+{% if store_waiting %}<a class="notice" href="{{ url_for('admin.store_orders') }}"><span><b>{{ store_waiting }} store order{{ '' if store_waiting == 1 else 's' }} waiting for you</b></span><span class="notice__go" aria-hidden="true">›</span></a>{% endif %}
 {% if to_check %}<a class="notice notice--warn" href="{{ url_for('admin.money') }}"><span><b>{{ to_check|length }} PayPal payment{{ '' if to_check|length == 1 else 's' }} to check</b></span><span class="notice__go" aria-hidden="true">›</span></a>{% endif %}
 <div class="grid grid--4">
   {{ stat('In this month', (month_total / 100) | gbp(true)) }}
@@ -30,7 +31,8 @@
 </div>
 <div class="grid grid--side" style="margin-top:16px">
   <section class="card"><div class="card__head"><h2>Money in</h2><a href="{{ url_for('admin.money') }}">All money</a></div>{{ money_chart(chart) }}</section>
-  <div class="stack">{% for p, s in projects %}{% include "admin/projects/_card.html" %}{% endfor %}</div>
+  <section class="card"><div class="card__head"><h2>Projects</h2><a href="{{ url_for('admin.projects') }}">See all</a></div><ul class="list">{% for p, s in projects %}
+    <li><a href="{{ url_for('admin.project', slug=p.slug) }}"><i class="dot" style="--p:{{ p.colour }}"></i> <strong>{{ p.name }}</strong></a><span class="badge">{{ p.status_label }}</span></li>{% endfor %}</ul></section>
 </div>
 
 <div class="grid grid--side" style="margin-top:16px">
@@ -113,14 +115,6 @@
     <section class="card">
       <div class="card__head"><h2>Sites</h2><span class="small muted" id="siteStamp">checking…</span></div>
       <ul class="list" id="sites"><li class="muted small">Checking each site…</li></ul>
-    </section>
-    <section class="card">
-      <div class="card__head"><h2>HapiTech Lab</h2><a href="{{ url_for('admin.bench_runs') }}">All runs</a></div>
-      {% if latest_run %}
-        <p><strong>{{ latest_run.model.display_name }}</strong> · {{ latest_run.prompt.name }}</p>
-        <p class="small muted">{{ status_badge(latest_run.status) }} {{ latest_run.created_at | ago }}</p>
-        <a class="btn btn--ghost btn--sm" style="margin-top:12px" href="{{ url_for('admin.bench_run', rid=latest_run.id) }}">Open run</a>
-      {% else %}{{ empty('No runs yet', 'Upload a result file to get started.') }}{% endif %}
     </section>
   </div>
 </div>

@@ -43,6 +43,7 @@ def admin_nav(counts=None):
         _item("Overview", "admin.home", "home", url="/admin", prefix=None, tab=1),
         _item("Tasks", "admin.tasks", "check", prefix="/admin/tasks", badge=c.get("tasks"), tab=2),
         _item("Money", "admin.money", "pound", prefix="/admin/money", badge=c.get("money")),
+        _item("Store", "admin.store_orders", "cart", prefix="/admin/store", badge=c.get("store")),
         _item("Kindred orders", "admin.orders", "cart", prefix="/admin/orders", badge=c.get("orders")),
         {"section": "Projects"},
         _item("Projects", "admin.projects", "rocket", prefix="/admin/projects"),
@@ -65,9 +66,7 @@ def admin_nav(counts=None):
         _item("Business settings", "admin.me", "cog", url="/admin/me/settings", prefix="/admin/me/settings",
               also=("/portal/settings", "/portal/plan")),
         {"section": "HapiTech Lab"},
-        _item("Benchmark runs", "admin.bench_runs", "play", prefix="/admin/lab/runs"),
-        _item("Prompts", "admin.bench_prompts", "doc", prefix="/admin/lab/prompts"),
-        _item("Models", "admin.bench_models", "chip", prefix="/admin/lab/models"),
+        _item("Benchmarks", "admin.lab_home", "chip", prefix="/admin/lab"),
         {"section": "System"},
         _item("Settings", "admin.settings", "cog", prefix="/admin/settings"),
     ]

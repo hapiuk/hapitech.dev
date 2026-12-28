@@ -1,0 +1,6 @@
+{% extends "app/base.html" %}
+{% block title %}Store products{% endblock %}
+{% block content %}{% include "admin/store/_tabs.html" %}
+{% for label, rows in groups %}<section class="card"><div class="card__head"><h2>{{ label }}</h2></div><ul class="list">{% for p in rows %}
+  <li><a href="{{ url_for('admin.store_product', slug=p.slug) }}"><strong>{{ p.name }}</strong>{% if p.kind == 'bundle' %} <span class="small muted">{{ p['items'] | length }} models</span>{% endif %}</a><span>{% if not p.on_sale %}<span class="badge">Hidden</span>{% elif not p.ready %}<span class="badge badge--warn">Files not uploaded</span>{% endif %} <b>{{ (p.pence / 100) | gbp(true) }}</b>{% if p.max_qty %} <span class="small muted">an hour</span>{% endif %}</span></li>{% endfor %}</ul></section>{% endfor %}
+{% endblock %}

@@ -2,7 +2,8 @@
   <strong><span class="ref">{{ t.ref }}</span> {{ t.title }}</strong>
   <span class="badge badge--{{ {'todo':'acc','doing':'acc','waiting':'warn','done':'ok','invoiced':'warn','paid':'ok'}[t.stage] }}">{{ t.stage_label }}</span>
   <span class="job-row__meta">
-    <span class="badge {{ '' if t.account else 'badge--acc' }}">{{ t.tag }}</span>
+    <span class="badge {{ '' if t.account or t.project else 'badge--acc' }}">{{ t.tag }}</span>
+    {% if t.is_check and t.status != 'done' %}<span>👀 To check</span>{% endif %}
     {% if t.shared %}<span title="The client can see this">👁 Shared</span>{% endif %}
     {% if t.remind_on and t.status != 'done' %}<span class="{{ 'task-due' if t.due else '' }}">⏰ {{ 'Due ' if t.due else '' }}{{ t.remind_on | ukdate('%a %-d %b') }}</span>{% endif %}
     {% if t.change_request_id %}<span>from R-{{ t.change_request_id }}</span>{% endif %}
