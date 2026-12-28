@@ -252,7 +252,7 @@ def test_asset_register(app, register, tmp_path):  # noqa: F811
     assert "Fuel" in every and "Only planned" not in every and "Song" not in every
     assert "Nothing here" in register.get("/admin/assets?project=kindred").get_data(as_text=True)
     page = register.get("/admin/assets/1").get_data(as_text=True)
-    assert "&lt;script&gt;x" in page and "Open in Rig studio" in page
+    assert "&lt;script&gt;x" in page and "Open in 3D" in page
     _form(register, "/admin/assets/1/projects", {"project": "1"}, page="/admin/assets/1")
     assert "Rat" in register.get("/admin/assets?project=kindred").get_data(as_text=True)
     with app.app_context():                                                 # a later sync keeps the assignment, retires what's gone

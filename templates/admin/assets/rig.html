@@ -1,5 +1,5 @@
 {% extends "app/base.html" %}
-{% block title %}Rig: {{ a.name }}{% endblock %}
+{% block title %}{{ a.name }} in 3D{% endblock %}
 {% block body_class %}page-rig{% endblock %}
 {% block content %}
 <div class="page-top"><div><p class="crumbs"><a href="{{ url_for('admin.rigs') }}">Rig studio</a> / <a href="{{ url_for('admin.asset', aid=a.id) }}">{{ a.name }}</a></p><h1>{{ f.label or a.name }}</h1></div>

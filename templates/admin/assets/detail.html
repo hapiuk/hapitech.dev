@@ -4,7 +4,7 @@
 {% set pics = [] %}{% for f in a.files %}{% if f.store and f.kind == 'image' %}{% set _ = pics.append((loop.index0, f)) %}{% endif %}{% endfor %}
 <div class="page-top"><div><p class="crumbs"><a href="{{ url_for('admin.assets') }}">Asset Register</a> / <a href="{{ url_for('admin.assets', project=a.home.slug) }}">{{ a.home.name }}</a> / {{ a.category | capitalize }}</p><h1>{{ a.name }}</h1>
   <p><span class="stage stage--{{ a.status }}">{{ a.status_label }}</span>{% if a.group %} {{ a.group }}{% endif %}{% if a.priority %} · {{ a.priority }}{% endif %}{% if a.retired_at %} · <span class="badge badge--warn">No longer in the project's register</span>{% endif %}</p></div>
-  {% if a.models %}<a class="btn btn--sm" href="{{ url_for('admin.rig', aid=a.id, n=a.models[0][0]) }}">Open in Rig studio</a>{% endif %}</div>
+  {% if a.models %}<a class="btn btn--sm" href="{{ url_for('admin.rig', aid=a.id, n=a.models[0][0]) }}">Open in 3D</a>{% endif %}</div>
 <div class="grid grid--side"><div>
   {% if pics %}<section class="card gallery">{% for i, f in pics %}<a href="{{ url_for('admin.asset_file', aid=a.id, n=i) }}" data-lightbox="asset" title="{{ f.label or f.path }}"><img src="{{ url_for('admin.asset_file', aid=a.id, n=i) }}" alt="{{ f.label or '' }}" loading="lazy" decoding="async"></a>{% endfor %}</section>{% endif %}
   {% if a.summary %}<section class="card"><div class="card__head"><h2>About</h2></div><p>{{ a.summary }}</p>{% if a.tags %}<p class="tags">{% for t in a.tags %}<a class="badge" href="{{ url_for('admin.assets', q=t) }}">{{ t }}</a>{% endfor %}</p>{% endif %}</section>{% endif %}

@@ -6,6 +6,9 @@
 //   node tools/assets/push.mjs --local     load into this folder's own test copy of the site
 //   node tools/assets/push.mjs --server    load into the live dashboard (over SSH, as hapitech-server)
 //   node tools/assets/push.mjs --dry       only say what would be sent
+//
+// Add --only=other,verminfront to send just those projects. "other" is /mnt/data/HAPITECH_AI/assets: things that belong to
+// no project. It needs a project with the slug "other" in the dashboard (kept off the public site).
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, createReadStream, existsSync, mkdirSync, statSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs'
@@ -14,7 +17,11 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), PROJECTS = resolve(HERE, '..')
 const READER = process.env.ASSET_READER || join(PROJECTS, 'verminfront/.dsh/asset-register/assets.js')
-const LIST = [{ id: 'verminfront', name: 'VerminFront', root: join(PROJECTS, 'verminfront') }, { id: 'kindred', name: 'Kindred', root: join(PROJECTS, 'kindred-app') }]
+const ALL = [{ id: 'verminfront', name: 'VerminFront', root: join(PROJECTS, 'verminfront') }, { id: 'kindred', name: 'Kindred', root: join(PROJECTS, 'kindred-app') },
+  { id: 'other', name: 'Other', root: resolve(PROJECTS, '..') }]
+const only = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(',')
+if (only?.some(id => !ALL.some(p => p.id === id))) { console.error('--only: pick from ' + ALL.map(p => p.id).join(', ')); process.exit(2) }
+const LIST = only ? ALL.filter(p => only.includes(p.id)) : ALL
 const REMOTE = 'hapitech-server', REMOTE_APP = '/opt/hapitech/apps/hapi/hapitech'
 const SEND = new Set(['image', 'audio', 'font']), MAX = 64 * 1024 * 1024
 const mode = process.argv[2]

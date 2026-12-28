@@ -1,8 +1,10 @@
 // The Rig studio screen (templates/admin/assets/rig.html). All editing goes through core.mjs: every change adds a step, and the
 // model shown is always the original with every step replayed on it, so undo is just dropping the last step.
+// A model with no animations (or not exactly one skeleton) has nothing to edit, so it opens as a plain preview: turn, zoom, move.
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { applyOps, qinv, qrot, Rig } from './core.mjs'
 
 const root = document.getElementById('studio'), $ = s => root.querySelector(s)
@@ -45,6 +47,7 @@ function pick(ev) {
 function frame() {
   const dt = clock.getDelta()
   if (!model) return
+  if (!rig) { mixer?.update(playing ? dt : 0); controls.update(); renderer.render(scene, camera); return }      // plain preview
   if (mixer) {
     mixer.update(playing ? dt * Number($('[data-speed]').value) : 0)
     if (action) { const d = action.getClip().duration || 1; if (document.activeElement !== $('[data-time]') || playing) $('[data-time]').value = action.time / d; $('[data-clock]').textContent = `${action.time.toFixed(2)}s / ${d.toFixed(2)}s` }
@@ -66,6 +69,24 @@ function frame() {
 }
 const bendQ = () => q.setFromEuler(e.set(bend.x * Math.PI / 180, bend.y * Math.PI / 180, bend.z * Math.PI / 180))
 
+function frameUp() {
+  model.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(model, true), size = box.getSize(new THREE.Vector3()).length() || 1; box.getCenter(controls.target)
+  camera.near = size / 100; camera.far = size * 50; camera.position.copy(controls.target).add(new THREE.Vector3(1.1, 0.45, 1.1).multiplyScalar(size * Math.max(1, 1.25 / camera.aspect))); camera.updateProjectionMatrix()
+}
+
+const editable = bytes => {
+  const d = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  if (bytes.length < 20 || d.getUint32(0, true) !== 0x46546c67) throw new Error('This isn\'t a .glb model.')
+  const j = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + d.getUint32(12, true))))
+  return !!(j.skins?.length === 1 && j.animations?.length)
+}
+async function preview() {
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(original.buffer, '')
+  model = gltf.scene; scene.add(model); frameUp()
+  if (gltf.animations.length) { mixer = new THREE.AnimationMixer(model); mixer.clipAction(gltf.animations[0]).play() }
+}
+
 function forget(o) { o.traverse(n => { n.geometry?.dispose(); for (const m of [n.material].flat().filter(Boolean)) { for (const t of Object.values(m)) if (t?.isTexture) t.dispose(); m.dispose() } }); scene.remove(o) }
 
 let turn = 0
@@ -85,9 +106,7 @@ async function show(first) {
   for (const o of [lines, dots]) { o.renderOrder = 9; o.frustumCulled = false; o.visible = $('[data-bones]').checked; scene.add(o) }
   mixer = new THREE.AnimationMixer(model); model.userData.clips = gltf.animations; action = null
   if (first) {
-    model.updateMatrixWorld(true)
-    const box = new THREE.Box3().setFromObject(model, true), size = box.getSize(new THREE.Vector3()).length() || 1; box.getCenter(controls.target)
-    camera.near = size / 100; camera.far = size * 50; camera.position.copy(controls.target).add(new THREE.Vector3(1.1, 0.45, 1.1).multiplyScalar(size * Math.max(1, 1.25 / camera.aspect))); camera.updateProjectionMatrix()
+    frameUp()
     $('[data-clip]').replaceChildren(el('option', { value: '', textContent: 'Rest pose' }), ...rig.clips.map(c => el('option', { value: c.name, textContent: c.name })))
     clipName = rig.clips.some(c => c.name === 'walk') ? 'walk' : rig.clips[0]?.name || ''; $('[data-clip]').value = clipName
     $('[data-play]').hidden = false
@@ -210,9 +229,14 @@ try {
   const res = await fetch(root.dataset.model)
   if (!res.ok) throw new Error('The model file couldn\'t be loaded.')
   original = new Uint8Array(await res.arrayBuffer())
-  new Rig(original)
+  const edit = editable(original)
+  root.classList.toggle('is-preview', !edit)
+  if (edit) new Rig(original)
   stage(); if (still) play(false)
-  const s = saved.find(x => String(x.id) === root.dataset.open); if (s) { ops = s.ops; name = s.name }
-  await show(true); msg('')
+  if (edit) {
+    const s = saved.find(x => String(x.id) === root.dataset.open); if (s) { ops = s.ops; name = s.name }
+    await show(true)
+  } else await preview()
+  msg('')
   root.dataset.ready = '1'
 } catch (err) { msg(err.message, true) }
